@@ -32,6 +32,7 @@ def main():
         "models/classification/real-print-mobilenetv3.onnx",
         "models/packet/barcodescanner.onnx",
         "models/packet/IIFL_Packetscanner.onnx",
+        "models/packet/manapuram_packet.onnx",
         "Classification/siglip2-base-patch32-256_vision_encoder.sim.onnx",
     ]
     for relative in paths:

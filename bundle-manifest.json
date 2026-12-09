@@ -64,8 +64,8 @@
     "sha256": "fa127b58ff94ae5232dd0110863eac66cb500206deb1ffdb44e72c5baa252c82"
   },
   "WEIGHT-INTEGRATION-APP/README.md": {
-    "bytes": 22836,
-    "sha256": "48d3e893319767945c82cae51189c33959e27077dd98f0177ad66c583e7fc461"
+    "bytes": 22867,
+    "sha256": "1e161c094ae05c8d6d7217b09b4732cdd772325f1a129e456bb9ad6b67126106"
   },
   "WEIGHT-INTEGRATION-APP/README_LINUX.md": {
     "bytes": 12241,
@@ -232,8 +232,8 @@
     "sha256": "628f2f1c210028e8873146d41476a31d9ce77d5606252058c949665c7923c91d"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/domain/schemas.py": {
-    "bytes": 3011,
-    "sha256": "bc79a4040a525cafb25ffb759f7ed1caceb7d5e6172ed62eecb12e9fa99f3390"
+    "bytes": 3024,
+    "sha256": "fb40fff25c5f2a3d48df5a70f4f62f49d0c05f0de67454a9edbbbc9fcc18c124"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/domain/weights.py": {
     "bytes": 5676,
@@ -284,8 +284,8 @@
     "sha256": "463597a4f4f6d31a57b589e5bf0a8468f33461a6ca6be955dc36732a5ebc4886"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/packet_scanner/config.py": {
-    "bytes": 537,
-    "sha256": "61892346fc11e181097fe2eed218022fdbf63d122c53f3eb891b81f0b90ca745"
+    "bytes": 608,
+    "sha256": "e1a91ed6b9e7f1b410185181121987a058ce0d1abd1965060ff95da73e473c2b"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/packet_scanner/detector.py": {
     "bytes": 3178,
@@ -367,9 +367,9 @@
     "bytes": 2742,
     "sha256": "743450c50d5adee280d2a730b69beee34fdc2f840f4724da58232555deb5590d"
   },
-  "WEIGHT-INTEGRATION-APP/frontend/dist/assets/index-D2_cPmC0.js": {
-    "bytes": 251628,
-    "sha256": "b695357c2e1d5fcdca0fc8044df3c5d998c79b7b882ad81f3f0478ed53dcb6ad"
+  "WEIGHT-INTEGRATION-APP/frontend/dist/assets/index-DBKRoWYn.js": {
+    "bytes": 251696,
+    "sha256": "2e5d3e72d0c53a7f958d7d4b8e47348a6787ec87e66b3c08b8eb731414478608"
   },
   "WEIGHT-INTEGRATION-APP/frontend/dist/assets/index-Db1gwqWH.css": {
     "bytes": 29868,
@@ -377,7 +377,7 @@
   },
   "WEIGHT-INTEGRATION-APP/frontend/dist/index.html": {
     "bytes": 453,
-    "sha256": "4b4edf1afd889e4ce90eb8d1691cf70adcd2cde8a005278f5a1854c3ac30c65b"
+    "sha256": "580819c4d5f01a22d25c1e8bfa12cb0e658d04780be1bfa54371b24b4fdad8a6"
   },
   "WEIGHT-INTEGRATION-APP/frontend/index.html": {
     "bytes": 355,
@@ -392,8 +392,8 @@
     "sha256": "5914b9f7d83b76e77b834bef85cbb960d2d34e118b5a03a88cee5e860d1adda5"
   },
   "WEIGHT-INTEGRATION-APP/frontend/src/App.tsx": {
-    "bytes": 83804,
-    "sha256": "a900392e5710be9413d66680f0a306d51f48a26d6ebd9405f44d5b23942c958a"
+    "bytes": 83877,
+    "sha256": "44eaa05831beef4ded57252b67cede2061a960796d4d0143d918c5dbfe4cef4d"
   },
   "WEIGHT-INTEGRATION-APP/frontend/src/main.tsx": {
     "bytes": 368,
@@ -486,6 +486,10 @@
   "WEIGHT-INTEGRATION-APP/models/packet/barcodescanner.onnx": {
     "bytes": 38970615,
     "sha256": "6872cde8a5496dab66f3648289a04d758d41686d7c3f3034dd34b0867f4aa115"
+  },
+  "WEIGHT-INTEGRATION-APP/models/packet/manapuram_packet.onnx": {
+    "bytes": 45834366,
+    "sha256": "259e4f258d2c76d48020877f2ecede6fd5150a23c056df01621daa1f45ae133f"
   },
   "WEIGHT-INTEGRATION-APP/models/segmentation/anomalies.bin": {
     "bytes": 10723696,
@@ -736,8 +740,8 @@
     "sha256": "3470fe5b75e2ead7c596627d72fae2d9a7179c1f903cccaa42710e9b5d68e87a"
   },
   "WEIGHT-INTEGRATION-APP/scripts/verify_offline_install.py": {
-    "bytes": 5161,
-    "sha256": "fa324b3bdbb19e8627185751d33881e627e26273e3dd6c695d0a084c2c8638ee"
+    "bytes": 5208,
+    "sha256": "eca58f93a43304bc26bff1dbfd3e9b7043e0a7ec22617800190ba018e7dc59a7"
   },
   "WEIGHT-INTEGRATION-APP/scripts/verify_open_ring_estimate.py": {
     "bytes": 6633,

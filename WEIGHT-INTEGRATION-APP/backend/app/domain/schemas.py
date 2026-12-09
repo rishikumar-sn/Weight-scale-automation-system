@@ -82,7 +82,7 @@ class ScaleSettings(BaseModel):
 
 
 class PacketScannerSettings(BaseModel):
-    model: Literal["embsys", "iifl"]
+    model: Literal["embsys", "iifl", "manapuram"]
 
 
 class StoneAnalysisSettings(BaseModel):

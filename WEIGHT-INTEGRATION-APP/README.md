@@ -13,7 +13,7 @@ Classification/         SigLIP ONNX model, prompts, and correction gallery
 Dimension/              Bangle and ring measurement
 frontend/               React/Vite operator interface
 models/detection/        OpenVINO INT8 bead detectors
-models/packet/           Embsys and IIFL packet label ONNX models
+models/packet/           Embsys, IIFL, and Manapuram packet label ONNX models
 models/segmentation/     OpenVINO INT8 testbed, anomaly, and thread segmenters
 StoneDetection/         Stone detection and weight estimation
 reference/hardware/      Original camera, scale, and shutter scripts
@@ -267,10 +267,11 @@ The barcode supplies the packet number whenever it can be read. The printed
 number is the fallback. If both readings fail, recapture the packet. Release
 tare still requires the selected packet number to match the saved pledge.
 
-In **Settings > Packet scanner**, choose **Embsys packet** or **IIFL packet** and
-select **Apply packet model**. The next tare capture uses the applied model, and
-the backend loads that model again at startup. Existing installations default to
-Embsys. Both models use the same bundled PaddleOCR and barcode readers.
+In **Settings > Packet scanner**, choose **Embsys packet**, **IIFL packet**, or
+**Manapuram Packet**, then select **Apply packet model**. The next tare capture
+uses the applied model, and the backend loads that model again at startup.
+Existing installations default to Embsys. All models use the bundled PaddleOCR
+and barcode readers.
 
 Packet OCR is limited to four CPU threads by default so a tare scan leaves
 capacity for the live camera. Set `PADDLE_PDX_CPU_NUM_THREADS` before starting

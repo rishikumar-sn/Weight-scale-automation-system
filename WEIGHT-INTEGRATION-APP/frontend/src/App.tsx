@@ -1162,6 +1162,7 @@ export default function App() {
                   <select id="packet-model" value={packetModel} disabled={settingsSaving} onChange={event => { setPacketModel(event.target.value); setSettingsNotice(""); }}>
                     <option value="embsys">Embsys packet</option>
                     <option value="iifl">IIFL packet</option>
+                    <option value="manapuram">Manapuram Packet</option>
                   </select>
                   <button className="primary" disabled={settingsSaving || busy} onClick={savePacketModel}>{settingsSaving ? "Applying…" : "Apply packet model"}</button>
                 </> : settingsSection === "stones" ? <>

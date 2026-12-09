@@ -5,6 +5,7 @@ DEFAULT_PACKET_MODEL = "embsys"
 PACKET_MODEL_PATHS = {
     "embsys": ROOT / "models" / "packet" / "barcodescanner.onnx",
     "iifl": ROOT / "models" / "packet" / "IIFL_Packetscanner.onnx",
+    "manapuram": ROOT / "models" / "packet" / "manapuram_packet.onnx",
 }
 MODEL_INPUT_SIZE = 640
 DETECTION_CONFIDENCE = 0.40
