@@ -1,0 +1,18 @@
+{
+  "source": "jewel_thread_cls_4class_yolos_960-v2.pt",
+  "onnx": "jewel-thread-small.onnx",
+  "imgsz": 960,
+  "names": {
+    "0": "Empty-Test-Bed",
+    "1": "Jewel_with_Thread",
+    "2": "Jewel_without_Thread",
+    "3": "Thread-Only"
+  },
+  "source_sha256": "91dbd1ea56de87ad084fe7c3446ccb3d921558e16a5b65788917cde877d340e2",
+  "onnx_sha256": "6091ef497dcbf05039071966103de2064e9d3a2f474ec26628e29be0cdaeecce",
+  "torch_version": "2.13.0+cpu",
+  "ultralytics_checkpoint_version": "8.4.194",
+  "input_source": "raw_item_crop",
+  "preprocessing": "Compose(\n    Resize(size=960, interpolation=bilinear, max_size=None, antialias=True)\n    CenterCrop(size=(960, 960))\n    ToTensor()\n    Normalize(mean=tensor([0., 0., 0.]), std=tensor([1., 1., 1.]))\n)",
+  "opset": 17
+}

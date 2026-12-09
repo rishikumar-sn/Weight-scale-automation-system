@@ -1,0 +1,120 @@
+"""Station credentials and the shared EMBSYS LOS transport."""
+from __future__ import annotations
+
+import json
+import os
+import re
+from dataclasses import dataclass, field
+from http.client import HTTPConnection, HTTPSConnection
+from pathlib import Path
+from urllib.parse import urlsplit
+
+LEGACY_OVERRIDES = ("EMBSYS_LOS_URL", "EMBSYS_LOS_STATION_ID", "EMBSYS_LOS_TOKEN_FILE")
+
+
+def config_directory():
+    fallback = Path(os.environ.get("LOCALAPPDATA") or Path.home()) if os.name == "nt" else Path.home() / ".config"
+    return Path(os.environ.get("XDG_CONFIG_HOME") or fallback).expanduser() / "embsys-los"
+
+
+def station_endpoint(url):
+    endpoint = urlsplit(url.rstrip("/"))
+    if (
+        endpoint.scheme not in ("http", "https") or not endpoint.hostname
+        or endpoint.path not in ("", "/api/v1") or endpoint.username or endpoint.password
+        or endpoint.query or endpoint.fragment or any(char.isspace() for char in url)
+    ):
+        raise ValueError("Enter the LOS address as http://host:port or https://host:port.")
+    port = endpoint.port if endpoint.port is not None else (443 if endpoint.scheme == "https" else 80)
+    if port == 0:
+        raise ValueError("Enter a valid LOS port.")
+    return endpoint, port
+
+
+class LOSResponseError(Exception):
+    def __init__(self, status: int):
+        self.status = status
+
+
+@dataclass(frozen=True)
+class StationConnection:
+    url: str
+    station_id: str
+    branch_code: str = ""
+    token: str = field(default="", repr=False)
+    token_path: Path | None = None
+
+    def request(self, route, *, body=None, headers=None):
+        endpoint, port = station_endpoint(self.url)
+        token = self.token
+        if self.token_path is not None:
+            try:
+                token = self.token_path.read_text(encoding="utf-8").strip()
+            except OSError as exc:
+                raise ValueError("Save the station token in the configured token file.") from exc
+        if not token or any(not 33 <= ord(char) <= 126 for char in token):
+            raise ValueError("Enter one valid station token.")
+        if not re.fullmatch(r"[A-Za-z0-9_-]+", self.station_id):
+            raise ValueError("Enter a valid LOS station ID.")
+        connection_type = HTTPSConnection if endpoint.scheme == "https" else HTTPConnection
+        connection = connection_type(endpoint.hostname, port, timeout=12 if route.endswith("/result") else 3)
+        try:
+            connection.request(
+                "POST", f"/api/v1/station/{route}", body=body,
+                headers={"X-Station-ID": self.station_id, "Authorization": f"Bearer {token}", **(headers or {})},
+            )
+            with connection.getresponse() as response:
+                if response.status == 204 and route.endswith("/acknowledge-cancellation"):
+                    return None
+                if response.status != 200:
+                    raise LOSResponseError(response.status)
+                return json.loads(response.read(128 * 1024))
+        finally:
+            connection.close()
+
+    def check_in(self):
+        result = self.request("check-in")
+        self.validate_check_in(result)
+        return result
+
+    def validate_check_in(self, result, *, require_identity=True):
+        if not isinstance(result, dict) or "job" not in result:
+            raise ValueError("LOS returned an invalid check-in response.")
+        if (require_identity or "station_id" in result) and result.get("station_id") != self.station_id:
+            raise ValueError("LOS returned a different station ID.")
+        server_branch = result.get("branch_code")
+        if server_branch and self.branch_code and server_branch != self.branch_code:
+            raise ValueError("LOS returned a different branch code. Check the station assignment with your LOS administrator.")
+
+
+def load_station_connection():
+    directory = config_directory()
+    profile = directory / "station-connection.json"
+    if not any(name in os.environ for name in LEGACY_OVERRIDES):
+        try:
+            contents = profile.read_text(encoding="utf-8")
+        except FileNotFoundError:
+            pass
+        else:
+            try:
+                values = json.loads(contents)
+                fields = {key: values[key] for key in ("url", "station_id", "branch_code", "token")}
+                if not all(isinstance(value, str) and value for value in fields.values()):
+                    raise ValueError
+                return StationConnection(**fields)
+            except (KeyError, TypeError, ValueError):
+                raise ValueError("The LOS pairing file is invalid. Run station setup again.") from None
+
+    legacy_directory = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "embsys-los"
+    token_path = Path(os.environ.get("EMBSYS_LOS_TOKEN_FILE", legacy_directory / "station-token")).expanduser()
+    url = os.environ.get("EMBSYS_LOS_URL")
+    if url is None:
+        try:
+            url = token_path.with_name("server-url").read_text(encoding="utf-8")
+        except FileNotFoundError:
+            url = "http://192.168.1.1:8080" if token_path.is_file() else ""
+    return StationConnection(
+        url=url.strip(),
+        station_id=os.environ.get("EMBSYS_LOS_STATION_ID", "EI-A-001" if token_path.is_file() else "").strip(),
+        token_path=token_path,
+    )

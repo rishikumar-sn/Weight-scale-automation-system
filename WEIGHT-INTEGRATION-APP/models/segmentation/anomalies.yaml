@@ -1,0 +1,29 @@
+description: Ultralytics YOLO26s-seg model trained on D:\Rishi\Yolo training and predictions\dataset\.training_validation\segment\data.yaml
+author: Ultralytics
+date: '2026-11-25T14:25:26.378926+05:30'
+version: 8.4.178
+license: AGPL-3.0 License (https://ultralytics.com/license)
+docs: https://docs.ultralytics.com
+stride: 32
+task: segment
+head: Segment26
+batch: 1
+imgsz:
+- 960
+- 960
+names:
+  0: jewellery
+  1: coin
+  2: bar
+  3: foreign_obj
+  4: paper
+  5: plastic_packet
+args:
+  data: D:\PROJECTS_BY_RISHI\datasets\v006-yolo-segment-20261110T053124Z-bb27e635\data.yaml
+  batch: 1
+  fraction: 1.0
+  quantize: 8
+  nms: false
+  dynamic: false
+channels: 3
+end2end: true

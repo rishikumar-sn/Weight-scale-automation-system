@@ -1,0 +1,25 @@
+description: Ultralytics YOLO26n-seg model trained on /content/Test-Bed-3/data.yaml
+author: Ultralytics
+date: '2026-11-25T15:46:44.581389+05:30'
+version: 8.4.178
+license: AGPL-3.0 License (https://ultralytics.com/license)
+docs: https://docs.ultralytics.com
+stride: 32
+task: segment
+head: Segment26
+batch: 1
+imgsz:
+- 960
+- 960
+names:
+  0: Circle
+  1: Test-Bed
+args:
+  data: D:\PROJECTS_BY_RISHI\datasets\Test-Bed.v3i.yolov8\data.yaml
+  batch: 1
+  fraction: 1.0
+  quantize: 8
+  nms: false
+  dynamic: false
+channels: 3
+end2end: true

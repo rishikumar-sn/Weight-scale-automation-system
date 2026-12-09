@@ -1,0 +1,23 @@
+# CPU PyTorch wheels only; the +cpu pin cannot resolve to a CUDA build.
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+fastapi>=0.115,<1
+uvicorn[standard]>=0.34,<1
+opencv-contrib-python>=4.10,<5
+pyserial>=3.5,<4
+numpy>=1.26,<3
+pillow>=10,<13
+reportlab>=4,<5
+onnxruntime>=1.20,<2  # CPU package; do not use onnxruntime-gpu
+openvino==2026.4.1
+zxing-cpp>=2.2,<4
+paddlepaddle>=2.6  # CPU package; do not use paddlepaddle-gpu
+paddleocr>=2.9,<4
+torch==2.13.0+cpu
+transformers>=5.15,<6
+pyyaml>=6,<7
+PyQt5>=5.15,<6
+
+# DirectShow power-line control for selectable camera anti-flicker methods.
+comtypes>=1.4,<2; sys_platform == "win32"
+pygrabber>=0.2,<1; sys_platform == "win32"

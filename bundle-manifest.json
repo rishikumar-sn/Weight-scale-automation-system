@@ -1,0 +1,3166 @@
+{
+  "README_FIRST.txt": {
+    "bytes": 1545,
+    "sha256": "a50c1d516297a91b77ce31a3c263eed8758a7be2b5b84a626af2f06d8a2512fe"
+  },
+  "WEIGHT-INTEGRATION-APP/Classification/foreign_object_prompts.json": {
+    "bytes": 1369,
+    "sha256": "0299318f73d0991fcf7705297eb0313512aa93243d9e0c78f9651ebadc836aef"
+  },
+  "WEIGHT-INTEGRATION-APP/Classification/foreign_object_text_embeddings_cache.npz": {
+    "bytes": 9086,
+    "sha256": "802989c52b6298b1a63fa495790333a62c22857d91013637612e7e168736cc07"
+  },
+  "WEIGHT-INTEGRATION-APP/Classification/jewelry_classifier.py": {
+    "bytes": 40520,
+    "sha256": "db3bfec778834fbafa8fc855a970c6fe6aa237e0cac771f8651f70f8585917ce"
+  },
+  "WEIGHT-INTEGRATION-APP/Classification/jewelry_correction_gallery.npz": {
+    "bytes": 2594614,
+    "sha256": "3701a7406925d081a5a2da50c5356ae40525b54053279229cc37a7e0914182f6"
+  },
+  "WEIGHT-INTEGRATION-APP/Classification/jewelry_gui.py": {
+    "bytes": 10121,
+    "sha256": "f042b2a4b1bf10d7d985e58302c5f93706c9605a41d22bc33cf3bb0c79288beb"
+  },
+  "WEIGHT-INTEGRATION-APP/Classification/jewelry_prompts.json": {
+    "bytes": 8046,
+    "sha256": "3be25a8c8cc0e12c0d30ad1e889d8050f76e817c78b3ee288c0f7d74e8395977"
+  },
+  "WEIGHT-INTEGRATION-APP/Classification/jewelry_text_embeddings_cache.npz": {
+    "bytes": 46362,
+    "sha256": "432ebed256f122233bf18f29805bc1ca73f47ac41325bb216962c7836848084d"
+  },
+  "WEIGHT-INTEGRATION-APP/Classification/patch32_classifier.py": {
+    "bytes": 607,
+    "sha256": "1e05b8f914320239a28b5a9849118ae55710ae72653e3eb70d2dca91e48fb66b"
+  },
+  "WEIGHT-INTEGRATION-APP/Classification/siglip2-base-patch32-256/preprocessor_config.json": {
+    "bytes": 394,
+    "sha256": "d14ba2ee3fd816f3de8abaddc31953565128eaf37c73ad4bed32101a98465aff"
+  },
+  "WEIGHT-INTEGRATION-APP/Classification/siglip2-base-patch32-256_vision_encoder.sim.onnx": {
+    "bytes": 375974399,
+    "sha256": "1f92f04e592b172c7fe6bbef34c7cd5f42636d0524611319346906736284a560"
+  },
+  "WEIGHT-INTEGRATION-APP/Classification/siglip384_classifier.py": {
+    "bytes": 3931,
+    "sha256": "fd7fda9fa8322c202b62b1501d9062c89fa6bc90c18ee9094a37477802d3c5de"
+  },
+  "WEIGHT-INTEGRATION-APP/Dimension/bangle_detector.py": {
+    "bytes": 58053,
+    "sha256": "012def028ac5f8fd49b8e874f66e195f403167eebae2084083bf7a2d37e05c38"
+  },
+  "WEIGHT-INTEGRATION-APP/Dimension/dimension_calib_finale.py": {
+    "bytes": 38260,
+    "sha256": "f188554165aee10d34c89ad53188e698a22430d06c3b41303cb92ae6b37ace82"
+  },
+  "WEIGHT-INTEGRATION-APP/Dimension/finger_ring_detector.py": {
+    "bytes": 13903,
+    "sha256": "318de29b78cafbd69c3a4936b8c02df6a337ae6389595359f59afe9204fcad1a"
+  },
+  "WEIGHT-INTEGRATION-APP/MODEL_SETTINGS.md": {
+    "bytes": 2784,
+    "sha256": "fa127b58ff94ae5232dd0110863eac66cb500206deb1ffdb44e72c5baa252c82"
+  },
+  "WEIGHT-INTEGRATION-APP/README.md": {
+    "bytes": 22836,
+    "sha256": "48d3e893319767945c82cae51189c33959e27077dd98f0177ad66c583e7fc461"
+  },
+  "WEIGHT-INTEGRATION-APP/README_LINUX.md": {
+    "bytes": 12241,
+    "sha256": "a5c8f0f19c3616e4145a2bebf6038c5baef433eaa12c455262c37eebd78696c1"
+  },
+  "WEIGHT-INTEGRATION-APP/README_OFFLINE.md": {
+    "bytes": 15362,
+    "sha256": "87f473ec5ad69881654dfd57d001793b2487f57ffa0babe93e2473710a2c1810"
+  },
+  "WEIGHT-INTEGRATION-APP/README_STATION.md": {
+    "bytes": 3587,
+    "sha256": "d2ce34481bc13711f8de3e1cebcdf2d3e1f08080f7ea7806e6cf687e8722924a"
+  },
+  "WEIGHT-INTEGRATION-APP/StoneDetection/charuco_camera_calibration.py": {
+    "bytes": 9128,
+    "sha256": "777b59be3403504ec719e251839d1de1d791204277f463f4c38a302ea56e4a42"
+  },
+  "WEIGHT-INTEGRATION-APP/StoneDetection/gemstone_colors.py": {
+    "bytes": 10120,
+    "sha256": "8da8ee59c350b1e5242cc49dc0349a303fa4d4f717e19c2c486e0a03df271d95"
+  },
+  "WEIGHT-INTEGRATION-APP/StoneDetection/jewel_gem_hsv_report.py": {
+    "bytes": 232046,
+    "sha256": "654bed91f94c92670c0cfc1e7c578729361afd460a2a2d16525012affdf44424"
+  },
+  "WEIGHT-INTEGRATION-APP/StoneDetection/median_stone_analysis.py": {
+    "bytes": 4109,
+    "sha256": "493cd1b82edcf3f7eecaa203328a53c8df25195e452a0c13aeec38427692ed7f"
+  },
+  "WEIGHT-INTEGRATION-APP/StoneDetection/stone_analysis_v2.py": {
+    "bytes": 88767,
+    "sha256": "a5aef044f2b28bc276e7cd4be16ad2c23b830669dca14edf73274ffa3d0d127b"
+  },
+  "WEIGHT-INTEGRATION-APP/StoneDetection/stone_area_calculator.py": {
+    "bytes": 55387,
+    "sha256": "a1ae802042a74b703b7b503159af62a4964fe2839a733ac8b1983f832291b733"
+  },
+  "WEIGHT-INTEGRATION-APP/app.sh": {
+    "bytes": 8481,
+    "sha256": "4391779f2b22c28516b115663f716b6cebee6a12da27af7522bf19c28b60c27b"
+  },
+  "WEIGHT-INTEGRATION-APP/assets/branding/embsys_logo.png": {
+    "bytes": 117411,
+    "sha256": "c53fc7cb26d05933eabd8735593ba5f309207b677220627a8ebc0d566741a457"
+  },
+  "WEIGHT-INTEGRATION-APP/assets/branding/logo.png": {
+    "bytes": 117411,
+    "sha256": "c53fc7cb26d05933eabd8735593ba5f309207b677220627a8ebc0d566741a457"
+  },
+  "WEIGHT-INTEGRATION-APP/assets/branding/logo1.jpg": {
+    "bytes": 54858,
+    "sha256": "dbac5f22da611defe19e5d4c05d16c6af4da521590d9b4c4ac18f64c06b39c4b"
+  },
+  "WEIGHT-INTEGRATION-APP/assets/branding/logo2.jpg": {
+    "bytes": 30047,
+    "sha256": "2cdc16d4f5a51f72838ee60b07546e5c842c64e234b7c06d40b0d33e21be14bf"
+  },
+  "WEIGHT-INTEGRATION-APP/assets/branding/shriram2.jpeg": {
+    "bytes": 54858,
+    "sha256": "dbac5f22da611defe19e5d4c05d16c6af4da521590d9b4c4ac18f64c06b39c4b"
+  },
+  "WEIGHT-INTEGRATION-APP/assets/fonts/LICENSE-Liberation.txt": {
+    "bytes": 5756,
+    "sha256": "e4593eea6be55531c930388446f950ce97b5c730f5bc5dfd0167489402e91de4"
+  },
+  "WEIGHT-INTEGRATION-APP/assets/fonts/LiberationSerif-Bold.ttf": {
+    "bytes": 370096,
+    "sha256": "446a4421f297698427170fd7db20e59169a4188baaaf940e9bea58af6341a723"
+  },
+  "WEIGHT-INTEGRATION-APP/assets/fonts/LiberationSerif-Regular.ttf": {
+    "bytes": 393576,
+    "sha256": "29d12439831b7f59194efec85872f24f54eff05738933f9a860220d2abff88ba"
+  },
+  "WEIGHT-INTEGRATION-APP/backend/app/__init__.py": {
+    "bytes": 43,
+    "sha256": "8a6100198956d51ec8bb8a701821e72e805589574c1bd70bfc906c3960d76886"
+  },
+  "WEIGHT-INTEGRATION-APP/backend/app/analysis/__init__.py": {
+    "bytes": 32,
+    "sha256": "bcba4d33842b02b2cb8946370283efb57bf0b22a5af3b9fef29902f4439589ff"
+  },
+  "WEIGHT-INTEGRATION-APP/backend/app/analysis/annotations.py": {
+    "bytes": 23737,
+    "sha256": "87645ddc2cfae88c952ee387af530b16b4b7b1e540c21b68b932c1f9301a0710"
+  },
+  "WEIGHT-INTEGRATION-APP/backend/app/analysis/bangle_orientation.py": {
+    "bytes": 3550,
+    "sha256": "880605a68b6e5cef6733280437e06cee33b8f0844ea477918cd496d1e9c426d9"
+  },
+  "WEIGHT-INTEGRATION-APP/backend/app/analysis/bangle_placement.py": {
+    "bytes": 2277,
+    "sha256": "bd04bb3d1cfa6d60e32731148707a8c779670c2b8013bd00f743b3815cbb5015"
+  },
+  "WEIGHT-INTEGRATION-APP/backend/app/analysis/beads.py": {
+    "bytes": 15566,
+    "sha256": "773d27cdd4b7a3242e6a8708385b58c2dcd41eec9cab8be0cfe1d8f0817c4dcb"
+  },
+  "WEIGHT-INTEGRATION-APP/backend/app/analysis/component_presence.py": {
+    "bytes": 2561,
+    "sha256": "bfeb0aa2e181cc411dddfeaa8cd4c345179fc19419a079f5a5260ed407c80152"
+  },
+  "WEIGHT-INTEGRATION-APP/backend/app/analysis/foreign_objects.py": {
+    "bytes": 13317,
+    "sha256": "bda7fbedfd0613ad7379c2b8081157c07c12899e11436cac483afb4c5034ee7d"
+  },
+  "WEIGHT-INTEGRATION-APP/backend/app/analysis/marker_continuity.py": {
+    "bytes": 6626,
+    "sha256": "db96d7c629bc42178dcd820c9df36897ccd29d25d3fd43a5d52b9efebf3a0f56"
+  },
+  "WEIGHT-INTEGRATION-APP/backend/app/analysis/openvino_session.py": {
+    "bytes": 1267,
+    "sha256": "84642ec8044ef1138986758da01e64986f3ff33eee4ec0b3cc2d777fc34a76f6"
+  },
+  "WEIGHT-INTEGRATION-APP/backend/app/analysis/real_print.py": {
+    "bytes": 5564,
+    "sha256": "2af04ae740bf2c4975f7c36b85b870ef11cc1ca10ef167ccc949888617c25e81"
+  },
+  "WEIGHT-INTEGRATION-APP/backend/app/analysis/rejection_evidence.py": {
+    "bytes": 7189,
+    "sha256": "f63000b485af0122a961da1f5fa08f9fbe5719f1bd6aac13580ec08cf0c20100"
+  },
+  "WEIGHT-INTEGRATION-APP/backend/app/analysis/rim_filter.py": {
+    "bytes": 17884,
+    "sha256": "8ac4f2332fad8c81baf1c97ab96de61e5c50d8a2840f7ce075eaaf71bd98e6a5"
+  },
+  "WEIGHT-INTEGRATION-APP/backend/app/analysis/small_footprint.py": {
+    "bytes": 3232,
+    "sha256": "ea809f54f3bc52c9f396c72affed0645eb4e9d63312e79f40c79ea8d75db6e00"
+  },
+  "WEIGHT-INTEGRATION-APP/backend/app/analysis/testbed_segmentation.py": {
+    "bytes": 22703,
+    "sha256": "2feda4d3f221508ebfbfd262eb9205900e88adfd9c48e203125fc79f1d37a0e0"
+  },
+  "WEIGHT-INTEGRATION-APP/backend/app/analysis/thread_classifier.py": {
+    "bytes": 3973,
+    "sha256": "7a0b20dc30a3fc4f104a8ab044b9b7dbbc15bd0dc7bda5813ecbb7ca23d21eba"
+  },
+  "WEIGHT-INTEGRATION-APP/backend/app/analysis/thread_segmentation.py": {
+    "bytes": 3125,
+    "sha256": "89faeb6d6a74417d9daca49766eb5d886e2288f0a8948ad856050431998d4ee4"
+  },
+  "WEIGHT-INTEGRATION-APP/backend/app/analysis/vision.py": {
+    "bytes": 19422,
+    "sha256": "9b05b901f569cbfb0dbb00f404f46bb9d2ec0344d9ee434222800e7b93395c7a"
+  },
+  "WEIGHT-INTEGRATION-APP/backend/app/core/__init__.py": {
+    "bytes": 48,
+    "sha256": "8e8ffe957f3f099e111518b6a44ffabffda8b84e7522cba0b58b610264e7f76c"
+  },
+  "WEIGHT-INTEGRATION-APP/backend/app/core/config.py": {
+    "bytes": 9249,
+    "sha256": "fe47a3c48436a5db7d7a91730c77d5a2a9bfd40595261abbdbf8496e72ff7b69"
+  },
+  "WEIGHT-INTEGRATION-APP/backend/app/domain/__init__.py": {
+    "bytes": 41,
+    "sha256": "a6be63c43a3ebee4bca2480f219f31abb50e6ea6e754ac27289269fdebf7424f"
+  },
+  "WEIGHT-INTEGRATION-APP/backend/app/domain/bangle_sizes.py": {
+    "bytes": 1617,
+    "sha256": "72529355a9b38d6200a3187f1f7d553915a1089a4f6cfc107559f2933196fda0"
+  },
+  "WEIGHT-INTEGRATION-APP/backend/app/domain/ring_sizes.py": {
+    "bytes": 2932,
+    "sha256": "628f2f1c210028e8873146d41476a31d9ce77d5606252058c949665c7923c91d"
+  },
+  "WEIGHT-INTEGRATION-APP/backend/app/domain/schemas.py": {
+    "bytes": 3011,
+    "sha256": "bc79a4040a525cafb25ffb759f7ed1caceb7d5e6172ed62eecb12e9fa99f3390"
+  },
+  "WEIGHT-INTEGRATION-APP/backend/app/domain/weights.py": {
+    "bytes": 5676,
+    "sha256": "ad6ec810cbdb7fcbd90cb011c5b261423e39dff88e2d0ad2e67122e6e75d4282"
+  },
+  "WEIGHT-INTEGRATION-APP/backend/app/domain/workflow.py": {
+    "bytes": 3076,
+    "sha256": "2805eb6bc86b1b5c0f064542d8351583d266eb8e4269363b18e666290ec3c885"
+  },
+  "WEIGHT-INTEGRATION-APP/backend/app/hardware/__init__.py": {
+    "bytes": 30,
+    "sha256": "3e49e76cb71e490e2aab1755aa0fb1142d8a989e28059d265eddcd5eeb945eff"
+  },
+  "WEIGHT-INTEGRATION-APP/backend/app/hardware/adaptive.py": {
+    "bytes": 13467,
+    "sha256": "aca970e9f25d375ef9321f71502799990f62d3e9d935a7a61cf45f9fc0e48cbb"
+  },
+  "WEIGHT-INTEGRATION-APP/backend/app/hardware/anti_flicker.py": {
+    "bytes": 19011,
+    "sha256": "ce918f222bc4c808cfdba1f5d4d6ae4d3da519276a753b46bfa0f74a7b84dc7e"
+  },
+  "WEIGHT-INTEGRATION-APP/backend/app/hardware/camera.py": {
+    "bytes": 29876,
+    "sha256": "4a44851b4fac9784c30c9fc0339a729f99196053084f2ef3d6e13569f9c1c655"
+  },
+  "WEIGHT-INTEGRATION-APP/backend/app/hardware/exposure/__init__.py": {
+    "bytes": 78,
+    "sha256": "6eb644ae4e3409ce09e04ce7f4c15aecd6c14030d316a1d428234e724ddd49af"
+  },
+  "WEIGHT-INTEGRATION-APP/backend/app/hardware/exposure/controller.py": {
+    "bytes": 7953,
+    "sha256": "a1af8b3539fdf6f127d520f62216e030343fa8fb3958f422d74547d623ddccfd"
+  },
+  "WEIGHT-INTEGRATION-APP/backend/app/hardware/scale.py": {
+    "bytes": 18692,
+    "sha256": "498e181c7376c71b57e21df7249a953ee7479438f3a8592f586f901d5feed920"
+  },
+  "WEIGHT-INTEGRATION-APP/backend/app/main.py": {
+    "bytes": 42953,
+    "sha256": "51b166d6df5a3241f76613e86ba81f5091eef4f4237cfa19a4d22abed82b289c"
+  },
+  "WEIGHT-INTEGRATION-APP/backend/app/packet_scanner/__init__.py": {
+    "bytes": 40,
+    "sha256": "e9381b97edc5f1ff7792d6965390c113fa4b45b0d0cca8a6bdc518bbba594b85"
+  },
+  "WEIGHT-INTEGRATION-APP/backend/app/packet_scanner/barcode_reader.py": {
+    "bytes": 2610,
+    "sha256": "463597a4f4f6d31a57b589e5bf0a8468f33461a6ca6be955dc36732a5ebc4886"
+  },
+  "WEIGHT-INTEGRATION-APP/backend/app/packet_scanner/config.py": {
+    "bytes": 537,
+    "sha256": "61892346fc11e181097fe2eed218022fdbf63d122c53f3eb891b81f0b90ca745"
+  },
+  "WEIGHT-INTEGRATION-APP/backend/app/packet_scanner/detector.py": {
+    "bytes": 3178,
+    "sha256": "922d5b312c48b14c03ab62f8a3195f4f97ea9bd7ed68894260bdb6cfda4c4d2c"
+  },
+  "WEIGHT-INTEGRATION-APP/backend/app/packet_scanner/identifier.py": {
+    "bytes": 959,
+    "sha256": "9e8f46a5e37bde93ab578a3afa6735a6cf7d606006a4bacf3b0d01fd47f5abe4"
+  },
+  "WEIGHT-INTEGRATION-APP/backend/app/packet_scanner/image_quality.py": {
+    "bytes": 173,
+    "sha256": "6eabed45373b889f6bfab90c4d0a05ced1ab7b133d58022dc84eef29aa70e28b"
+  },
+  "WEIGHT-INTEGRATION-APP/backend/app/packet_scanner/obb_utils.py": {
+    "bytes": 2155,
+    "sha256": "575cc28d857f56f8d5fd10fb09003efe1c9c4d048b0cf78d9f68984e00447980"
+  },
+  "WEIGHT-INTEGRATION-APP/backend/app/packet_scanner/ocr_reader.py": {
+    "bytes": 4844,
+    "sha256": "8510eccfab5b3b4655ef54cce229897bf245fdb93d283fe13c6c8ec5763afbcb"
+  },
+  "WEIGHT-INTEGRATION-APP/backend/app/packet_scanner/perspective.py": {
+    "bytes": 817,
+    "sha256": "89a5846967e84a83ff31c18d714361e4ad7cde1a8cdc106baf22f85c1de6dab7"
+  },
+  "WEIGHT-INTEGRATION-APP/backend/app/packet_scanner/scanner.py": {
+    "bytes": 7886,
+    "sha256": "36e861125ee1dcd29d6a4bed54b039ec124193901fb540ea906ea4a56c8796c3"
+  },
+  "WEIGHT-INTEGRATION-APP/backend/app/packet_scanner/validator.py": {
+    "bytes": 368,
+    "sha256": "6d757b02970e5f3d5e68cb1ec2bda1f334dcbf11278648969fdb082488405939"
+  },
+  "WEIGHT-INTEGRATION-APP/backend/app/services/__init__.py": {
+    "bytes": 29,
+    "sha256": "ac74225afed0c30c874dafb9fa708dfeab2d64ebe9b488a345e7e3119a6092fa"
+  },
+  "WEIGHT-INTEGRATION-APP/backend/app/services/analysis_service.py": {
+    "bytes": 91863,
+    "sha256": "77c8e5a2c7ddfbc6cb72656a6b626f7503a781ba2897e6d8796eac65cb55295f"
+  },
+  "WEIGHT-INTEGRATION-APP/backend/app/services/capture_service.py": {
+    "bytes": 19671,
+    "sha256": "18ff73d666f69f838fcf7646e01e031999db0a641497586ba78e4e3f57637226"
+  },
+  "WEIGHT-INTEGRATION-APP/backend/app/services/compression_service.py": {
+    "bytes": 10528,
+    "sha256": "0f8f698464120b5611da57af6da860d8182fc5a1f8b32fcf433ccd87d5425521"
+  },
+  "WEIGHT-INTEGRATION-APP/backend/app/services/los_bridge.py": {
+    "bytes": 17806,
+    "sha256": "79c7a7b4cc9718c73041b336a752a0f50e30a5e4db69c52a3fcf6fd5f896c11f"
+  },
+  "WEIGHT-INTEGRATION-APP/backend/app/services/los_station.py": {
+    "bytes": 5311,
+    "sha256": "706f950c4449cb898dab47c2e5e6baf3276f100e7df7e67dcc98db7198ae1702"
+  },
+  "WEIGHT-INTEGRATION-APP/backend/app/services/packet_scan_service.py": {
+    "bytes": 3237,
+    "sha256": "2dcd95046a72973588a27d6ecabc3926e571d20fe41108c983d4223f7b9bae55"
+  },
+  "WEIGHT-INTEGRATION-APP/backend/app/services/report_service.py": {
+    "bytes": 38836,
+    "sha256": "9d41cc0b6602e10ec33bb295d2bae2a650dd383a263e3abe5cb6d3ff5766b06d"
+  },
+  "WEIGHT-INTEGRATION-APP/backend/app/services/session_report.py": {
+    "bytes": 13807,
+    "sha256": "142e01f673ebe82996387d484766650c1eae1ee2338d4ac86284f519da6f5915"
+  },
+  "WEIGHT-INTEGRATION-APP/backend/app/storage/__init__.py": {
+    "bytes": 76,
+    "sha256": "e42da73937c1cdc6260db0dde78c13c19942700aa477031692780832cba3ea41"
+  },
+  "WEIGHT-INTEGRATION-APP/backend/app/storage/repository.py": {
+    "bytes": 16069,
+    "sha256": "5e7f0accd5c90eef59786c09b321bb8628223352fbcb506ef007cc9f4d3477d2"
+  },
+  "WEIGHT-INTEGRATION-APP/data/settings/app.json": {
+    "bytes": 2742,
+    "sha256": "743450c50d5adee280d2a730b69beee34fdc2f840f4724da58232555deb5590d"
+  },
+  "WEIGHT-INTEGRATION-APP/frontend/dist/assets/index-D2_cPmC0.js": {
+    "bytes": 251628,
+    "sha256": "b695357c2e1d5fcdca0fc8044df3c5d998c79b7b882ad81f3f0478ed53dcb6ad"
+  },
+  "WEIGHT-INTEGRATION-APP/frontend/dist/assets/index-Db1gwqWH.css": {
+    "bytes": 29868,
+    "sha256": "1c48ed9b4a8b58d01b47e6b224b26469a01e6aa08042a235b008b784fc2f1579"
+  },
+  "WEIGHT-INTEGRATION-APP/frontend/dist/index.html": {
+    "bytes": 453,
+    "sha256": "4b4edf1afd889e4ce90eb8d1691cf70adcd2cde8a005278f5a1854c3ac30c65b"
+  },
+  "WEIGHT-INTEGRATION-APP/frontend/index.html": {
+    "bytes": 355,
+    "sha256": "7c8d22d43b45dc947b65092f450070375cede9a9ab0b1aacd4d5fe276deb7a9d"
+  },
+  "WEIGHT-INTEGRATION-APP/frontend/package-lock.json": {
+    "bytes": 39695,
+    "sha256": "5db6693e86d9b442299253d0a73a9ad7f1db59b1fafd43fe046fdb906d24b231"
+  },
+  "WEIGHT-INTEGRATION-APP/frontend/package.json": {
+    "bytes": 488,
+    "sha256": "5914b9f7d83b76e77b834bef85cbb960d2d34e118b5a03a88cee5e860d1adda5"
+  },
+  "WEIGHT-INTEGRATION-APP/frontend/src/App.tsx": {
+    "bytes": 83804,
+    "sha256": "a900392e5710be9413d66680f0a306d51f48a26d6ebd9405f44d5b23942c958a"
+  },
+  "WEIGHT-INTEGRATION-APP/frontend/src/main.tsx": {
+    "bytes": 368,
+    "sha256": "011818b8395670b1ac24832c296d131336b95df7f26e3708d1f8791459ab7845"
+  },
+  "WEIGHT-INTEGRATION-APP/frontend/src/scaleCapture.ts": {
+    "bytes": 698,
+    "sha256": "059b376010eb5952a2cdde1a5d025b1776d2f51ae9c1d0121bdfe8538247f3eb"
+  },
+  "WEIGHT-INTEGRATION-APP/frontend/src/sessionHistory.tsx": {
+    "bytes": 14500,
+    "sha256": "d3462a7cfe6a513baecf66118491cc60c493e6bdd7a4ee6519faeecb67b38d65"
+  },
+  "WEIGHT-INTEGRATION-APP/frontend/src/styles.css": {
+    "bytes": 34822,
+    "sha256": "2da29c21e6c907f6a15b4ee35111056a065184ddb171a28fa8fa5c566f80b6f0"
+  },
+  "WEIGHT-INTEGRATION-APP/frontend/src/vite-env.d.ts": {
+    "bytes": 38,
+    "sha256": "65996936fbb042915f7b74a200fcdde7e410f32a669b1ab9597cfaa4b0faddb5"
+  },
+  "WEIGHT-INTEGRATION-APP/frontend/tsconfig.app.json": {
+    "bytes": 580,
+    "sha256": "815745f3dd013b9b615ee86b9ee280e8da38374454aa1910fceeb35468ff198b"
+  },
+  "WEIGHT-INTEGRATION-APP/frontend/tsconfig.json": {
+    "bytes": 120,
+    "sha256": "c3c1a5af0c9ed5727b295bd39076550c6a48a7a7d8a79eb29adc4e6c370830f0"
+  },
+  "WEIGHT-INTEGRATION-APP/frontend/tsconfig.node.json": {
+    "bytes": 265,
+    "sha256": "477a22e56a74a5ed799afa0ef521eae5d4d12cdc8a411465242c3c1d7f6ec72c"
+  },
+  "WEIGHT-INTEGRATION-APP/frontend/vite.config.ts": {
+    "bytes": 309,
+    "sha256": "56b4ff48ddb587bacba9e0d37d65a6f05ded1cda6c4532fb8efabb74bcc5509b"
+  },
+  "WEIGHT-INTEGRATION-APP/models/classification/jewel-thread-small.onnx": {
+    "bytes": 21788948,
+    "sha256": "6091ef497dcbf05039071966103de2064e9d3a2f474ec26628e29be0cdaeecce"
+  },
+  "WEIGHT-INTEGRATION-APP/models/classification/jewel-thread-small.onnx.infer.json": {
+    "bytes": 790,
+    "sha256": "3b7dc09d726fcdbe5a820c5ca2743c87d67ead60d2d45d02c8145da412197d77"
+  },
+  "WEIGHT-INTEGRATION-APP/models/classification/real-print-mobilenetv3.json": {
+    "bytes": 1406,
+    "sha256": "0d7fbd890e716523d5983a47165614a23bffaaf67426b06ea078f67918dc8d82"
+  },
+  "WEIGHT-INTEGRATION-APP/models/classification/real-print-mobilenetv3.onnx": {
+    "bytes": 16808376,
+    "sha256": "b8911d1d2887b5ea6102ff3aaeeb8f72badb0689ee00a0db1aa4a4aef767b7b6"
+  },
+  "WEIGHT-INTEGRATION-APP/models/detection/bead_finder.bin": {
+    "bytes": 25733824,
+    "sha256": "1f38151887aba7ee2147ad1adec515bcd1ea56e9b39fb3fd874e3547065c64d6"
+  },
+  "WEIGHT-INTEGRATION-APP/models/detection/bead_finder.onnx.infer.json": {
+    "bytes": 397,
+    "sha256": "521a25a3646b12355c219413cb4797661ab88ab2e7dec3896567d8d37d42c351"
+  },
+  "WEIGHT-INTEGRATION-APP/models/detection/bead_finder.xml": {
+    "bytes": 1321157,
+    "sha256": "82f75145fe5e3b7d425d97a55b61fa369c604163e24a770e332fad307b88ca8d"
+  },
+  "WEIGHT-INTEGRATION-APP/models/detection/bead_finder.yaml": {
+    "bytes": 657,
+    "sha256": "23588c05bbb82076fd5a69e11c8aa9e1bc93c0e18f5806285ea50bdd7bc768df"
+  },
+  "WEIGHT-INTEGRATION-APP/models/detection/beadfinder_old.bin": {
+    "bytes": 25607836,
+    "sha256": "f737ef197527a15004e52e79e1e601c634942164726db73fd306aa6a93de93e6"
+  },
+  "WEIGHT-INTEGRATION-APP/models/detection/beadfinder_old.onnx.infer.json": {
+    "bytes": 416,
+    "sha256": "2bbe2883423221cb3c72a5a35c7bf12d22ede7494cd845a433c754da6756aa72"
+  },
+  "WEIGHT-INTEGRATION-APP/models/detection/beadfinder_old.xml": {
+    "bytes": 1320119,
+    "sha256": "aeac2c368a3763cb6863c8d4f050389f2765a0871f508afc711e070b1db0f879"
+  },
+  "WEIGHT-INTEGRATION-APP/models/detection/beadfinder_old.yaml": {
+    "bytes": 585,
+    "sha256": "1cf027ca594fb3eeee3567d730d9d1fc7ccb7b3fec47c39ce9c9616b0a91c50e"
+  },
+  "WEIGHT-INTEGRATION-APP/models/packet/IIFL_Packetscanner.onnx": {
+    "bytes": 45801483,
+    "sha256": "251bf56c7e88770922bb5415c2650fb8fad17b82e8d43df32bd0bbfcd162b812"
+  },
+  "WEIGHT-INTEGRATION-APP/models/packet/barcodescanner.onnx": {
+    "bytes": 38970615,
+    "sha256": "6872cde8a5496dab66f3648289a04d758d41686d7c3f3034dd34b0867f4aa115"
+  },
+  "WEIGHT-INTEGRATION-APP/models/segmentation/anomalies.bin": {
+    "bytes": 10723696,
+    "sha256": "6ec0924ecdbe21f0faec33e3a9f8baad73c04cfd2efe79fded37d33c05d654ef"
+  },
+  "WEIGHT-INTEGRATION-APP/models/segmentation/anomalies.onnx.infer.json": {
+    "bytes": 397,
+    "sha256": "521a25a3646b12355c219413cb4797661ab88ab2e7dec3896567d8d37d42c351"
+  },
+  "WEIGHT-INTEGRATION-APP/models/segmentation/anomalies.xml": {
+    "bytes": 932508,
+    "sha256": "8a557a3de8edd379b983c3ab8c9949eee96a18e1cb2f05aac6e46dce4ddcd917"
+  },
+  "WEIGHT-INTEGRATION-APP/models/segmentation/anomalies.yaml": {
+    "bytes": 695,
+    "sha256": "0810de26f1dcdf5f306134b5b673a810db45bcd4a3be87d9b31ff3fce36829eb"
+  },
+  "WEIGHT-INTEGRATION-APP/models/segmentation/anomolies.onnx.infer.json": {
+    "bytes": 397,
+    "sha256": "521a25a3646b12355c219413cb4797661ab88ab2e7dec3896567d8d37d42c351"
+  },
+  "WEIGHT-INTEGRATION-APP/models/segmentation/essaetestbed.bin": {
+    "bytes": 2998436,
+    "sha256": "9c9190b91e41fcdeb3f2392c9e75a5f0204c80d68d61bb7db1209c19e7f989a7"
+  },
+  "WEIGHT-INTEGRATION-APP/models/segmentation/essaetestbed.onnx.infer.json": {
+    "bytes": 397,
+    "sha256": "521a25a3646b12355c219413cb4797661ab88ab2e7dec3896567d8d37d42c351"
+  },
+  "WEIGHT-INTEGRATION-APP/models/segmentation/essaetestbed.xml": {
+    "bytes": 930763,
+    "sha256": "7e275a213235dc372bd721257796a148a39fd1bb4a5338e9efa332db9ff39d3f"
+  },
+  "WEIGHT-INTEGRATION-APP/models/segmentation/essaetestbed.yaml": {
+    "bytes": 555,
+    "sha256": "7c4e10cbebd00b09f63a0fda5b9646a299f1e7969f478daf9270706af3404b7d"
+  },
+  "WEIGHT-INTEGRATION-APP/models/segmentation/testbed.bin": {
+    "bytes": 11957796,
+    "sha256": "e7ad821cd81e52a6f51767008db7c75d34e879f4b0ecc632c9401881826bdb1a"
+  },
+  "WEIGHT-INTEGRATION-APP/models/segmentation/testbed.xml": {
+    "bytes": 548497,
+    "sha256": "254f1ec0e69438b12ac684810b3d2af331ffbdcee0a552d27c788ccd9b26cbad"
+  },
+  "WEIGHT-INTEGRATION-APP/models/segmentation/testbed.yaml": {
+    "bytes": 559,
+    "sha256": "f5db6d97ae63c63e94afad4071e095686a00ebdcd7a24d466404af4ee1a716c3"
+  },
+  "WEIGHT-INTEGRATION-APP/models/segmentation/thread.bin": {
+    "bytes": 10409160,
+    "sha256": "20cbd266f42fc6e72392a61488917d9f6bee34293144b075575dee68cf03c930"
+  },
+  "WEIGHT-INTEGRATION-APP/models/segmentation/thread.onnx.infer.json": {
+    "bytes": 397,
+    "sha256": "521a25a3646b12355c219413cb4797661ab88ab2e7dec3896567d8d37d42c351"
+  },
+  "WEIGHT-INTEGRATION-APP/models/segmentation/thread.xml": {
+    "bytes": 746104,
+    "sha256": "2f85dd28428e59d551cec08d70f05c447b81124f42563161554771240cece6e3"
+  },
+  "WEIGHT-INTEGRATION-APP/models/segmentation/thread.yaml": {
+    "bytes": 571,
+    "sha256": "bc059277ddbafb1de539cf170a4c2154fc589351481e372a73317149a5b843fb"
+  },
+  "WEIGHT-INTEGRATION-APP/offline/models/paddlex/official_models/PP-OCRv6_medium_det/.gitattributes": {
+    "bytes": 1575,
+    "sha256": "a3a43406012ee8c7b9b38dfab1b11610f33e8245cd864a9a9302d042616a859e"
+  },
+  "WEIGHT-INTEGRATION-APP/offline/models/paddlex/official_models/PP-OCRv6_medium_det/inference.json": {
+    "bytes": 312150,
+    "sha256": "0f1a7ec35da36173529c7a60238b7f7919e3831929c3f700ad90ad4896adecd5"
+  },
+  "WEIGHT-INTEGRATION-APP/offline/models/paddlex/official_models/PP-OCRv6_medium_det/inference.pdiparams": {
+    "bytes": 61960476,
+    "sha256": "85218d2e3d98f5a21c58b4220627be923a97aee5db3cc71f39536ab31ac53960"
+  },
+  "WEIGHT-INTEGRATION-APP/offline/models/paddlex/official_models/PP-OCRv6_medium_det/inference.yml": {
+    "bytes": 886,
+    "sha256": "7298d5ead546584af2504d03355f881ac7a7bc0eb1e282d3e159277c1d0af871"
+  },
+  "WEIGHT-INTEGRATION-APP/offline/models/paddlex/official_models/PP-OCRv6_medium_rec/.gitattributes": {
+    "bytes": 1575,
+    "sha256": "a3a43406012ee8c7b9b38dfab1b11610f33e8245cd864a9a9302d042616a859e"
+  },
+  "WEIGHT-INTEGRATION-APP/offline/models/paddlex/official_models/PP-OCRv6_medium_rec/inference.json": {
+    "bytes": 221814,
+    "sha256": "0b2e25e990bd072f1bf77d59d67d508bce6c4bd44af6624e0fb27d6da2cd00e8"
+  },
+  "WEIGHT-INTEGRATION-APP/offline/models/paddlex/official_models/PP-OCRv6_medium_rec/inference.pdiparams": {
+    "bytes": 76465087,
+    "sha256": "1b01c79a914587933f615569e75de54f2e638ebb5d3f3b3c1b38c24ede8c7319"
+  },
+  "WEIGHT-INTEGRATION-APP/offline/models/paddlex/official_models/PP-OCRv6_medium_rec/inference.yml": {
+    "bytes": 150580,
+    "sha256": "991b700facf5b50a7de193468207d5f4255b538dde0d312ae3b7c7a9b6873129"
+  },
+  "WEIGHT-INTEGRATION-APP/requirements.txt": {
+    "bytes": 678,
+    "sha256": "a8942fae45e6482c0e3802e66f7c4ef065e74a4eab9dc1e4285a816202653549"
+  },
+  "WEIGHT-INTEGRATION-APP/run.py": {
+    "bytes": 1781,
+    "sha256": "650dfe66c6ba9b610ede822982f47c77e5f611600c33703014104cd306bf3812"
+  },
+  "WEIGHT-INTEGRATION-APP/scripts/audit_mixed_thread.py": {
+    "bytes": 4804,
+    "sha256": "382d7c6c708f8103661fa8b210024d2a328835e269c5a75e6648e7ada5aad630"
+  },
+  "WEIGHT-INTEGRATION-APP/scripts/audit_offline_wheels.py": {
+    "bytes": 3168,
+    "sha256": "33b2dc769eb0804a3a2ad883a32acab4ab1878a7ef8eceee1dad34453dee86a2"
+  },
+  "WEIGHT-INTEGRATION-APP/scripts/batch_stone_colors.py": {
+    "bytes": 4027,
+    "sha256": "96432de83026e7008fe6513f653c722af9326345af03de99c3c968b8af17bbf6"
+  },
+  "WEIGHT-INTEGRATION-APP/scripts/build_thread_crop_dataset.ps1": {
+    "bytes": 1251,
+    "sha256": "3efae1a4b4c748dafc8be2d5021545387f1517e88bc4ac0d254554b2f9ecb739"
+  },
+  "WEIGHT-INTEGRATION-APP/scripts/build_thread_crop_dataset.py": {
+    "bytes": 21044,
+    "sha256": "f4494fa1d3f9fb02f8e763d84415b2ce2890ef5485c57c10b01719d649e644be"
+  },
+  "WEIGHT-INTEGRATION-APP/scripts/check_windows_offline_paths.py": {
+    "bytes": 1086,
+    "sha256": "5c2da36290bb7fcb2629211d5d8e18a349225d15392604df0f40cd36b776249e"
+  },
+  "WEIGHT-INTEGRATION-APP/scripts/export_jewel_thread.py": {
+    "bytes": 2235,
+    "sha256": "88f2f414fdda55f05ae357eda420a0ce6c680ed7ac25322299733f2b0dffefcf"
+  },
+  "WEIGHT-INTEGRATION-APP/scripts/install_ubuntu_system_offline.sh": {
+    "bytes": 2741,
+    "sha256": "61270526a6290d90b886507cf7c26c14a28e29bb058adef7c0f8a873cb9c2285"
+  },
+  "WEIGHT-INTEGRATION-APP/scripts/offline_runtime.py": {
+    "bytes": 4568,
+    "sha256": "f5e5a19b282d1f604edf1f17a54ed3fba3cc81c347c56977738bc27d7284895d"
+  },
+  "WEIGHT-INTEGRATION-APP/scripts/repair_scale_windows.ps1": {
+    "bytes": 928,
+    "sha256": "7c74508d3e69c585f792c988e165b4f3271e76d21241dc0c77c332fc26da1751"
+  },
+  "WEIGHT-INTEGRATION-APP/scripts/restart_scale_windows.ps1": {
+    "bytes": 698,
+    "sha256": "307ce83322c9f2958c33d6b0abfb7e0e0ba66e79dbe41d58cdab38c7d3eca4c7"
+  },
+  "WEIGHT-INTEGRATION-APP/scripts/setup_los_station.py": {
+    "bytes": 3616,
+    "sha256": "731e36f5aa40f2c7f230119a7ba3d142d87b9bd34dafeaf39524fdc8ba579439"
+  },
+  "WEIGHT-INTEGRATION-APP/scripts/setup_state.py": {
+    "bytes": 3647,
+    "sha256": "7e2023be5283aff0e800e60ab0bccb861e3f53ef55f7217d08dd4e315d91c805"
+  },
+  "WEIGHT-INTEGRATION-APP/scripts/setup_windows.ps1": {
+    "bytes": 786,
+    "sha256": "6d6f1cb8b6044993ebcc453e6d8a996993b66bf8ea9720c5c4370420a9f1b687"
+  },
+  "WEIGHT-INTEGRATION-APP/scripts/setup_windows_offline.ps1": {
+    "bytes": 2784,
+    "sha256": "34e146e86939f85cc280d2e1485eff5d031160877a84d36055d39227e690658b"
+  },
+  "WEIGHT-INTEGRATION-APP/scripts/start_backend.ps1": {
+    "bytes": 1751,
+    "sha256": "9b0c937b6f15724179dc6f887af76bf8eb239c8be092ff945dfa10793fb755cb"
+  },
+  "WEIGHT-INTEGRATION-APP/scripts/start_desktop_backend.sh": {
+    "bytes": 378,
+    "sha256": "ad082c868f196fc5b44605c48cc702506c8c0dc179b7884c5081abe4296a8ebf"
+  },
+  "WEIGHT-INTEGRATION-APP/scripts/start_linux_backend.py": {
+    "bytes": 2291,
+    "sha256": "4c4458779f93c192dffe41732fa59b07bc36577e7d891b69b1853fdf39a7a97a"
+  },
+  "WEIGHT-INTEGRATION-APP/scripts/start_windows_offline.ps1": {
+    "bytes": 607,
+    "sha256": "747b820ec80ea841d2109cc98d095f217defebc1b62fd9955dcd03244635edbb"
+  },
+  "WEIGHT-INTEGRATION-APP/scripts/stop_backend.ps1": {
+    "bytes": 317,
+    "sha256": "e1aec343b06db474209b55762757d05114bb9c8caae4637b13e1b9db7fcd6233"
+  },
+  "WEIGHT-INTEGRATION-APP/scripts/test_offline_windows.ps1": {
+    "bytes": 1074,
+    "sha256": "d3037d3b4ed1d249e77c0b1c4c48ac60e0a68dac7bcb0e79fb83acf32aaeb65b"
+  },
+  "WEIGHT-INTEGRATION-APP/scripts/verify_aczet_linux.py": {
+    "bytes": 5157,
+    "sha256": "f974d6e573025b55bbbe6d011d42b5e3c9684db90711546b278c4cd1729584ea"
+  },
+  "WEIGHT-INTEGRATION-APP/scripts/verify_anomaly_sessions.py": {
+    "bytes": 7136,
+    "sha256": "0c7c3e765ad933cf0decc7f27d0572db8c4c1ef8f82e3bd2854b1156db62e6ed"
+  },
+  "WEIGHT-INTEGRATION-APP/scripts/verify_bangle_orientation.py": {
+    "bytes": 5458,
+    "sha256": "e7052bf36b0d66bb64159c20c5858475137ed120df9be8078a7a725c0408614c"
+  },
+  "WEIGHT-INTEGRATION-APP/scripts/verify_bangle_placement.py": {
+    "bytes": 10648,
+    "sha256": "566a5a00d9888f141995a9673fd013cff627edb5c54ca5b03137dadeda3bc8b2"
+  },
+  "WEIGHT-INTEGRATION-APP/scripts/verify_bangle_placement_gates.py": {
+    "bytes": 3133,
+    "sha256": "cb00852099235a1d9e4cdff671dd8698109dde72893dc08c07520d5c7bf6e717"
+  },
+  "WEIGHT-INTEGRATION-APP/scripts/verify_bangle_sizes.py": {
+    "bytes": 4993,
+    "sha256": "ce87ea8953e704e13fc6bd94adc1d26ae726aea158352400623d8fe697ddc27f"
+  },
+  "WEIGHT-INTEGRATION-APP/scripts/verify_bead_ensemble.py": {
+    "bytes": 6160,
+    "sha256": "cfac4148b6c0d5e67a5a7ad34b4cf61b2b407ae603cceb576631bf2cadb90641"
+  },
+  "WEIGHT-INTEGRATION-APP/scripts/verify_bundle_integrity.py": {
+    "bytes": 1087,
+    "sha256": "aee5f7fbe128ace8000cfbf2cff0499a07091e478a705235a758f9bf50f61c83"
+  },
+  "WEIGHT-INTEGRATION-APP/scripts/verify_capture_improvements.py": {
+    "bytes": 9180,
+    "sha256": "5d7314b404f49a80335f1bb720e91cc696ba58e1e532556e64744a0c287717a7"
+  },
+  "WEIGHT-INTEGRATION-APP/scripts/verify_capture_workflows.py": {
+    "bytes": 4023,
+    "sha256": "8b588ee79a81d3f4b8de5632d6191ed7373713b2c8639b1051ca944a7eec370f"
+  },
+  "WEIGHT-INTEGRATION-APP/scripts/verify_cpu.py": {
+    "bytes": 1428,
+    "sha256": "26e5daa7ca5e8ee0d1679dae69b2c98ef466b1980fa62479604470e3f1b19324"
+  },
+  "WEIGHT-INTEGRATION-APP/scripts/verify_evidence_layout.py": {
+    "bytes": 4174,
+    "sha256": "54d373495e0bbcda48561ba80cdbfe48d5d1ee036d78e00a2598044745e02b07"
+  },
+  "WEIGHT-INTEGRATION-APP/scripts/verify_fresh_start.py": {
+    "bytes": 3917,
+    "sha256": "69956e6219fd65544b29c271b3d3b4defb2a6f1d032ba8fdfd184540751ee8d8"
+  },
+  "WEIGHT-INTEGRATION-APP/scripts/verify_jewel_thread.py": {
+    "bytes": 11542,
+    "sha256": "a41b634ad00214a9c9dedd7acb8559d05adc47263e30d700e826a0624e5334a0"
+  },
+  "WEIGHT-INTEGRATION-APP/scripts/verify_los_cancellation.py": {
+    "bytes": 19258,
+    "sha256": "3470fe5b75e2ead7c596627d72fae2d9a7179c1f903cccaa42710e9b5d68e87a"
+  },
+  "WEIGHT-INTEGRATION-APP/scripts/verify_offline_install.py": {
+    "bytes": 5161,
+    "sha256": "fa324b3bdbb19e8627185751d33881e627e26273e3dd6c695d0a084c2c8638ee"
+  },
+  "WEIGHT-INTEGRATION-APP/scripts/verify_open_ring_estimate.py": {
+    "bytes": 6633,
+    "sha256": "6c4094e08a54db6cbb81549ccd1dd86824c723d915f1a9a3b66cdf5f6c73e4c9"
+  },
+  "WEIGHT-INTEGRATION-APP/scripts/verify_recent_ring_dimensions.py": {
+    "bytes": 3287,
+    "sha256": "7b869a4968195c4de945c0f178f45c8f65130196e88643a80ceb78f32ffa8db6"
+  },
+  "WEIGHT-INTEGRATION-APP/scripts/verify_review_changes.py": {
+    "bytes": 6464,
+    "sha256": "c6bbf3bdc9e7699d02425f6dbe71fd6acb9f3aa18e8cba419d6dacc617880d9f"
+  },
+  "WEIGHT-INTEGRATION-APP/scripts/verify_ring_sizes.py": {
+    "bytes": 9021,
+    "sha256": "43262d14754a51c5166255e0d8f72d40485e0ef9595d7866a7ac95efa88ca449"
+  },
+  "WEIGHT-INTEGRATION-APP/scripts/verify_saved_stone_recovery.py": {
+    "bytes": 3342,
+    "sha256": "ac65622b9330b829b3d3bfa978de7e2100f03bec67ab8ca21f20572f34a87465"
+  },
+  "WEIGHT-INTEGRATION-APP/scripts/verify_session_workflow.py": {
+    "bytes": 13287,
+    "sha256": "0f8b302a7f5c04f43f3c53a0e50c00e45fb0a1762d645e2894fa8a8ba62cfc4b"
+  },
+  "WEIGHT-INTEGRATION-APP/scripts/verify_seven_rings.py": {
+    "bytes": 10505,
+    "sha256": "965fdebe6ed2d85c3559112e970d11095c57309cb9ca5619414bea2e537048b5"
+  },
+  "WEIGHT-INTEGRATION-APP/scripts/verify_startup_cache.py": {
+    "bytes": 5668,
+    "sha256": "7d795dd1bbae383e7d362c7dcacd21e01a80d06b6a88ffc8fb48dd7e2b2b171c"
+  },
+  "WEIGHT-INTEGRATION-APP/scripts/verify_stone_coverage.py": {
+    "bytes": 6734,
+    "sha256": "d4d2398bcc4cbbbc14ed71f68f5f9aed985f0e7de8e8762a637a46a74fbae76c"
+  },
+  "WEIGHT-INTEGRATION-APP/scripts/verify_stone_overflow.py": {
+    "bytes": 6212,
+    "sha256": "be1ad26103e0def46bde0f54df10cca14a9a0354e3e9a7791b8f38449d7ba130"
+  },
+  "WEIGHT-INTEGRATION-APP/scripts/verify_stone_weight_image.py": {
+    "bytes": 4635,
+    "sha256": "a84ec14665890eaddf55758707592958988a9309ba4ca29cee8d9a4c6356fda7"
+  },
+  "WEIGHT-INTEGRATION-APP/scripts/verify_thread_model_update.py": {
+    "bytes": 3828,
+    "sha256": "797551de56cbb782c36a51e9bf43aba5ef95c40b2b6e9a8a212df83cee6bcbf1"
+  },
+  "WEIGHT-INTEGRATION-APP/scripts/verify_thread_segmentation.py": {
+    "bytes": 7726,
+    "sha256": "5647169ef12718d9501029893417e563b500cdedb1f321777e62459ef42eb2ae"
+  },
+  "WEIGHT-INTEGRATION-APP/scripts/verify_weight_cap.py": {
+    "bytes": 2908,
+    "sha256": "b9951fb76d834392e69fae8ec34b2282793a3f0e62e031518d79d7f688a43fee"
+  },
+  "bundle-summary.json": {
+    "bytes": 1760,
+    "sha256": "45cb863ea49be7366c9abd45ab1cd0eb6ca029f020c523d67ce9e01d1df81baf"
+  },
+  "offline/installers/CH341SER.EXE": {
+    "bytes": 849872,
+    "sha256": "48786874323699bb49061a652a6ceae9b7e16360d4de0046f9e0091738566f82"
+  },
+  "offline/installers/python-3.10.11-amd64.exe": {
+    "bytes": 29037240,
+    "sha256": "d8dede5005564b408ba50317108b765ed9c3c510342a598f9fd42681cbe0648b"
+  },
+  "offline/installers/python-3.10.19-linux-x86_64.tar.gz": {
+    "bytes": 29887083,
+    "sha256": "d71df61d1cdb59af4443912da8eeca744a52e782ff5deefa966ead893235a39e"
+  },
+  "offline/installers/vc_redist.x64.exe": {
+    "bytes": 25635768,
+    "sha256": "cc0ff0eb1dc3f5188ae6300faef32bf5beeba4bdd6e8e445a9184072096b713b"
+  },
+  "offline/linux-cp310/requirements-lock.txt": {
+    "bytes": 2009,
+    "sha256": "4f724bba49a98b0a2674b61f3c309ffaba49bce916007a8a06039d70ee247a2f"
+  },
+  "offline/linux-cp310/wheel-audit.json": {
+    "bytes": 159,
+    "sha256": "6c49f16f7fe93f92e6f25b79e90a1a34e8bc7fec0b3ad48c005862ac7b9deed8"
+  },
+  "offline/linux-cp310/wheels/PyQt5-5.15.11-cp38-abi3-manylinux_2_17_x86_64.whl": {
+    "bytes": 8188103,
+    "sha256": "cd672a6738d1ae33ef7d9efa8e6cb0a1525ecf53ec86da80a9e1b6ec38c8d0f1"
+  },
+  "offline/linux-cp310/wheels/PyQt5_Qt5-5.15.2-py3-none-manylinux2014_x86_64.whl": {
+    "bytes": 59921716,
+    "sha256": "1988f364ec8caf87a6ee5d5a3a5210d57539988bf8e84714c7d60972692e2f4a"
+  },
+  "offline/linux-cp310/wheels/PyYAML-6.0.2-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": {
+    "bytes": 751239,
+    "sha256": "ec031d5d2feb36d1d1a24380e4db6d43695f3748343d99434e6f5f9156aaa2ed"
+  },
+  "offline/linux-cp310/wheels/aiohappyeyeballs-2.7.1-py3-none-any.whl": {
+    "bytes": 15038,
+    "sha256": "9243213661e29250eb41368e5daa826fc017156c3b8a11440826b2e3ed376472"
+  },
+  "offline/linux-cp310/wheels/aiohttp-3.14.3-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl": {
+    "bytes": 1714075,
+    "sha256": "48d67b87db6279c044760787eb01f6413032c2e6f3ba1cafaa492b1c8e578479"
+  },
+  "offline/linux-cp310/wheels/aiosignal-1.4.0-py3-none-any.whl": {
+    "bytes": 7490,
+    "sha256": "053243f8b92b990551949e63930a839ff0cf0b0ebbe0597b0f3fb19e1a0fe82e"
+  },
+  "offline/linux-cp310/wheels/aistudio_sdk-0.3.9-py3-none-any.whl": {
+    "bytes": 67186,
+    "sha256": "41621d052ddb7a58643438a7ca541f58ef0ab94a2acdfff0a71db81bf68dc027"
+  },
+  "offline/linux-cp310/wheels/annotated_doc-0.0.5-py3-none-any.whl": {
+    "bytes": 5302,
+    "sha256": "117bac03a25ede5df5440e855b32d556049ca169ead221505badf432fed4b101"
+  },
+  "offline/linux-cp310/wheels/annotated_types-0.8.0-py3-none-any.whl": {
+    "bytes": 13427,
+    "sha256": "f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0"
+  },
+  "offline/linux-cp310/wheels/anyio-4.14.2-py3-none-any.whl": {
+    "bytes": 125813,
+    "sha256": "9f505dda5ac9f0c8309b5e8bd445a8c2bf7246f3ce950121e45ea15bc41d1494"
+  },
+  "offline/linux-cp310/wheels/async_timeout-5.0.1-py3-none-any.whl": {
+    "bytes": 6233,
+    "sha256": "39e3809566ff85354557ec2398b55e096c8364bacac9405a7a1fa429e77fe76c"
+  },
+  "offline/linux-cp310/wheels/attrs-26.1.0-py3-none-any.whl": {
+    "bytes": 67548,
+    "sha256": "c647aa4a12dfbad9333ca4e71fe62ddc36f4e63b2d260a37a8b83d2f043ac309"
+  },
+  "offline/linux-cp310/wheels/bce_python_sdk-0.9.79-py3-none-any.whl": {
+    "bytes": 440268,
+    "sha256": "71799ac8740505e0759d30873f6f1a478fa8f83aedf425d511f1419a5f30082e"
+  },
+  "offline/linux-cp310/wheels/certifi-2026.7.22-py3-none-any.whl": {
+    "bytes": 136983,
+    "sha256": "62f22742b58a1a33014a2b6b706588a8d7e2a88ae7bd1a6ebe8c992928483775"
+  },
+  "offline/linux-cp310/wheels/cffi-2.1.1-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.whl": {
+    "bytes": 218742,
+    "sha256": "194cffa889098ced9976c3fc6340305e43f6303657d298da55366907c05c22d6"
+  },
+  "offline/linux-cp310/wheels/chardet-7.6.0-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl": {
+    "bytes": 1484628,
+    "sha256": "4b81d3f7d7914442d5f7d515b8c6d79cee6b794bc208971fb6902f176671166a"
+  },
+  "offline/linux-cp310/wheels/charset_normalizer-3.5.1-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl": {
+    "bytes": 261644,
+    "sha256": "96eefc178f8636b9c760c5829345307fd81cfae9ab1e80997dbddeb0f54ee9a3"
+  },
+  "offline/linux-cp310/wheels/click-8.4.2-py3-none-any.whl": {
+    "bytes": 119243,
+    "sha256": "e6f9f66136c816745b9d65817da91d61d957fb16e02e4dcd0552553c5a197b76"
+  },
+  "offline/linux-cp310/wheels/colorama-0.4.6-py2.py3-none-any.whl": {
+    "bytes": 25335,
+    "sha256": "4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6"
+  },
+  "offline/linux-cp310/wheels/coloredlogs-15.0.1-py2.py3-none-any.whl": {
+    "bytes": 46018,
+    "sha256": "612ee75c546f53e92e70049c9dbfcc18c935a2b9a53b66085ce9ef6a6e5c0934"
+  },
+  "offline/linux-cp310/wheels/colorlog-6.12.0-py3-none-any.whl": {
+    "bytes": 12239,
+    "sha256": "30d392604e9110045a2c2aeefc27d7a017abbab63f3a8aee594eac0801df784e"
+  },
+  "offline/linux-cp310/wheels/crc32c-2.9.post0-cp310-cp310-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl": {
+    "bytes": 79573,
+    "sha256": "a9c54dad573fc6ee1860f75e1cd934dae688be068a4c4a23d405ca0fcec9d880"
+  },
+  "offline/linux-cp310/wheels/cryptography-50.0.1-cp39-abi3-manylinux_2_34_x86_64.whl": {
+    "bytes": 4772694,
+    "sha256": "9dde0a357190eb3b1da1bb9ab750e9c85cba82ca5977aa0836cbb94e92611239"
+  },
+  "offline/linux-cp310/wheels/exceptiongroup-1.3.1-py3-none-any.whl": {
+    "bytes": 16740,
+    "sha256": "a7a39a3bd276781e98394987d3a5701d0c4edffb633bb7a5144577f82c773598"
+  },
+  "offline/linux-cp310/wheels/fastapi-0.141.1-py3-none-any.whl": {
+    "bytes": 131954,
+    "sha256": "bfb91aa2d334c61cb35ba9a116fc123b3d3df31640b801cf57a7a78ec3f603b3"
+  },
+  "offline/linux-cp310/wheels/filelock-3.32.3-py3-none-any.whl": {
+    "bytes": 98901,
+    "sha256": "7f0ca4bcc0e181c60dbbd8aa9ab5b120ebb99e4e064e83636340056f833a1f09"
+  },
+  "offline/linux-cp310/wheels/flatbuffers-25.12.19-py2.py3-none-any.whl": {
+    "bytes": 26661,
+    "sha256": "7634f50c427838bb021c2d66a3d1168e9d199b0607e6329399f04846d42e20b4"
+  },
+  "offline/linux-cp310/wheels/frozenlist-1.8.0-cp310-cp310-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl": {
+    "bytes": 219464,
+    "sha256": "f57fb59d9f385710aa7060e89410aeb5058b99e62f4d16b08b91986b9a2140c2"
+  },
+  "offline/linux-cp310/wheels/fsspec-2026.7.0-py3-none-any.whl": {
+    "bytes": 206583,
+    "sha256": "b57ddbafedfaef7018c1ecab32aa200a9d7ca26b77965f64e48b70061249d279"
+  },
+  "offline/linux-cp310/wheels/future-1.0.0-py3-none-any.whl": {
+    "bytes": 491326,
+    "sha256": "929292d34f5872e70396626ef385ec22355a1fae8ad29e1a734c3e43f9fbc216"
+  },
+  "offline/linux-cp310/wheels/h11-0.16.0-py3-none-any.whl": {
+    "bytes": 37515,
+    "sha256": "63cf8bbe7522de3bf65932fda1d9c2772064ffb3dae62d55932da54b31cb6c86"
+  },
+  "offline/linux-cp310/wheels/hf_xet-1.6.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl": {
+    "bytes": 4464663,
+    "sha256": "d62671bb130879cef0ee4c9ebe47a14af6c66ec53e6d84dc15936e5ffdfac82f"
+  },
+  "offline/linux-cp310/wheels/httpcore-1.0.9-py3-none-any.whl": {
+    "bytes": 78784,
+    "sha256": "2d400746a40668fc9dec9810239072b40b4484b640a8c38fd654a024c7a1bf55"
+  },
+  "offline/linux-cp310/wheels/httptools-0.8.0-cp310-cp310-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl": {
+    "bytes": 450035,
+    "sha256": "a6f21e2a3b0067bbe7f67e34cfd16276af556e5e52f4c7503be0cb5f90e905e4"
+  },
+  "offline/linux-cp310/wheels/httpx-0.28.1-py3-none-any.whl": {
+    "bytes": 73517,
+    "sha256": "d909fcccc110f8c7faf814ca82a9a4d816bc5a6dbfea25d6591d6985b8ba59ad"
+  },
+  "offline/linux-cp310/wheels/huggingface_hub-1.28.0-py3-none-any.whl": {
+    "bytes": 793202,
+    "sha256": "58a8bacb03072edfc38067065e9dc24bbb34805410fcd36a1632de0b329660bb"
+  },
+  "offline/linux-cp310/wheels/humanfriendly-10.0-py2.py3-none-any.whl": {
+    "bytes": 86794,
+    "sha256": "1697e1a8a8f550fd43c2865cd84542fc175a61dcb779b6fee18cf6b6ccba1477"
+  },
+  "offline/linux-cp310/wheels/idna-3.19-py3-none-any.whl": {
+    "bytes": 68550,
+    "sha256": "815e7be7a7806d54abb586dc943addc79e8b2ee16915059658cbeff4b1b43bf4"
+  },
+  "offline/linux-cp310/wheels/imagesize-2.0.1-py3-none-any.whl": {
+    "bytes": 14794,
+    "sha256": "ea0c9a0384df69ed86a943a15cde37d0360b82491b3910dc2215e202e62b5b02"
+  },
+  "offline/linux-cp310/wheels/jinja2-3.1.6-py3-none-any.whl": {
+    "bytes": 134899,
+    "sha256": "85ece4451f492d0c13c5dd7c13a64681a86afae63a5f347908daf103ce6d2f67"
+  },
+  "offline/linux-cp310/wheels/markdown_it_py-4.2.0-py3-none-any.whl": {
+    "bytes": 91687,
+    "sha256": "9f7ebbcd14fe59494226453aed97c1070d83f8d24b6fc3a3bcf9a38092641c4a"
+  },
+  "offline/linux-cp310/wheels/markupsafe-3.0.3-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl": {
+    "bytes": 20681,
+    "sha256": "f42d0984e947b8adf7dd6dde396e720934d12c506ce84eea8476409563607591"
+  },
+  "offline/linux-cp310/wheels/mdurl-0.1.2-py3-none-any.whl": {
+    "bytes": 9979,
+    "sha256": "84008a41e51615a49fc9966191ff91509e3c40b939176e643fd50a5c2196b8f8"
+  },
+  "offline/linux-cp310/wheels/modelscope-1.40.1-py3-none-any.whl": {
+    "bytes": 6061167,
+    "sha256": "6f135fe80903e7bfcd6ccc707f4f6f85c8e445cf497b624bd07299582486e2c1"
+  },
+  "offline/linux-cp310/wheels/modelscope_hub-0.4.3-py3-none-any.whl": {
+    "bytes": 204126,
+    "sha256": "798af1f8474318857ef25112b12e3707e7ae5b40cbfb568efce38af8fb1194a3"
+  },
+  "offline/linux-cp310/wheels/mpmath-1.3.0-py3-none-any.whl": {
+    "bytes": 536198,
+    "sha256": "a0b2b9fe80bbcd81a6647ff13108738cfb482d481d826cc0e02f5b35e5c88d2c"
+  },
+  "offline/linux-cp310/wheels/multidict-6.8.0-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl": {
+    "bytes": 259314,
+    "sha256": "e418ec99574ca24365ca96546af285c2b021a1a072478a79f0e3cc3b08837154"
+  },
+  "offline/linux-cp310/wheels/networkx-3.4.2-py3-none-any.whl": {
+    "bytes": 1723263,
+    "sha256": "df5d4365b724cf81b8c6a7312509d0c22386097011ad1abe274afd5e9d3bbc5f"
+  },
+  "offline/linux-cp310/wheels/numpy-2.2.6-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": {
+    "bytes": 16801050,
+    "sha256": "fc7b73d02efb0e18c000e9ad8b83480dfcd5dfd11065997ed4c6747470ae8915"
+  },
+  "offline/linux-cp310/wheels/onnxruntime-1.23.2-cp310-cp310-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl": {
+    "bytes": 17370357,
+    "sha256": "4ca88747e708e5c67337b0f65eed4b7d0dd70d22ac332038c9fc4635760018f7"
+  },
+  "offline/linux-cp310/wheels/opencv_contrib_python-4.10.0.84-cp37-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": {
+    "bytes": 68681489,
+    "sha256": "a261223db41f6e512d76deaf21c8fcfb4fbbcbc2de62ca7f74a05f2c9ee489ef"
+  },
+  "offline/linux-cp310/wheels/openvino-2026.4.1-22982-cp310-cp310-manylinux_2_28_x86_64.whl": {
+    "bytes": 59122954,
+    "sha256": "47dcccbab40a23aed1dc4af7c43a9c813cc61f684d66498e1627d407d5f2770b"
+  },
+  "offline/linux-cp310/wheels/openvino_telemetry-2025.2.0-py3-none-any.whl": {
+    "bytes": 25227,
+    "sha256": "bcb667e83a44f202ecf4cfa49281715c6d7e21499daec04ff853b7f964833599"
+  },
+  "offline/linux-cp310/wheels/opt_einsum-3.3.0-py3-none-any.whl": {
+    "bytes": 65486,
+    "sha256": "2455e59e3947d3c275477df7f5205b30635e266fe6dc300e3d9f9646bfcea147"
+  },
+  "offline/linux-cp310/wheels/packaging-26.3-py3-none-any.whl": {
+    "bytes": 129956,
+    "sha256": "d7193f7c8e4e93f444fde0262bf90af30e16fa0ad0ad44cb553c87339b23cd1c"
+  },
+  "offline/linux-cp310/wheels/paddleocr-3.7.0-py3-none-any.whl": {
+    "bytes": 146750,
+    "sha256": "c0f0a81ad4112727f30c6fcf986ac0ef6a120d31ee0991a01fae0357ee32d338"
+  },
+  "offline/linux-cp310/wheels/paddlepaddle-3.3.1-cp310-cp310-manylinux1_x86_64.whl": {
+    "bytes": 194809848,
+    "sha256": "6747e81b4ab46c9caaae248f7b9999ccd4d5bb3ca9083173b0ce4c14e4a68db5"
+  },
+  "offline/linux-cp310/wheels/paddlex-3.7.2-py3-none-any.whl": {
+    "bytes": 2239708,
+    "sha256": "f1678bf650bbaccfd8f0d4e49d0ae631b4685c829fdae6e802ccd90d4fcb9a7f"
+  },
+  "offline/linux-cp310/wheels/pandas-2.3.3-cp310-cp310-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl": {
+    "bytes": 12769373,
+    "sha256": "dd7478f1463441ae4ca7308a70e90b33470fa593429f9d4c578dd00d1fa78838"
+  },
+  "offline/linux-cp310/wheels/pillow-12.3.0-cp310-cp310-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl": {
+    "bytes": 6925605,
+    "sha256": "f0606c8bf2cdefea14a43530f7657cbbb7ecf1c4222512492ef4a4434a9501ec"
+  },
+  "offline/linux-cp310/wheels/pip-25.3-py3-none-any.whl": {
+    "bytes": 1778622,
+    "sha256": "9655943313a94722b7774661c21049070f6bbb0a1516bf02f7c8d5d9201514cd"
+  },
+  "offline/linux-cp310/wheels/prettytable-3.18.0-py3-none-any.whl": {
+    "bytes": 37357,
+    "sha256": "b3346e0e6f79180833aebaac088ae926340586cf6d7d991b9eb125b65f72313a"
+  },
+  "offline/linux-cp310/wheels/propcache-0.5.4-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl": {
+    "bytes": 224251,
+    "sha256": "f574e460d1c8a08384a016fdb09ccf3543433263ed6b2f97104f979e64ea57c2"
+  },
+  "offline/linux-cp310/wheels/protobuf-7.35.1-cp310-abi3-manylinux2014_x86_64.whl": {
+    "bytes": 327130,
+    "sha256": "74758715c53d7158fb76caf4f0cfdacc5329a4b1bb994f865d6cf302d413a1c4"
+  },
+  "offline/linux-cp310/wheels/psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl": {
+    "bytes": 155560,
+    "sha256": "076a2d2f923fd4821644f5ba89f059523da90dc9014e85f8e45a5774ca5bc6f9"
+  },
+  "offline/linux-cp310/wheels/py_cpuinfo-9.0.0-py3-none-any.whl": {
+    "bytes": 22335,
+    "sha256": "859625bc251f64e21f077d099d4162689c762b5d6a4c3c97553d56241c9674d5"
+  },
+  "offline/linux-cp310/wheels/pyclipper-1.4.0-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.whl": {
+    "bytes": 970974,
+    "sha256": "0a4d2736fb3c42e8eb1d38bf27a720d1015526c11e476bded55138a977c17d9d"
+  },
+  "offline/linux-cp310/wheels/pycparser-3.0-py3-none-any.whl": {
+    "bytes": 48172,
+    "sha256": "b727414169a36b7d524c1c3e31839a521725078d7b2ff038656844266160a992"
+  },
+  "offline/linux-cp310/wheels/pycryptodome-3.23.0-cp37-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": {
+    "bytes": 2268954,
+    "sha256": "c8987bd3307a39bc03df5c8e0e3d8be0c4c3518b7f044b0f4c15d1aa78f52575"
+  },
+  "offline/linux-cp310/wheels/pydantic-2.13.4-py3-none-any.whl": {
+    "bytes": 472262,
+    "sha256": "45a282cde31d808236fd7ea9d919b128653c8b38b393d1c4ab335c62924d9aba"
+  },
+  "offline/linux-cp310/wheels/pydantic_core-2.46.4-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": {
+    "bytes": 2092042,
+    "sha256": "395aebd9183f9d112f569aeb5b2214d1a10a33bec8456447f7fbdfa51d38d4cd"
+  },
+  "offline/linux-cp310/wheels/pygments-2.21.0-py3-none-any.whl": {
+    "bytes": 1250147,
+    "sha256": "2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9"
+  },
+  "offline/linux-cp310/wheels/pypdfium2-5.13.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": {
+    "bytes": 3730077,
+    "sha256": "81df25c1ab4c13ff773102d3cbea1967511d079123b067fc077bd0c4d57d91d8"
+  },
+  "offline/linux-cp310/wheels/pyqt5_sip-12.19.0-cp310-cp310-manylinux_2_5_x86_64.manylinux1_x86_64.whl": {
+    "bytes": 270938,
+    "sha256": "ec8d8cbada7a92a8ab5994503ee6f6274b41c4ecbb7d60ebf858450ba5e1cc01"
+  },
+  "offline/linux-cp310/wheels/pyserial-3.5-py2.py3-none-any.whl": {
+    "bytes": 90585,
+    "sha256": "c4451db6ba391ca6ca299fb3ec7bae67a5c55dde170964c7a14ceefec02f2cf0"
+  },
+  "offline/linux-cp310/wheels/python_bidi-0.6.11-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": {
+    "bytes": 299426,
+    "sha256": "a1115f3f02eb836b39e0c986a6b9e92c4377a1e5a680409650b02ec6b1a795e6"
+  },
+  "offline/linux-cp310/wheels/python_dateutil-2.9.0.post0-py2.py3-none-any.whl": {
+    "bytes": 229892,
+    "sha256": "a8b2bc7bffae282281c8140a97d3aa9c14da0b136dfe83f850eea9a5f7470427"
+  },
+  "offline/linux-cp310/wheels/python_dotenv-1.2.3-py3-none-any.whl": {
+    "bytes": 22780,
+    "sha256": "904552145e8bfed22162c09dab1c2b9b54fefa7b23ba780f4f26ca0316b0f0d9"
+  },
+  "offline/linux-cp310/wheels/pytz-2026.3.post1-py2.py3-none-any.whl": {
+    "bytes": 508283,
+    "sha256": "dd95840dd199baea12d9cc096a1d452caa6596a1c1e4b5f3dbd1541855d5e815"
+  },
+  "offline/linux-cp310/wheels/regex-2026.7.19-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl": {
+    "bytes": 793541,
+    "sha256": "98c6ac18480fcdb33f35439183f1d2e79760ab41930309c6d951cb1f8e46694c"
+  },
+  "offline/linux-cp310/wheels/reportlab-4.5.1-py3-none-any.whl": {
+    "bytes": 1957812,
+    "sha256": "06fce8cb56c83307cfa4909cdf4e6a2ddbb44e5d6ef4d2edca896d7e9769f091"
+  },
+  "offline/linux-cp310/wheels/requests-2.34.2-py3-none-any.whl": {
+    "bytes": 73075,
+    "sha256": "2a0d60c172f83ac6ab31e4554906c0f3b3588d37b5cb939b1c061f4907e278e0"
+  },
+  "offline/linux-cp310/wheels/rich-15.0.0-py3-none-any.whl": {
+    "bytes": 310654,
+    "sha256": "33bd4ef74232fb73fe9279a257718407f169c09b78a87ad3d296f548e27de0bb"
+  },
+  "offline/linux-cp310/wheels/ruamel_yaml-0.19.1-py3-none-any.whl": {
+    "bytes": 118102,
+    "sha256": "27592957fedf6e0b62f281e96effd28043345e0e66001f97683aa9a40c667c93"
+  },
+  "offline/linux-cp310/wheels/safetensors-0.8.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": {
+    "bytes": 516040,
+    "sha256": "fd6f3f93c9a0a7cc2788ee63fb763353d4bd2e89b0751bc78fcf7dda00bea774"
+  },
+  "offline/linux-cp310/wheels/setuptools-80.9.0-py3-none-any.whl": {
+    "bytes": 1201486,
+    "sha256": "062d34222ad13e0cc312a4c02d73f059e86a4acbfbdea8f8f76b28c99f306922"
+  },
+  "offline/linux-cp310/wheels/shapely-2.1.2-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.whl": {
+    "bytes": 3058666,
+    "sha256": "e38a190442aacc67ff9f75ce60aec04893041f16f97d242209106d502486a142"
+  },
+  "offline/linux-cp310/wheels/shellingham-1.5.4-py2.py3-none-any.whl": {
+    "bytes": 9755,
+    "sha256": "7ecfff8f2fd72616f7481040475a65b2bf8af90a56c89140852d1120324e8686"
+  },
+  "offline/linux-cp310/wheels/six-1.17.0-py2.py3-none-any.whl": {
+    "bytes": 11050,
+    "sha256": "4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274"
+  },
+  "offline/linux-cp310/wheels/starlette-1.6.0-py3-none-any.whl": {
+    "bytes": 75969,
+    "sha256": "a86dd39d14bb45f85a3d18525215a9ef0cfd1f192ac793220e72598c90335f0c"
+  },
+  "offline/linux-cp310/wheels/sympy-1.14.0-py3-none-any.whl": {
+    "bytes": 6299353,
+    "sha256": "e091cc3e99d2141a0ba2847328f5479b05d94a6635cb96148ccb3f34671bd8f5"
+  },
+  "offline/linux-cp310/wheels/tokenizers-0.22.2-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": {
+    "bytes": 3274982,
+    "sha256": "369cc9fc8cc10cb24143873a0d95438bb8ee257bb80c71989e3ee290e8d72c67"
+  },
+  "offline/linux-cp310/wheels/tomli-2.4.1-py3-none-any.whl": {
+    "bytes": 14583,
+    "sha256": "0d85819802132122da43cb86656f8d1f8c6587d54ae7dcaf30e90533028b49fe"
+  },
+  "offline/linux-cp310/wheels/torch-2.13.0+cpu-cp310-cp310-manylinux_2_28_x86_64.whl": {
+    "bytes": 191774032,
+    "sha256": "f5cbb61180a9793d9e12fe115a2310d2600bd449dfb9a01ec5640e21359fa5ea"
+  },
+  "offline/linux-cp310/wheels/torchvision-0.28.0+cpu-cp310-cp310-manylinux_2_28_x86_64.whl": {
+    "bytes": 1841126,
+    "sha256": "fc38699d69d11e563a5b1c02f621f639c4caa9e2ffe6b1ddd4aceedffc0d0578"
+  },
+  "offline/linux-cp310/wheels/tqdm-4.70.0-py3-none-any.whl": {
+    "bytes": 80184,
+    "sha256": "7f585706bfddbdebf89daac705b2dfcc16890130727d3197ca62c732b4310953"
+  },
+  "offline/linux-cp310/wheels/transformers-5.15.1-py3-none-any.whl": {
+    "bytes": 11749582,
+    "sha256": "b7cdf238ff583e3a58dbc7fa34da1aaf091ce063141f65a30538160bd5afe93f"
+  },
+  "offline/linux-cp310/wheels/typer-0.27.1-py3-none-any.whl": {
+    "bytes": 122874,
+    "sha256": "53150287edd11baeb4e4722c8e394fcdf8181c0ae89485cba8d25c778d5edd56"
+  },
+  "offline/linux-cp310/wheels/typing_extensions-4.16.0-py3-none-any.whl": {
+    "bytes": 45571,
+    "sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8"
+  },
+  "offline/linux-cp310/wheels/typing_inspection-0.4.4-py3-none-any.whl": {
+    "bytes": 14750,
+    "sha256": "65b8397ba37ccbce054456aaccddfc91e6e3083c92824df348d96ca832f3f147"
+  },
+  "offline/linux-cp310/wheels/tzdata-2026.4-py2.py3-none-any.whl": {
+    "bytes": 347494,
+    "sha256": "c2169a8b0a7a5e9674da5a135ccdfb2b3e671b333ed9fed17b41f73c34476e81"
+  },
+  "offline/linux-cp310/wheels/ujson-6.0.0-cp310-cp310-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl": {
+    "bytes": 56232,
+    "sha256": "0e94f0b95459caa6cb5e333baf6763bf1e7a96ea5e4f1ea7fbb0ad88e81a88ab"
+  },
+  "offline/linux-cp310/wheels/urllib3-2.8.0-py3-none-any.whl": {
+    "bytes": 135717,
+    "sha256": "0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475ebb86c75ac6e3"
+  },
+  "offline/linux-cp310/wheels/uvicorn-0.52.4-py3-none-any.whl": {
+    "bytes": 79871,
+    "sha256": "f86e41a149d7d05a9969337e3946a9c171c06a5d42680896daaba624aeac8da1"
+  },
+  "offline/linux-cp310/wheels/watchfiles-1.2.0-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": {
+    "bytes": 457100,
+    "sha256": "b62f042afde2dde21ec1d2c1a74361e804673df86f51e418a999c9acfe671b07"
+  },
+  "offline/linux-cp310/wheels/wcwidth-0.8.3-py3-none-any.whl": {
+    "bytes": 331669,
+    "sha256": "d5b73dba6158a595ec9370350e7f2637bcac8d6c5e4fde34f30fcffb6103a5e4"
+  },
+  "offline/linux-cp310/wheels/websockets-16.1.1-cp310-cp310-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl": {
+    "bytes": 186038,
+    "sha256": "1214e673c404684b9bf7154f5cf43b45025b1a6160fac3a9e438e9c1a97e22cb"
+  },
+  "offline/linux-cp310/wheels/wheel-0.45.1-py3-none-any.whl": {
+    "bytes": 72494,
+    "sha256": "708e7481cc80179af0e556bbf0cc00b8444c7321e2700b8d8580231d13017248"
+  },
+  "offline/linux-cp310/wheels/yarl-1.25.1-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl": {
+    "bytes": 118071,
+    "sha256": "e5637ca8d0bd7fb72648a6c7934af4baaccb697657f7438c9d264fc2abb8b0b1"
+  },
+  "offline/linux-cp310/wheels/zxing_cpp-3.1.1-cp310-cp310-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl": {
+    "bytes": 1098587,
+    "sha256": "d3841a4657ea74c1d70bf0943e11a9a413a1ff4424203f5d98d06b864fb1889d"
+  },
+  "offline/ubuntu-22.04-amd64/coreutils_8.32-4.1ubuntu1.4_amd64.deb": {
+    "bytes": 1437190,
+    "sha256": "647ae75c608700f7cf144b1076138032ce023680f2d8c16061fb84e3787ae50c"
+  },
+  "offline/ubuntu-22.04-amd64/debconf_1.5.79ubuntu1_all.deb": {
+    "bytes": 126202,
+    "sha256": "395a65b3a9539304391456d4d0e5531f4249f297b6e67eb0fcaf2ff77ddc3dc3"
+  },
+  "offline/ubuntu-22.04-amd64/dpkg_1.21.1ubuntu2.6_amd64.deb": {
+    "bytes": 1238552,
+    "sha256": "8759f60fc173cb4ab85599dd66a633dce9473b9c7655128863a214325f52a7bd"
+  },
+  "offline/ubuntu-22.04-amd64/fontconfig-config_2.13.1-4.2ubuntu5_all.deb": {
+    "bytes": 29096,
+    "sha256": "c40405fa036d1732e269fabd4c5b40076b973a226da1df6921d4b7e7a1e2ff72"
+  },
+  "offline/ubuntu-22.04-amd64/fonts-dejavu-core_2.37-2build1_all.deb": {
+    "bytes": 1041300,
+    "sha256": "c33fe8bf33b50d99d6448804a090123b1bbba37d7a8703c630695676d110a47d"
+  },
+  "offline/ubuntu-22.04-amd64/gcc-12-base_12.3.0-1ubuntu1~22.04.3_amd64.deb": {
+    "bytes": 215782,
+    "sha256": "7f9253b7e0976f0526fc21346c73ee006e185a7b2f2f865048ea78a2af55bc8d"
+  },
+  "offline/ubuntu-22.04-amd64/libacl1_2.3.1-1_amd64.deb": {
+    "bytes": 16218,
+    "sha256": "4db2c64ec74f673ed022e92cce7b83d0cbe0b779e02ca60a56ba59ae07754e05"
+  },
+  "offline/ubuntu-22.04-amd64/libattr1_2.5.1-1ubuntu0.1_amd64.deb": {
+    "bytes": 13024,
+    "sha256": "f2b5a86842c411dde933ac2315570ce529ea930cd848258cfd909ef221f8feb1"
+  },
+  "offline/ubuntu-22.04-amd64/libaudit-common_3.0.7-1ubuntu0.1_all.deb": {
+    "bytes": 4720,
+    "sha256": "3e4e8586db5f57f431954a9125556fe6df86610592c0cf46ba1127fae8871e3f"
+  },
+  "offline/ubuntu-22.04-amd64/libaudit1_3.0.7-1ubuntu0.1_amd64.deb": {
+    "bytes": 46914,
+    "sha256": "00d7eb086dedc85bd5b9cbde650a1c71460499cb62e439acb761bc7bcb4eaaac"
+  },
+  "offline/ubuntu-22.04-amd64/libblkid1_2.37.2-4ubuntu3.6_amd64.deb": {
+    "bytes": 103456,
+    "sha256": "bf9ab18457e0a10879951b01c87156bdf503bdeb0f87ae0f0f81ec62cb000279"
+  },
+  "offline/ubuntu-22.04-amd64/libbrotli1_1.0.9-2build6_amd64.deb": {
+    "bytes": 315164,
+    "sha256": "8e6aa2dfd44df287b9fb227862f3b6062ec074dd39a247874edfe12e1dcc3841"
+  },
+  "offline/ubuntu-22.04-amd64/libbsd0_0.11.5-1_amd64.deb": {
+    "bytes": 44760,
+    "sha256": "09367acdf59f28ffb71ba7bc36c516cff03b2765930cf9be7bb7ea7273e4c312"
+  },
+  "offline/ubuntu-22.04-amd64/libbz2-1.0_1.0.8-5ubuntu0.1_amd64.deb": {
+    "bytes": 34524,
+    "sha256": "2fd35bb1ac601fa1bf35da2fa08dba3541766ca791927342b5efcb18ef17aecb"
+  },
+  "offline/ubuntu-22.04-amd64/libc6_2.35-0ubuntu3.15_amd64.deb": {
+    "bytes": 3234380,
+    "sha256": "79e35256227e16a607c154cdeb8d76ff12d20e31de286ea7fd9ad3b96fe0452d"
+  },
+  "offline/ubuntu-22.04-amd64/libcap-ng0_0.7.9-2.2build3_amd64.deb": {
+    "bytes": 11588,
+    "sha256": "124d0c8748a841f279e996298ef8aac69a249e294792f4b5e16dc00496f1d3ac"
+  },
+  "offline/ubuntu-22.04-amd64/libcap2_2.44-1ubuntu0.22.04.3_amd64.deb": {
+    "bytes": 18548,
+    "sha256": "c497efb7fa3cd19a7ff297d95c7c5d678063c80c9fc230c9d034a8ee02ca8446"
+  },
+  "offline/ubuntu-22.04-amd64/libcrypt1_4.4.27-1_amd64.deb": {
+    "bytes": 82004,
+    "sha256": "3fa566e9f861a08736cbc5a97562d9d6e4f0c00450fbeafcb6d7583423b04a98"
+  },
+  "offline/ubuntu-22.04-amd64/libdbus-1-3_1.12.20-2ubuntu4.1_amd64.deb": {
+    "bytes": 188562,
+    "sha256": "6a5171696c3b05aca273d637d9c0501c8033fda64a971e09fd545bc1ab72ca1e"
+  },
+  "offline/ubuntu-22.04-amd64/libdrm-amdgpu1_2.4.113-2~ubuntu0.22.04.1_amd64.deb": {
+    "bytes": 19948,
+    "sha256": "a284d1d55956ed2f5f1ece4e2df9104ff87052a6c27a8150574c30c757ecd4b8"
+  },
+  "offline/ubuntu-22.04-amd64/libdrm-common_2.4.113-2~ubuntu0.22.04.1_all.deb": {
+    "bytes": 5450,
+    "sha256": "35a306712d8b15b30c42ecd73ec087813eb01c0b3125dc8f7ca2b5134e133522"
+  },
+  "offline/ubuntu-22.04-amd64/libdrm-intel1_2.4.113-2~ubuntu0.22.04.1_amd64.deb": {
+    "bytes": 66724,
+    "sha256": "465de8142e166a59d0c0d6857cd23b76d04ab2680b37fcd16cf4d2ce631f8f92"
+  },
+  "offline/ubuntu-22.04-amd64/libdrm-nouveau2_2.4.113-2~ubuntu0.22.04.1_amd64.deb": {
+    "bytes": 17480,
+    "sha256": "75ce233c7120443a15ab3e71829f7bf63258e6d2a025df366f54027d1d3e8d0c"
+  },
+  "offline/ubuntu-22.04-amd64/libdrm-radeon1_2.4.113-2~ubuntu0.22.04.1_amd64.deb": {
+    "bytes": 21566,
+    "sha256": "579b0d2ccc7800309277fabe517b71a4160b7f26c4745db8e0df25f80576aef7"
+  },
+  "offline/ubuntu-22.04-amd64/libdrm2_2.4.113-2~ubuntu0.22.04.1_amd64.deb": {
+    "bytes": 38106,
+    "sha256": "555925f1caedfd98d89bae3bc11b4fe3401c2c4817dbbafcab25e1144582e946"
+  },
+  "offline/ubuntu-22.04-amd64/libedit2_3.1-20210910-1build1_amd64.deb": {
+    "bytes": 96766,
+    "sha256": "fb8783bdf0a59aaabf4e9b29192170f6cc17aa2eb94bc672c15add37ff39525b"
+  },
+  "offline/ubuntu-22.04-amd64/libegl-mesa0_23.2.1-1ubuntu3.1~22.04.4_amd64.deb": {
+    "bytes": 118298,
+    "sha256": "a65cb297871d6f99e61765f8afea72b1fd8a04f4e5b7c00e53b1ceb398f9488e"
+  },
+  "offline/ubuntu-22.04-amd64/libegl1_1.4.0-1_amd64.deb": {
+    "bytes": 28564,
+    "sha256": "4a35c0e925e15a076e7ce11d7c76f8ecb16615fc347c2c09afa4c205a7ca8ec4"
+  },
+  "offline/ubuntu-22.04-amd64/libelf1_0.186-1ubuntu0.1_amd64.deb": {
+    "bytes": 51140,
+    "sha256": "2cc781614b045b450a1e073ee3b0902f393ee58ede1d2ea4526ad805fcccf538"
+  },
+  "offline/ubuntu-22.04-amd64/libexpat1_2.4.7-1ubuntu0.9_amd64.deb": {
+    "bytes": 96926,
+    "sha256": "0ee31596316d2275ab351d11290c63e7547fff0ecd7f431e56855cb7c5f18588"
+  },
+  "offline/ubuntu-22.04-amd64/libffi8_3.4.2-4_amd64.deb": {
+    "bytes": 22326,
+    "sha256": "b4f88c91fa6f4c942097be6abfc365fb133c5e147640168cbb7704fd855eac10"
+  },
+  "offline/ubuntu-22.04-amd64/libfontconfig1_2.13.1-4.2ubuntu5_amd64.deb": {
+    "bytes": 131434,
+    "sha256": "6be0c141aed23d9eb801658d248fd667bea2b8a9ccab4db7b596a69ffe3393fd"
+  },
+  "offline/ubuntu-22.04-amd64/libfreetype6_2.11.1+dfsg-1ubuntu0.4_amd64.deb": {
+    "bytes": 388210,
+    "sha256": "3728210ef44a7a51b3824d5c499f6fbd428584a42a65aee15794a4264c8c173a"
+  },
+  "offline/ubuntu-22.04-amd64/libgbm1_23.2.1-1ubuntu3.1~22.04.4_amd64.deb": {
+    "bytes": 33678,
+    "sha256": "10d37ffd63f8f98fc9a1ad5b32abc7a9da760f4ed85c806d98f10a61c17f8ef5"
+  },
+  "offline/ubuntu-22.04-amd64/libgcc-s1_12.3.0-1ubuntu1~22.04.3_amd64.deb": {
+    "bytes": 53896,
+    "sha256": "d383e642d83263147f7b4b69fb92cf1036e5246c6be3accf10b77f986684589a"
+  },
+  "offline/ubuntu-22.04-amd64/libgcrypt20_1.9.4-3ubuntu3.3_amd64.deb": {
+    "bytes": 521420,
+    "sha256": "8f16329a0aabf4900271a3687890721bbef307e60983acae5b92eeff12e799b3"
+  },
+  "offline/ubuntu-22.04-amd64/libgl1-mesa-dri_23.2.1-1ubuntu3.1~22.04.4_amd64.deb": {
+    "bytes": 8860354,
+    "sha256": "aaa8e52dcfad9c6875cd36207086bba2ab2d95903e83df6ce584053c11fbeb16"
+  },
+  "offline/ubuntu-22.04-amd64/libgl1_1.4.0-1_amd64.deb": {
+    "bytes": 110500,
+    "sha256": "4fb2bbff94bb1a59bbdb40041e7a8ab58db2a003a151f4055357af03f0b78666"
+  },
+  "offline/ubuntu-22.04-amd64/libglapi-mesa_23.2.1-1ubuntu3.1~22.04.4_amd64.deb": {
+    "bytes": 35558,
+    "sha256": "bb9b515ea17ca816f878501d3b862c4bdfc3501482f96c9bbd8263bb402bc498"
+  },
+  "offline/ubuntu-22.04-amd64/libglib2.0-0_2.72.4-0ubuntu2.10_amd64.deb": {
+    "bytes": 1468764,
+    "sha256": "b82973c5d9698e48297000e74d2dc7431e726db8f0f948ea56be7f9e4c9e66fb"
+  },
+  "offline/ubuntu-22.04-amd64/libglvnd0_1.4.0-1_amd64.deb": {
+    "bytes": 73582,
+    "sha256": "6956d8be93b160b439a043141a061adfd54561d877423a956ace84d2fb3bfb4e"
+  },
+  "offline/ubuntu-22.04-amd64/libglx-mesa0_23.2.1-1ubuntu3.1~22.04.4_amd64.deb": {
+    "bytes": 158058,
+    "sha256": "41afc13df2a5ea6e5dd1a9d663cb0af05ef0a38cfd200d2a97210bec3dd614c6"
+  },
+  "offline/ubuntu-22.04-amd64/libglx0_1.4.0-1_amd64.deb": {
+    "bytes": 41024,
+    "sha256": "950068e8a3ad3905058d21a8c870c37989e48c0a537a7c57231c277af19f5395"
+  },
+  "offline/ubuntu-22.04-amd64/libgmp10_6.2.1+dfsg-3ubuntu1_amd64.deb": {
+    "bytes": 250148,
+    "sha256": "d199a77e11701d4d620dd4f62e05740e3072dce893856ea3bbaa6ae9fa19fef1"
+  },
+  "offline/ubuntu-22.04-amd64/libgomp1_12.3.0-1ubuntu1~22.04.3_amd64.deb": {
+    "bytes": 126570,
+    "sha256": "870c27299185a5dd4accad3b15bf82a7409fd7073cccaa8025875307da4d0ce2"
+  },
+  "offline/ubuntu-22.04-amd64/libgpg-error0_1.43-3_amd64.deb": {
+    "bytes": 69684,
+    "sha256": "1fbacdf9bd1e431cee874a697b339f6f925182bc79bba5a112b53669b33265c5"
+  },
+  "offline/ubuntu-22.04-amd64/libice6_1.0.10-1build2_amd64.deb": {
+    "bytes": 42606,
+    "sha256": "eea6d52d12ad610d70b0f70c825ed3c560dafb09f4c272e3c6b0b493d984d13f"
+  },
+  "offline/ubuntu-22.04-amd64/libicu70_70.1-2_amd64.deb": {
+    "bytes": 10581942,
+    "sha256": "58a154f6307289813da2276f900498ef536ae7c0522d2cf31a3c3c5cf62dfd9a"
+  },
+  "offline/ubuntu-22.04-amd64/libjpeg-turbo8_2.1.2-0ubuntu1_amd64.deb": {
+    "bytes": 134436,
+    "sha256": "bb9538fa94f06bf6b7907105439f0a0a30e3ec27030832820a6c2cc2dc6578a8"
+  },
+  "offline/ubuntu-22.04-amd64/libjpeg8_8c-2ubuntu10_amd64.deb": {
+    "bytes": 2264,
+    "sha256": "869e3e6fbdbe7a645dffcb86b4e285957225a89b6a76840f4aab2bedaf0e4e88"
+  },
+  "offline/ubuntu-22.04-amd64/libllvm15_15.0.7-0ubuntu0.22.04.3_amd64.deb": {
+    "bytes": 25375730,
+    "sha256": "96798f618e4071f7fa684037bd0bb88f15b4e8f2c80cbb64267aa39fe8a8a5ec"
+  },
+  "offline/ubuntu-22.04-amd64/liblz4-1_1.9.3-2build2_amd64.deb": {
+    "bytes": 56930,
+    "sha256": "ac9b54d0feb840345060c74fb687675c5e1eb2b195effafae38c5f9991041e98"
+  },
+  "offline/ubuntu-22.04-amd64/liblzma5_5.2.5-2ubuntu1.2_amd64.deb": {
+    "bytes": 99802,
+    "sha256": "a88fca7506963c443c42a578db6c35424336ae28abcdaa60c89f06d30aeb625b"
+  },
+  "offline/ubuntu-22.04-amd64/libmd0_1.0.4-1build1_amd64.deb": {
+    "bytes": 22964,
+    "sha256": "bcdad5e400aeb660f0337a1c5c1a77e3effa91d0803e64ce2d000e9006f67cdb"
+  },
+  "offline/ubuntu-22.04-amd64/libmount1_2.37.2-4ubuntu3.6_amd64.deb": {
+    "bytes": 122186,
+    "sha256": "9f69b37420731477105d94c6bf2139437be04bef7c46ba7ffcaf3741e301bdba"
+  },
+  "offline/ubuntu-22.04-amd64/libncursesw6_6.3-2ubuntu0.3_amd64.deb": {
+    "bytes": 147472,
+    "sha256": "734107c126c2685508e4186f6be65f4edc0d393f1bc1cb4c307a76d1beb09496"
+  },
+  "offline/ubuntu-22.04-amd64/libpam0g_1.4.0-11ubuntu2.8_amd64.deb": {
+    "bytes": 59840,
+    "sha256": "faaf4b6d1bfb33a7fc4e195448439c202869d67c8de17c4ecd29b7719e0ac4d6"
+  },
+  "offline/ubuntu-22.04-amd64/libpciaccess0_0.16-3_amd64.deb": {
+    "bytes": 19140,
+    "sha256": "0f3c826d6cd56b7b46550d952709b8ede9f2636b98698da40a2054768ebdcffc"
+  },
+  "offline/ubuntu-22.04-amd64/libpcre2-8-0_10.39-3ubuntu0.1_amd64.deb": {
+    "bytes": 220512,
+    "sha256": "01a5a74f3d305cad32fffffdc200c2a92fd8e5a01bff97de76ac598fb444d53e"
+  },
+  "offline/ubuntu-22.04-amd64/libpcre3_8.39-13ubuntu0.22.04.1_amd64.deb": {
+    "bytes": 245530,
+    "sha256": "0d1eb051047eb0c637c893f618f45e1d419863bfa3bc821897ee05ad418ba22e"
+  },
+  "offline/ubuntu-22.04-amd64/libpng16-16_1.6.37-3ubuntu0.7_amd64.deb": {
+    "bytes": 192392,
+    "sha256": "f0e18c46205e6b1bf9eb20ed97037c128f03cf27c1ff818f442a9cc173f8a002"
+  },
+  "offline/ubuntu-22.04-amd64/libreadline8_8.1.2-1_amd64.deb": {
+    "bytes": 153210,
+    "sha256": "51fd16f608efa710c987e4b071ffba0bec63a9ac8e55eddd5770f5e5252edc09"
+  },
+  "offline/ubuntu-22.04-amd64/libselinux1_3.3-1build2_amd64.deb": {
+    "bytes": 74578,
+    "sha256": "b96c6b40ee2388bd51341cb11c0f1d5bcca29b9180b6e3a77a06b881f2913f7e"
+  },
+  "offline/ubuntu-22.04-amd64/libsensors-config_3.6.0-7ubuntu1_all.deb": {
+    "bytes": 5274,
+    "sha256": "53f08afe04f0f525bccc1ad78e3eb2c7e7bb62b4104535c3680dd76c1e2122b3"
+  },
+  "offline/ubuntu-22.04-amd64/libsensors5_3.6.0-7ubuntu1_amd64.deb": {
+    "bytes": 26346,
+    "sha256": "8059077962c3109ac789dd16dcd0e68fdfce9e398cded0881803d677963f8d5f"
+  },
+  "offline/ubuntu-22.04-amd64/libsm6_1.2.3-1build2_amd64.deb": {
+    "bytes": 16736,
+    "sha256": "e652e286a79d9e8e15189d79b290bdce20aca83651f3dfed1b9b7dc0bbf0702f"
+  },
+  "offline/ubuntu-22.04-amd64/libsmartcols1_2.37.2-4ubuntu3.6_amd64.deb": {
+    "bytes": 51046,
+    "sha256": "ffcfe348fe320833df0231b46de8d130843532d30f4fce2975b696702c13856f"
+  },
+  "offline/ubuntu-22.04-amd64/libsqlite3-0_3.37.2-2ubuntu0.8_amd64.deb": {
+    "bytes": 641792,
+    "sha256": "6e22b1e8d375fed6a1d52cad5887e762b6cdeaba137595e726c95486968dfab5"
+  },
+  "offline/ubuntu-22.04-amd64/libssl3_3.0.2-0ubuntu1.30_amd64.deb": {
+    "bytes": 1907006,
+    "sha256": "d1b4636e32ac6d3b95d583ac05ac548b1aa248414bae1c51b14f54be0f8fd7bc"
+  },
+  "offline/ubuntu-22.04-amd64/libstdc++6_12.3.0-1ubuntu1~22.04.3_amd64.deb": {
+    "bytes": 698608,
+    "sha256": "29ef3d289b272704b75141906c8f683db0f2bdb0942061366691333bfb289bdc"
+  },
+  "offline/ubuntu-22.04-amd64/libsystemd0_249.11-0ubuntu3.23_amd64.deb": {
+    "bytes": 316468,
+    "sha256": "ff02a85ba73f850cf7958d2867b34947c67a1072e2b2d1c108a8c6e23715624d"
+  },
+  "offline/ubuntu-22.04-amd64/libtinfo6_6.3-2ubuntu0.3_amd64.deb": {
+    "bytes": 104576,
+    "sha256": "3b8dff43a31168f5020928f2ab9a97324c5b47ae708311781f6bd01306c96214"
+  },
+  "offline/ubuntu-22.04-amd64/libudev1_249.11-0ubuntu3.23_amd64.deb": {
+    "bytes": 75692,
+    "sha256": "e6bf821bc82eb05ba44692242a4da43b34b65ce137c0c4a46986bb122a4624ef"
+  },
+  "offline/ubuntu-22.04-amd64/libuuid1_2.37.2-4ubuntu3.6_amd64.deb": {
+    "bytes": 23978,
+    "sha256": "97eaa1090c2e7ddaad55d58f9d0d7907d64b70f89228405d68a7ce7d56a89d67"
+  },
+  "offline/ubuntu-22.04-amd64/libv4l-0_1.22.1-2build1_amd64.deb": {
+    "bytes": 44908,
+    "sha256": "bc1b205166a9596bbca494312f6e1072cf6c7207c265e4d5cda7d5d4e7077524"
+  },
+  "offline/ubuntu-22.04-amd64/libv4l2rds0_1.22.1-2build1_amd64.deb": {
+    "bytes": 17510,
+    "sha256": "86f40de28caff39c1aa05302e8bc041dce8f508e0a9c2a5a34ab9addd337f3e9"
+  },
+  "offline/ubuntu-22.04-amd64/libv4lconvert0_1.22.1-2build1_amd64.deb": {
+    "bytes": 82428,
+    "sha256": "7fdace3dacc76564087222cdff75745bca84d8869024a71f714635c95c4b8bb3"
+  },
+  "offline/ubuntu-22.04-amd64/libwayland-client0_1.20.0-1ubuntu0.1_amd64.deb": {
+    "bytes": 25950,
+    "sha256": "2c06ef99bc387136e6357014fcb9fa6f47e0cb4e54d9b5ee10c750743a216e5a"
+  },
+  "offline/ubuntu-22.04-amd64/libwayland-server0_1.20.0-1ubuntu0.1_amd64.deb": {
+    "bytes": 34268,
+    "sha256": "b5d514dc17edac6b93ba2476d90806337ca4afcc914952a7e78af2e5cd0c4a7b"
+  },
+  "offline/ubuntu-22.04-amd64/libx11-6_1.7.5-1ubuntu0.4_amd64.deb": {
+    "bytes": 667500,
+    "sha256": "6fcad3c4020a87caad67cc4141a82372ed474c050e6eeb9d434594590760430e"
+  },
+  "offline/ubuntu-22.04-amd64/libx11-data_1.7.5-1ubuntu0.4_all.deb": {
+    "bytes": 120156,
+    "sha256": "3e5aa90c2392c053657cb6213dc21426a192ed75461a99db78c864d4b2b8325a"
+  },
+  "offline/ubuntu-22.04-amd64/libx11-xcb1_1.7.5-1ubuntu0.4_amd64.deb": {
+    "bytes": 7792,
+    "sha256": "00260321d5b74fb472e830f5a5feeb521f43917948f1511a5bfb2ffead06e1ae"
+  },
+  "offline/ubuntu-22.04-amd64/libxau6_1.0.9-1build5_amd64.deb": {
+    "bytes": 7634,
+    "sha256": "551fa4101394af894f5f401285eeca9756da94bb31ecb08ed36a549ec580cd10"
+  },
+  "offline/ubuntu-22.04-amd64/libxcb-cursor0_0.1.1-4ubuntu1_amd64.deb": {
+    "bytes": 10538,
+    "sha256": "c9b5d1ad4af57397b1bd77e0a92750e34419def134c0282a0836ae9efc07cf64"
+  },
+  "offline/ubuntu-22.04-amd64/libxcb-dri2-0_1.14-3ubuntu3_amd64.deb": {
+    "bytes": 7206,
+    "sha256": "b407841216a9d36d2f688bc108ff23fca9daeccc763844eb532c4ec3b46379d9"
+  },
+  "offline/ubuntu-22.04-amd64/libxcb-dri3-0_1.14-3ubuntu3_amd64.deb": {
+    "bytes": 6968,
+    "sha256": "88f306f8421abb5e0a70057925405b98162e6ade8fa2e9cdf67f798012e39b7f"
+  },
+  "offline/ubuntu-22.04-amd64/libxcb-glx0_1.14-3ubuntu3_amd64.deb": {
+    "bytes": 25934,
+    "sha256": "395855609f1ff02208b12aea1ef82f5018c6a262825bda8c9a49ec8cab9deacb"
+  },
+  "offline/ubuntu-22.04-amd64/libxcb-icccm4_0.4.1-1.1build2_amd64.deb": {
+    "bytes": 11460,
+    "sha256": "4dfe14a0ce681b823b740dabb3de84b3ce0958c9a404af61823b11f64047b0ef"
+  },
+  "offline/ubuntu-22.04-amd64/libxcb-image0_0.4.0-2_amd64.deb": {
+    "bytes": 11502,
+    "sha256": "b52babc3b4f2aa5241cac3a7888ce3b37d25a7f18867cae180e8cd11ec945cb9"
+  },
+  "offline/ubuntu-22.04-amd64/libxcb-keysyms1_0.4.0-1build3_amd64.deb": {
+    "bytes": 8746,
+    "sha256": "1d62f96a793cc1aa0df860de3f7d83edea2fa461d97e2b3d4d7f7e7a10e55f42"
+  },
+  "offline/ubuntu-22.04-amd64/libxcb-present0_1.14-3ubuntu3_amd64.deb": {
+    "bytes": 5734,
+    "sha256": "8039b58072834435f37269416597ca5f09231acad134a9658f3a2ea0386a162c"
+  },
+  "offline/ubuntu-22.04-amd64/libxcb-randr0_1.14-3ubuntu3_amd64.deb": {
+    "bytes": 18300,
+    "sha256": "39dc0f73fa3bd43f3f7755cb7d12bfd1cd59dd8966f747d66fba47dfc8652f62"
+  },
+  "offline/ubuntu-22.04-amd64/libxcb-render-util0_0.3.9-1build3_amd64.deb": {
+    "bytes": 10272,
+    "sha256": "f87659a2369430ed2acb1cdae54a06fa9d60727a6545594e213173ddb4377727"
+  },
+  "offline/ubuntu-22.04-amd64/libxcb-render0_1.14-3ubuntu3_amd64.deb": {
+    "bytes": 16356,
+    "sha256": "26d331ed6e1219485dbd6a35b7c9cf552e1470f41bf2158b44a1331405f05250"
+  },
+  "offline/ubuntu-22.04-amd64/libxcb-shape0_1.14-3ubuntu3_amd64.deb": {
+    "bytes": 6158,
+    "sha256": "71666977d7aa11877d7af663231cabf4bde60b033947b83358522c6f43873b3d"
+  },
+  "offline/ubuntu-22.04-amd64/libxcb-shm0_1.14-3ubuntu3_amd64.deb": {
+    "bytes": 5780,
+    "sha256": "6d86c9ea2666276c862e64e8a1daa6cb1dd3e4da5ad9165eeb2507311c8a09bd"
+  },
+  "offline/ubuntu-22.04-amd64/libxcb-sync1_1.14-3ubuntu3_amd64.deb": {
+    "bytes": 9416,
+    "sha256": "81281149575a3e2cfee5629150bd5a7e52b2c16ed0d6c86b96108b520ab154b8"
+  },
+  "offline/ubuntu-22.04-amd64/libxcb-util1_0.4.0-1build2_amd64.deb": {
+    "bytes": 11448,
+    "sha256": "237d51a378b93c1669ff193084ebeb6422fe1e2ea96c2e9a0099eac40992a345"
+  },
+  "offline/ubuntu-22.04-amd64/libxcb-xfixes0_1.14-3ubuntu3_amd64.deb": {
+    "bytes": 9996,
+    "sha256": "c5fdfad628e4ccdc663fcb391d72a2510a8788dc680c070c76cea3e501791756"
+  },
+  "offline/ubuntu-22.04-amd64/libxcb-xinerama0_1.14-3ubuntu3_amd64.deb": {
+    "bytes": 5414,
+    "sha256": "0d7d1ef5223fc37167efb6278492eca57bd5ebf7fd0c60b5cbd8af1962a7d79d"
+  },
+  "offline/ubuntu-22.04-amd64/libxcb-xinput0_1.14-3ubuntu3_amd64.deb": {
+    "bytes": 34334,
+    "sha256": "02fcdc8a865964792368eac800f84522622aa3597f5fafc7fbc35aa536b6999d"
+  },
+  "offline/ubuntu-22.04-amd64/libxcb-xkb1_1.14-3ubuntu3_amd64.deb": {
+    "bytes": 32836,
+    "sha256": "4cf69af3ff6a60b63f9f6ea6e7d27471114c6bcbcf3f981f7b88f361029e5eb8"
+  },
+  "offline/ubuntu-22.04-amd64/libxcb1_1.14-3ubuntu3_amd64.deb": {
+    "bytes": 49030,
+    "sha256": "9258f04136434e7a0ccd76041505421934284209693373cfa9c24acb3a641ec5"
+  },
+  "offline/ubuntu-22.04-amd64/libxdmcp6_1.1.3-0ubuntu5_amd64.deb": {
+    "bytes": 10904,
+    "sha256": "6f6c869dcfc072fa77d24b72ba127bdf15d606bdffbeba4314fb39f4f324363d"
+  },
+  "offline/ubuntu-22.04-amd64/libxext6_1.3.4-1build1_amd64.deb": {
+    "bytes": 31808,
+    "sha256": "875ec849749511dff61c8cc5a775f6f93427b9c3f392fdcec6925f14428e89cd"
+  },
+  "offline/ubuntu-22.04-amd64/libxfixes3_6.0.0-1_amd64.deb": {
+    "bytes": 11656,
+    "sha256": "f627555440060edf19801d77d369c99547cf47123fe4e30c5bdb8b664f0b4467"
+  },
+  "offline/ubuntu-22.04-amd64/libxi6_1.8-1build1_amd64.deb": {
+    "bytes": 32572,
+    "sha256": "47662736cca4be456fd42a5f0a9d3bed8a5cfad4ee08b809a95dde6004daf275"
+  },
+  "offline/ubuntu-22.04-amd64/libxkbcommon-x11-0_1.4.0-1_amd64.deb": {
+    "bytes": 14368,
+    "sha256": "e29c40fab6e0f055218aee4c7e60cd61ea82283229d7ac7ac02e226e92a5b0d5"
+  },
+  "offline/ubuntu-22.04-amd64/libxkbcommon0_1.4.0-1_amd64.deb": {
+    "bytes": 124684,
+    "sha256": "a0470edb237d52b71ad41f755c043164abed01423585ed5ea19525b3baaf84f7"
+  },
+  "offline/ubuntu-22.04-amd64/libxml2_2.9.13+dfsg-1ubuntu0.14_amd64.deb": {
+    "bytes": 765170,
+    "sha256": "16e395b2c52d6ab232053468febc69f0876956ec2fae357a941a2a8dab36574f"
+  },
+  "offline/ubuntu-22.04-amd64/libxrender1_0.9.10-1build4_amd64.deb": {
+    "bytes": 19678,
+    "sha256": "a68f6db4320b5963dd499b83b6cc8c7b5cd39b05e84862d5945da9244e4c96d6"
+  },
+  "offline/ubuntu-22.04-amd64/libxshmfence1_1.3-1build4_amd64.deb": {
+    "bytes": 5394,
+    "sha256": "d51ed6fc3932038ebfa0e59065184c715e27ea2cd910cf0a300cfe24cffd744c"
+  },
+  "offline/ubuntu-22.04-amd64/libxxf86vm1_1.1.4-1build3_amd64.deb": {
+    "bytes": 10380,
+    "sha256": "2a4bd31dded8481c81bfaa65bd97d61bff1e90cb025c01bcabfc2597c7c7569a"
+  },
+  "offline/ubuntu-22.04-amd64/libzstd1_1.4.8+dfsg-3build1_amd64.deb": {
+    "bytes": 324024,
+    "sha256": "ae7db00ce8b093e50c994518b90203544e063b4bc574836a048bb142b950b2c9"
+  },
+  "offline/ubuntu-22.04-amd64/lsb-base_11.1.0ubuntu4_all.deb": {
+    "bytes": 12350,
+    "sha256": "23ac3e99b0c2cd0179a7f40fa5a24248345e16c515f222164dad2a638b4f04cf"
+  },
+  "offline/ubuntu-22.04-amd64/packages.json": {
+    "bytes": 42258,
+    "sha256": "e311046d30e6af77f2b97e19d3173bdf9e9da0557b5fd3894b1fad6c9d6bd3e8"
+  },
+  "offline/ubuntu-22.04-amd64/perl-base_5.34.0-3ubuntu1.9_amd64.deb": {
+    "bytes": 1762088,
+    "sha256": "966bbdd49966b37912496526de94cb5d197c6d1ce457b6c330204ef36c9b3a6e"
+  },
+  "offline/ubuntu-22.04-amd64/readline-common_8.1.2-1_all.deb": {
+    "bytes": 53544,
+    "sha256": "a78d02935f6107a12d3d349c25ce4f92fcdcbf6b65e37f1f5a13a9054b5b9e94"
+  },
+  "offline/ubuntu-22.04-amd64/roots.txt": {
+    "bytes": 430,
+    "sha256": "8ac4dbf85967d141b6aee103b61b2596bc8a52fde148afbd018580814b923bdb"
+  },
+  "offline/ubuntu-22.04-amd64/sensible-utils_0.0.17_all.deb": {
+    "bytes": 20076,
+    "sha256": "68fa82f5a319ffe48f51ea874117be3d6781c5f6b2ac4f172485fa690ebde4a3"
+  },
+  "offline/ubuntu-22.04-amd64/tar_1.34+dfsg-1ubuntu0.1.22.04.6_amd64.deb": {
+    "bytes": 298302,
+    "sha256": "9e7a93d96b2c3ed82aa5959933bec3e5082c264b0ae45e86ab450f83886faace"
+  },
+  "offline/ubuntu-22.04-amd64/ucf_3.0043_all.deb": {
+    "bytes": 56080,
+    "sha256": "a3fad168a58304fa4c9838158440660419a584855e2b2b881f980287c31a4819"
+  },
+  "offline/ubuntu-22.04-amd64/util-linux_2.37.2-4ubuntu3.6_amd64.deb": {
+    "bytes": 1066694,
+    "sha256": "9c852ffb8b350157ad938be483c7157627bfd553e93937910ac47280068ff165"
+  },
+  "offline/ubuntu-22.04-amd64/v4l-utils_1.22.1-2build1_amd64.deb": {
+    "bytes": 677888,
+    "sha256": "267c8371cdd06880355e232bb865a3f2e1aab340e7c31ba3409872b8d0688597"
+  },
+  "offline/ubuntu-22.04-amd64/x11-common_7.7+23ubuntu2_all.deb": {
+    "bytes": 23380,
+    "sha256": "c0a20d0b7ba899f00d22b6f18e49a336aace0514f9ef7f3858c1ab689011c559"
+  },
+  "offline/ubuntu-22.04-amd64/xkb-data_2.33-1_all.deb": {
+    "bytes": 394460,
+    "sha256": "26f74d6ac0caf3f7b2926d9c1fca85bc868531c8159f943fb78fbb4b6c5a8c80"
+  },
+  "offline/ubuntu-22.04-amd64/zlib1g_1.2.11.dfsg-2ubuntu9.2_amd64.deb": {
+    "bytes": 58406,
+    "sha256": "9dc17e51a1be2d9ed63b7b84ef0e4e29c5abe6f1bc62cb03e7181483cce8a2f2"
+  },
+  "offline/ubuntu-24.04-amd64/debconf_1.5.86ubuntu1_all.deb": {
+    "bytes": 124096,
+    "sha256": "bb390da466a7461bfc87aa3e6b7cd145dae84af3e26bf437f2c0c218ba226294"
+  },
+  "offline/ubuntu-24.04-amd64/fontconfig-config_2.15.0-1.1ubuntu2_amd64.deb": {
+    "bytes": 37298,
+    "sha256": "9df0579cd298a1f2b7a40efd519c849745aecd193a09733cf4d1032284a62bbf"
+  },
+  "offline/ubuntu-24.04-amd64/fonts-dejavu-core_2.37-8_all.deb": {
+    "bytes": 835172,
+    "sha256": "40049660c194f3b8a2541fc7369efebb10e9f94bdac836a2f38fafedd10fa73a"
+  },
+  "offline/ubuntu-24.04-amd64/fonts-dejavu-mono_2.37-8_all.deb": {
+    "bytes": 502232,
+    "sha256": "8a599d6553307db7ecb795d2f0e5a301e03234afc75c7358b0ba43466454c89a"
+  },
+  "offline/ubuntu-24.04-amd64/gcc-14-base_14.2.0-4ubuntu2~24.04.1_amd64.deb": {
+    "bytes": 51014,
+    "sha256": "b95c172411a7fdae70307cf33a9f5320ba5e056b556454543dd5b679d5ce1c4f"
+  },
+  "offline/ubuntu-24.04-amd64/libaudit-common_3.1.2-2.1ubuntu0.1_all.deb": {
+    "bytes": 5948,
+    "sha256": "b1b6fca3f7ed86db971c073352a6741f1f60f4a94eeb2c1eb0aca8a7e4b11660"
+  },
+  "offline/ubuntu-24.04-amd64/libaudit1_3.1.2-2.1ubuntu0.1_amd64.deb": {
+    "bytes": 47082,
+    "sha256": "326a55fce45a620f12b98baf581fb037eb0fcea1ab3969c54cf177f51be8abfe"
+  },
+  "offline/ubuntu-24.04-amd64/libblkid1_2.39.3-9ubuntu6.6_amd64.deb": {
+    "bytes": 124124,
+    "sha256": "3bcf169cd65e2539059b2287924090fc629f9bf90f595fc25465a7efe950ee82"
+  },
+  "offline/ubuntu-24.04-amd64/libbrotli1_1.1.0-2build2_amd64.deb": {
+    "bytes": 330730,
+    "sha256": "74492419b8fda803774b8c9acef6afc5d2f9ff31782635aae212906adae7b277"
+  },
+  "offline/ubuntu-24.04-amd64/libbsd0_0.12.1-1build1.1_amd64.deb": {
+    "bytes": 41238,
+    "sha256": "f3857b0863ac5cfd4263e9bf6cfb1d4be88d5321e4070d5bc2b62b0949e6c86f"
+  },
+  "offline/ubuntu-24.04-amd64/libbz2-1.0_1.0.8-5.1ubuntu0.1_amd64.deb": {
+    "bytes": 34562,
+    "sha256": "36ee08b00b1ee5018b2fce02881b7d2d73c9b4e32990bde3388400d86c48126a"
+  },
+  "offline/ubuntu-24.04-amd64/libc6_2.39-0ubuntu8.9_amd64.deb": {
+    "bytes": 3264314,
+    "sha256": "ff5557d99b51f761c4b7c92368b9cc45565eda17df9bf9eb4b134d09825008be"
+  },
+  "offline/ubuntu-24.04-amd64/libcap-ng0_0.8.4-2build2_amd64.deb": {
+    "bytes": 15180,
+    "sha256": "cf1e9437ac7ddf6539dbe87b68858cbdef84d78c6aac243ab3b6e564a52ed930"
+  },
+  "offline/ubuntu-24.04-amd64/libcap2_2.66-5ubuntu2.4_amd64.deb": {
+    "bytes": 30500,
+    "sha256": "23c627c77c66552a658e62852f244f4946dc543898e0ec5428d5dc6bffde2d6a"
+  },
+  "offline/ubuntu-24.04-amd64/libcrypt1_4.4.36-4build1_amd64.deb": {
+    "bytes": 82302,
+    "sha256": "9474785cd6f398512bf8c305c3901dbb111569dccb6f5832002373c0a8ac5832"
+  },
+  "offline/ubuntu-24.04-amd64/libdbus-1-3_1.14.10-4ubuntu4.1_amd64.deb": {
+    "bytes": 209734,
+    "sha256": "5d630480f04b4b442300ce847a3fa705ea4d14d80ba6de91f99b51a4e4953b08"
+  },
+  "offline/ubuntu-24.04-amd64/libdrm-amdgpu1_2.4.125-1ubuntu0.1~24.04.2_amd64.deb": {
+    "bytes": 21374,
+    "sha256": "aa29b7898bae596bf07e55ba178cf8d5ea698fe83688e1b34520d86010251a7a"
+  },
+  "offline/ubuntu-24.04-amd64/libdrm-common_2.4.125-1ubuntu0.1~24.04.2_all.deb": {
+    "bytes": 9250,
+    "sha256": "0b60996bc18fa1545e60a47bb0fe1a7f360ec06fe62ba35fb8d8ba2a54e62166"
+  },
+  "offline/ubuntu-24.04-amd64/libdrm-intel1_2.4.125-1ubuntu0.1~24.04.2_amd64.deb": {
+    "bytes": 63868,
+    "sha256": "847195765b9ef7e7886677aeae9987aa54e496758b4e6e5a4ed2cb580b252244"
+  },
+  "offline/ubuntu-24.04-amd64/libdrm2_2.4.125-1ubuntu0.1~24.04.2_amd64.deb": {
+    "bytes": 41388,
+    "sha256": "4d3e858dd57be617c49d87c5ddcdb35df744a4f0a559981256ae2ba174718584"
+  },
+  "offline/ubuntu-24.04-amd64/libedit2_3.1-20230828-1build1_amd64.deb": {
+    "bytes": 97586,
+    "sha256": "3afbc8ddf835049dd4d88275b9d13680e4c4cdd59e191cbd63424152cc08e00e"
+  },
+  "offline/ubuntu-24.04-amd64/libegl-mesa0_25.2.8-0ubuntu0.24.04.4_amd64.deb": {
+    "bytes": 117224,
+    "sha256": "2b8363cb29868603c827cb569a19373a45bebb29bdca5cd34de42dce2f3c9419"
+  },
+  "offline/ubuntu-24.04-amd64/libegl1_1.7.0-1build1_amd64.deb": {
+    "bytes": 28670,
+    "sha256": "e549f7776216f7bd3b1c216729fb40a97a562e2eb7c563cde632b4931f9a4e57"
+  },
+  "offline/ubuntu-24.04-amd64/libelf1t64_0.190-1.1ubuntu0.1_amd64.deb": {
+    "bytes": 57810,
+    "sha256": "b4aee123a37472d213647594b4f7d4a0d13615b0ca2a6fd33926b768d6b232c2"
+  },
+  "offline/ubuntu-24.04-amd64/libexpat1_2.6.1-2ubuntu0.6_amd64.deb": {
+    "bytes": 98940,
+    "sha256": "494b8e672f722130c6bca6a7bc4cc31a43ca891a31d60d868bfdd699a3c20b13"
+  },
+  "offline/ubuntu-24.04-amd64/libffi8_3.4.6-1build1_amd64.deb": {
+    "bytes": 24718,
+    "sha256": "637e6a7744de08cd331a41f4efd0d24e6ea9064843dea9d1c6ca87bdb5f038a2"
+  },
+  "offline/ubuntu-24.04-amd64/libfontconfig1_2.15.0-1.1ubuntu2_amd64.deb": {
+    "bytes": 138572,
+    "sha256": "a2bc05cfef021fdb84285036f98eda5ebec3c4b7a378f5aa2bdba5c4d3d8d586"
+  },
+  "offline/ubuntu-24.04-amd64/libfreetype6_2.13.2+dfsg-1ubuntu0.2_amd64.deb": {
+    "bytes": 402610,
+    "sha256": "8c6d3bac5a6197fa2f48b2d56f04f3ffecaa7082eeab91b0939f97a40adc88a6"
+  },
+  "offline/ubuntu-24.04-amd64/libgbm1_25.2.8-0ubuntu0.24.04.4_amd64.deb": {
+    "bytes": 34172,
+    "sha256": "4bfe348b456db5b445a80e0a3ffb9e9a01b91499bb86e0e568ca3634b134da7e"
+  },
+  "offline/ubuntu-24.04-amd64/libgcc-s1_14.2.0-4ubuntu2~24.04.1_amd64.deb": {
+    "bytes": 78392,
+    "sha256": "aa7fadbe33b78bcf99885318040601c550c208929565b179891d9a3cc2aa68cd"
+  },
+  "offline/ubuntu-24.04-amd64/libgcrypt20_1.10.3-2ubuntu0.2_amd64.deb": {
+    "bytes": 536494,
+    "sha256": "957b9eeaa83cf6f2d5d5d76dbb8aa31d3297e6781d8a02fa08dcc897ae650a0b"
+  },
+  "offline/ubuntu-24.04-amd64/libgl1-mesa-dri_25.2.8-0ubuntu0.24.04.4_amd64.deb": {
+    "bytes": 37950,
+    "sha256": "2dabbe4292b201ca07b38c0672352f68dbfc55b5850f96f89ef54d3b4b6c8a59"
+  },
+  "offline/ubuntu-24.04-amd64/libgl1_1.7.0-1build1_amd64.deb": {
+    "bytes": 101990,
+    "sha256": "e2b2fadeb883f073b566ad1d7874f6702397514d258473e96152a89d4d502a09"
+  },
+  "offline/ubuntu-24.04-amd64/libglib2.0-0t64_2.80.0-6ubuntu3.10_amd64.deb": {
+    "bytes": 1547558,
+    "sha256": "ff1b650f655b36dfe202fdbae6bb02b363c7257b6dd23e4f95ab61f716190df3"
+  },
+  "offline/ubuntu-24.04-amd64/libglvnd0_1.7.0-1build1_amd64.deb": {
+    "bytes": 69594,
+    "sha256": "33f5e07c74f73c2bfb44086ae0f9e6da52acd6c104d30ffe8fd768d8253d5e82"
+  },
+  "offline/ubuntu-24.04-amd64/libglx-mesa0_25.2.8-0ubuntu0.24.04.4_amd64.deb": {
+    "bytes": 110128,
+    "sha256": "5aa6164059989d476b15caa8ade892b1dec37593934dc4f617ece7ea0d639bc0"
+  },
+  "offline/ubuntu-24.04-amd64/libglx0_1.7.0-1build1_amd64.deb": {
+    "bytes": 38558,
+    "sha256": "aa4953182f30abde90cb5b072e83d7286b557b325769b8686196a7bd396d8795"
+  },
+  "offline/ubuntu-24.04-amd64/libgomp1_14.2.0-4ubuntu2~24.04.1_amd64.deb": {
+    "bytes": 148062,
+    "sha256": "e8a95ec58125b4933597f30ff56c2ae10edf90f287262e366d4b6edea3019144"
+  },
+  "offline/ubuntu-24.04-amd64/libgpg-error0_1.47-3build2.1_amd64.deb": {
+    "bytes": 70092,
+    "sha256": "93654ee8180a73a0363f25c51dc673d67cbabcbecd164187b8a2deb54d007aef"
+  },
+  "offline/ubuntu-24.04-amd64/libice6_1.0.10-1build3_amd64.deb": {
+    "bytes": 41398,
+    "sha256": "ad1edb5303574fee154e487947177e5bd15363aa71b92f78f5a2a7145fdb81c5"
+  },
+  "offline/ubuntu-24.04-amd64/libicu74_74.2-1ubuntu3.1_amd64.deb": {
+    "bytes": 10860078,
+    "sha256": "c9a70989678660eed9a1e904c74fa043da8bec8e2036856fc16e31ced79b04f8"
+  },
+  "offline/ubuntu-24.04-amd64/libjpeg-turbo8_2.1.5-2ubuntu2_amd64.deb": {
+    "bytes": 149982,
+    "sha256": "f68b5b23bc8a1688fb787d2aed7e2cdf895a73022f6a5025e183162dac4500b2"
+  },
+  "offline/ubuntu-24.04-amd64/libjpeg8_8c-2ubuntu11_amd64.deb": {
+    "bytes": 2148,
+    "sha256": "4d6ed682972bddf62af158a06d68a0dda497e421423b7ca92fb450b3d9ceaac9"
+  },
+  "offline/ubuntu-24.04-amd64/libllvm20_20.1.2-0ubuntu1~24.04.3_amd64.deb": {
+    "bytes": 30574382,
+    "sha256": "f018e71c72c7a4742fb1aff9dc98b45586f42e6ea464d4918af7e3772b7f0658"
+  },
+  "offline/ubuntu-24.04-amd64/liblz4-1_1.9.4-1build1.1_amd64.deb": {
+    "bytes": 63062,
+    "sha256": "319331270d5cc52d5ebffe51c941d7b01b432bc402c2924b557209a64d4ecbad"
+  },
+  "offline/ubuntu-24.04-amd64/liblzma5_5.6.1+really5.4.5-1ubuntu0.4_amd64.deb": {
+    "bytes": 127704,
+    "sha256": "5bcf5da2339331e21d3f42a831e82c61c54c6b2f29804010e8d59abd0ae52167"
+  },
+  "offline/ubuntu-24.04-amd64/libmd0_1.1.0-2build1.1_amd64.deb": {
+    "bytes": 26976,
+    "sha256": "e5ba01d3c41f256aaf57ec59aa0554857162e3e7f97cdfbff1ed2c0e8d720ee7"
+  },
+  "offline/ubuntu-24.04-amd64/libmount1_2.39.3-9ubuntu6.6_amd64.deb": {
+    "bytes": 134082,
+    "sha256": "8f2c25589f187dacfdc5bb6be2af0aee6c2ba7b4d2edd1ca4b26753469f07aae"
+  },
+  "offline/ubuntu-24.04-amd64/libncursesw6_6.4+20240113-1ubuntu2.2_amd64.deb": {
+    "bytes": 147816,
+    "sha256": "579c9488755d1ddd70f66480cafd2f68776f68314d15d9cf4b5449d0de0fc968"
+  },
+  "offline/ubuntu-24.04-amd64/libpam0g_1.5.3-5ubuntu5.7_amd64.deb": {
+    "bytes": 68124,
+    "sha256": "1d7f54e77f0455ab5e607cd5e78b576801d8efdc66115e02cf3c6e708d093667"
+  },
+  "offline/ubuntu-24.04-amd64/libpciaccess0_0.17-3ubuntu0.24.04.3_amd64.deb": {
+    "bytes": 19220,
+    "sha256": "87a3b1c2a09f54d229e5e1f5424adc806e8f99bbb8aa8c8dea114b727f7a5a96"
+  },
+  "offline/ubuntu-24.04-amd64/libpcre2-8-0_10.42-4ubuntu2.1_amd64.deb": {
+    "bytes": 226662,
+    "sha256": "110a797a57673d3ee497a141cf988199258058c57525799c63194d81822529a0"
+  },
+  "offline/ubuntu-24.04-amd64/libpng16-16t64_1.6.43-5ubuntu0.7_amd64.deb": {
+    "bytes": 188998,
+    "sha256": "863d6abb089b2820ceba98e6b18f06eaacc55f9b05827001e7b4021a9a7b246c"
+  },
+  "offline/ubuntu-24.04-amd64/libreadline8t64_8.2-4build1_amd64.deb": {
+    "bytes": 152856,
+    "sha256": "563977a16df03b611f5239cc1e9a0426e86479fcc616b5c9e200ea32063119e5"
+  },
+  "offline/ubuntu-24.04-amd64/libselinux1_3.5-2ubuntu2.1_amd64.deb": {
+    "bytes": 79660,
+    "sha256": "6abaa6c26f46ef17764c4a753e0e84de1cdadde5634fd2987621fdc617988d19"
+  },
+  "offline/ubuntu-24.04-amd64/libsensors-config_3.6.0-9build1_all.deb": {
+    "bytes": 5546,
+    "sha256": "148103a436fd273dabfe0fe41dc54873df46227b59b2c7ac7339d7e2ddfd033b"
+  },
+  "offline/ubuntu-24.04-amd64/libsensors5_3.6.0-9build1_amd64.deb": {
+    "bytes": 26600,
+    "sha256": "515ed1fbe2bc99926c44fe10b1beb9c3510068c344adda334303098d669ba1e5"
+  },
+  "offline/ubuntu-24.04-amd64/libsm6_1.2.3-1build3_amd64.deb": {
+    "bytes": 15684,
+    "sha256": "1d27ebc381b499075a28c504be4d7d424c63b6866354736ac7f8d25813860cdf"
+  },
+  "offline/ubuntu-24.04-amd64/libsmartcols1_2.39.3-9ubuntu6.6_amd64.deb": {
+    "bytes": 66282,
+    "sha256": "84f33a780d27cce20a2cd925e7ce8498daba2dbc614d433548a19fbb2c5dac18"
+  },
+  "offline/ubuntu-24.04-amd64/libsqlite3-0_3.45.1-1ubuntu2.8_amd64.deb": {
+    "bytes": 701602,
+    "sha256": "b1190bb72359f5fcc47406aa46065eaf4f1ca208085c51224a52b04bedc0b4bb"
+  },
+  "offline/ubuntu-24.04-amd64/libssl3t64_3.0.13-0ubuntu3.16_amd64.deb": {
+    "bytes": 1945300,
+    "sha256": "219f43b1cd836a4da550938db5fda93160d269d39a4edcf1f1ce698a470db797"
+  },
+  "offline/ubuntu-24.04-amd64/libstdc++6_14.2.0-4ubuntu2~24.04.1_amd64.deb": {
+    "bytes": 792064,
+    "sha256": "a51f8de7829211db961a31f02158058ad1a95f92ac6d0a5dff6350e2821c54c0"
+  },
+  "offline/ubuntu-24.04-amd64/libsystemd0_255.4-1ubuntu8.18_amd64.deb": {
+    "bytes": 436342,
+    "sha256": "2da3fa28302cf007075e89cdc3aabe6973916afcd62c3884b86f67b77c73a5b4"
+  },
+  "offline/ubuntu-24.04-amd64/libtinfo6_6.4+20240113-1ubuntu2.2_amd64.deb": {
+    "bytes": 108086,
+    "sha256": "b67a6df2bdab61d273eabebd208bb6a3fb12618a390a067e1ee305a409ff03d9"
+  },
+  "offline/ubuntu-24.04-amd64/libudev1_255.4-1ubuntu8.18_amd64.deb": {
+    "bytes": 177836,
+    "sha256": "6de7321adcc37068f8702fe6826473662df73c36377e00f07f7acfeca2e40d4a"
+  },
+  "offline/ubuntu-24.04-amd64/libuuid1_2.39.3-9ubuntu6.6_amd64.deb": {
+    "bytes": 36596,
+    "sha256": "7e2992d3a79fc05514dc5966558ee9c66a7214a47edf2a36017b9e2777528665"
+  },
+  "offline/ubuntu-24.04-amd64/libv4l-0t64_1.26.1-4build3_amd64.deb": {
+    "bytes": 46892,
+    "sha256": "0cafac8bb1fca1ae042cd11d40e06412a8958e1a6faf268df421f4762989a6d9"
+  },
+  "offline/ubuntu-24.04-amd64/libv4l2rds0t64_1.26.1-4build3_amd64.deb": {
+    "bytes": 19958,
+    "sha256": "f5bb503f22a3fcad4413c5e9db63731df4566f1a19a3e8331060779b31b3fa48"
+  },
+  "offline/ubuntu-24.04-amd64/libv4lconvert0t64_1.26.1-4build3_amd64.deb": {
+    "bytes": 87636,
+    "sha256": "67811cffddbf1e601f5630d733455a26c1cadb6bc28795e5b673be82b55113b4"
+  },
+  "offline/ubuntu-24.04-amd64/libvulkan1_1.3.275.0-1build1_amd64.deb": {
+    "bytes": 142010,
+    "sha256": "ccf4fe8f4461442f27ea2494c7ae650b60bd396fec2688b0c44a27d66a222f74"
+  },
+  "offline/ubuntu-24.04-amd64/libwayland-client0_1.22.0-2.1build1_amd64.deb": {
+    "bytes": 26406,
+    "sha256": "6af0aed41d75149bea22fa468f01eb058ffe3e35ef07ff2f13fb88a90387881d"
+  },
+  "offline/ubuntu-24.04-amd64/libx11-6_1.8.7-1ubuntu0.1_amd64.deb": {
+    "bytes": 653072,
+    "sha256": "9102f73477081a9a57994c80587ca9760341f644ed51bdfa46f2248083d418b3"
+  },
+  "offline/ubuntu-24.04-amd64/libx11-data_1.8.7-1ubuntu0.1_all.deb": {
+    "bytes": 115970,
+    "sha256": "5cb70f7a8e7178e0bae4fd49eee49feaed623d2d821caf6ea5862b66f9e9630b"
+  },
+  "offline/ubuntu-24.04-amd64/libx11-xcb1_1.8.7-1ubuntu0.1_amd64.deb": {
+    "bytes": 7796,
+    "sha256": "5ce7093e58aaaf753ed0904351a4e07f209e0c282ee8ef4f5f7988d0b40dccc1"
+  },
+  "offline/ubuntu-24.04-amd64/libxau6_1.0.9-1build6_amd64.deb": {
+    "bytes": 7160,
+    "sha256": "e40d29f1d1a62393bacaedebe0da3d9006084152a9f7e5e029293f08ce1c5c80"
+  },
+  "offline/ubuntu-24.04-amd64/libxcb-cursor0_0.1.4-1build1_amd64.deb": {
+    "bytes": 10718,
+    "sha256": "137cf52479b5a9d8c5926d70d311af04be41941a32ee777340d704cc458c06d8"
+  },
+  "offline/ubuntu-24.04-amd64/libxcb-dri3-0_1.15-1ubuntu2_amd64.deb": {
+    "bytes": 7142,
+    "sha256": "3d3d0e95e56ae16010a84883196b8153cba62d6831f9aaee2a68c46f20c7c004"
+  },
+  "offline/ubuntu-24.04-amd64/libxcb-glx0_1.15-1ubuntu2_amd64.deb": {
+    "bytes": 24774,
+    "sha256": "d07cde26c70fe92df7c327928371e495cc4570fed2d6518758a5db5715cb34c1"
+  },
+  "offline/ubuntu-24.04-amd64/libxcb-icccm4_0.4.1-1.1build3_amd64.deb": {
+    "bytes": 10788,
+    "sha256": "9e0e349f3904cd5bc07fea45498c4d03527a5d1178edd78555e84fdbd3793708"
+  },
+  "offline/ubuntu-24.04-amd64/libxcb-image0_0.4.0-2build1_amd64.deb": {
+    "bytes": 10810,
+    "sha256": "6af300eeef5523aa0d8dbfab3a23c1fe7006ecc19f8abdc5c636d734d7bb5287"
+  },
+  "offline/ubuntu-24.04-amd64/libxcb-keysyms1_0.4.0-1build4_amd64.deb": {
+    "bytes": 7956,
+    "sha256": "6c261aae923175b88a032018c530873ffb40f2bf96b045fdda42bd8bc74cb1c3"
+  },
+  "offline/ubuntu-24.04-amd64/libxcb-present0_1.15-1ubuntu2_amd64.deb": {
+    "bytes": 5676,
+    "sha256": "2e36e6557e87dbfd64df3143cbf81a4f75c3447501a545b4730511d228b0dd17"
+  },
+  "offline/ubuntu-24.04-amd64/libxcb-randr0_1.15-1ubuntu2_amd64.deb": {
+    "bytes": 17862,
+    "sha256": "b5cb519823a05a617b543dc9b6a9289b7648b20048244abe021caa706309835a"
+  },
+  "offline/ubuntu-24.04-amd64/libxcb-render-util0_0.3.9-1build4_amd64.deb": {
+    "bytes": 9608,
+    "sha256": "95d895ceb921e38e4edd85555b407b1a0564d8ad097ec7566e261764ce27787b"
+  },
+  "offline/ubuntu-24.04-amd64/libxcb-render0_1.15-1ubuntu2_amd64.deb": {
+    "bytes": 16230,
+    "sha256": "7d83a0668b1a693b5ea2e496206e8371fb6beda4c54a2b4b3902005915c272c5"
+  },
+  "offline/ubuntu-24.04-amd64/libxcb-shape0_1.15-1ubuntu2_amd64.deb": {
+    "bytes": 6100,
+    "sha256": "ad57fed687ec9c2a4808b8e30ab1753d57daeddc9ad7fb883bfa0701f6da57c8"
+  },
+  "offline/ubuntu-24.04-amd64/libxcb-shm0_1.15-1ubuntu2_amd64.deb": {
+    "bytes": 5756,
+    "sha256": "229d1280d459f1ba44c22939d3f9b61d9d20932d9a646b3fe4ce50be4cdf2325"
+  },
+  "offline/ubuntu-24.04-amd64/libxcb-sync1_1.15-1ubuntu2_amd64.deb": {
+    "bytes": 9312,
+    "sha256": "14286795a258593259923619073e50c15345673befae2733f7b0577b07359aa8"
+  },
+  "offline/ubuntu-24.04-amd64/libxcb-util1_0.4.0-1build3_amd64.deb": {
+    "bytes": 10678,
+    "sha256": "b6ff05729519514bddcbcd460f8be7e55c986daa5a97ecdc612b2815614194ab"
+  },
+  "offline/ubuntu-24.04-amd64/libxcb-xfixes0_1.15-1ubuntu2_amd64.deb": {
+    "bytes": 10190,
+    "sha256": "0b2ab64af92a71e3d1a35e3c819880ee28d04bfac81360df68ae8d8e9663ebd2"
+  },
+  "offline/ubuntu-24.04-amd64/libxcb-xinerama0_1.15-1ubuntu2_amd64.deb": {
+    "bytes": 5410,
+    "sha256": "9fea44960e39646a22139f4daca03c3d26190e0dcecf2300b665ed23ea316b54"
+  },
+  "offline/ubuntu-24.04-amd64/libxcb-xinput0_1.15-1ubuntu2_amd64.deb": {
+    "bytes": 33240,
+    "sha256": "8ed274ebfa657a079895a0b60b399394db29305f4ad3fc29dc10558bed14bd7a"
+  },
+  "offline/ubuntu-24.04-amd64/libxcb-xkb1_1.15-1ubuntu2_amd64.deb": {
+    "bytes": 32302,
+    "sha256": "53bc0a58834c981fa8ce5c3ab6195387e5c8a417039d82cc7a8b49724fa53228"
+  },
+  "offline/ubuntu-24.04-amd64/libxcb1_1.15-1ubuntu2_amd64.deb": {
+    "bytes": 47730,
+    "sha256": "e1c6611d11ad7398326f1bf028afc34c3b14c51d917a3426b966ed4b9687fa58"
+  },
+  "offline/ubuntu-24.04-amd64/libxdmcp6_1.1.3-0ubuntu6_amd64.deb": {
+    "bytes": 10254,
+    "sha256": "bcd336fce11ce2a45f34d0f95e6980af22529f22147e8f98c156e5cee8ee42bb"
+  },
+  "offline/ubuntu-24.04-amd64/libxext6_1.3.4-1build2_amd64.deb": {
+    "bytes": 30406,
+    "sha256": "45783969a9ece9d7b7b733b8c60981584c53c6bc5ee3b42d295d2f80d1285679"
+  },
+  "offline/ubuntu-24.04-amd64/libxi6_1.8.1-1build1_amd64.deb": {
+    "bytes": 32404,
+    "sha256": "0ea7acb5e8a8ce4d6653b30e03a319bfe136db7bfb5ee7cad34c2aa1272ea8d9"
+  },
+  "offline/ubuntu-24.04-amd64/libxkbcommon-x11-0_1.6.0-1build1_amd64.deb": {
+    "bytes": 14536,
+    "sha256": "3befe840ce612ddfc0998d8610c6eed295726722a78e75cd08520bbd75065a23"
+  },
+  "offline/ubuntu-24.04-amd64/libxkbcommon0_1.6.0-1build1_amd64.deb": {
+    "bytes": 121944,
+    "sha256": "2b9caeb423efb540296a1cb20b872cc630c23908407ecb5c1c787a617622d664"
+  },
+  "offline/ubuntu-24.04-amd64/libxml2_2.9.14+dfsg-1.3ubuntu3.10_amd64.deb": {
+    "bytes": 763592,
+    "sha256": "c5a065f85c1e6f605741e365e40cad71c3ceb0e85e2791400bd35b8896e12ad1"
+  },
+  "offline/ubuntu-24.04-amd64/libxrender1_0.9.10-1.1build1_amd64.deb": {
+    "bytes": 19016,
+    "sha256": "d70bd831aebe8d4834b5dd2ed98df26dd6bd27f1042c47543bd7f66df1ae22ea"
+  },
+  "offline/ubuntu-24.04-amd64/libxshmfence1_1.3-1build5_amd64.deb": {
+    "bytes": 4764,
+    "sha256": "bc6de4bfaf9050a8ba83d4bcfb114131b081084a7972c03417f8523d52b5c742"
+  },
+  "offline/ubuntu-24.04-amd64/libxxf86vm1_1.1.4-1build4_amd64.deb": {
+    "bytes": 9282,
+    "sha256": "48b2799f52b86505d2bc91dcb1bfa6536545635b9849cb693d274d934116a8da"
+  },
+  "offline/ubuntu-24.04-amd64/libzstd1_1.5.5+dfsg2-2build1.1_amd64.deb": {
+    "bytes": 299472,
+    "sha256": "dfcf25061e07aad7efd3f4f880ba5ad4d4d09ebe7fc8cc77ab6b8a161d6d4727"
+  },
+  "offline/ubuntu-24.04-amd64/lsb-base_11.6_all.deb": {
+    "bytes": 4606,
+    "sha256": "08a563e3c1984acdb295f12b77b4ec18d2ccf52fd03280a5bea29e506a3350ee"
+  },
+  "offline/ubuntu-24.04-amd64/mesa-libgallium_25.2.8-0ubuntu0.24.04.4_amd64.deb": {
+    "bytes": 10783312,
+    "sha256": "0c50c3c18c1b3f3ac4243bbf1533c9202f9d7b4f646807e9ef0df4c801414256"
+  },
+  "offline/ubuntu-24.04-amd64/packages.json": {
+    "bytes": 38797,
+    "sha256": "a5b8c166b1c14310cce20c5fb3e0a42eebbeb662ad01b26df93f09d095a54320"
+  },
+  "offline/ubuntu-24.04-amd64/readline-common_8.2-4build1_all.deb": {
+    "bytes": 56484,
+    "sha256": "879bfd7f8a9bc4c0f7cdc777cdd8bc6de5f8c4a2ac80c060322a1b22f13504bb"
+  },
+  "offline/ubuntu-24.04-amd64/roots.txt": {
+    "bytes": 439,
+    "sha256": "ea4d4ba953e34ad490a7db292f52b62ba2715e99807c1e448ee64cd65cd85919"
+  },
+  "offline/ubuntu-24.04-amd64/sysvinit-utils_3.08-6ubuntu3_amd64.deb": {
+    "bytes": 34170,
+    "sha256": "03cf5c9c28a5d186fb7f5214e464f831ff28177695cbb61e66083237267a047e"
+  },
+  "offline/ubuntu-24.04-amd64/util-linux_2.39.3-9ubuntu6.6_amd64.deb": {
+    "bytes": 1128326,
+    "sha256": "08eb17ba3b83378ed1e73d8335d0ce03b429c0bbeb07e374f536234edab02465"
+  },
+  "offline/ubuntu-24.04-amd64/v4l-utils_1.26.1-4build3_amd64.deb": {
+    "bytes": 722038,
+    "sha256": "d2f7d64e4f85c1d948067886e0c4e5310cb9de70222db932589b101fc6c742a1"
+  },
+  "offline/ubuntu-24.04-amd64/x11-common_7.7+23ubuntu3_all.deb": {
+    "bytes": 21748,
+    "sha256": "b545fa5196dd7467ba3770d6ce575abcd7941071961ea9f7535a319d9d20fd46"
+  },
+  "offline/ubuntu-24.04-amd64/xkb-data_2.41-2ubuntu1.1_all.deb": {
+    "bytes": 397328,
+    "sha256": "e99f2a0b4c56cdf35dec489e56b6a8418826cab8ce6306ec6d0bd98e2cd0014a"
+  },
+  "offline/ubuntu-24.04-amd64/zlib1g_1.3.dfsg-3.1ubuntu2.3_amd64.deb": {
+    "bytes": 63158,
+    "sha256": "376249c8de139568221dbb242318cc8cb8f02299e3a62b7432948e1754fbddf9"
+  },
+  "offline/ubuntu-26.04-amd64/debconf_1.5.92_all.deb": {
+    "bytes": 127278,
+    "sha256": "025984be5dc70b32e02c8a668fdcceba674173bbda4a3e7ff93fac800dcdd122"
+  },
+  "offline/ubuntu-26.04-amd64/fontconfig-config_2.17.1-3ubuntu1_amd64.deb": {
+    "bytes": 38454,
+    "sha256": "304cc61f61b94399453db02e1032d9f74a0bd737307acb4ed847f8da9406b8c1"
+  },
+  "offline/ubuntu-26.04-amd64/fonts-dejavu-core_2.37-8build1_all.deb": {
+    "bytes": 834166,
+    "sha256": "f4606b12eb41ddf7932d3a1ebc2019f9bbf90d0824943a2dc0c77a00f43019f2"
+  },
+  "offline/ubuntu-26.04-amd64/fonts-dejavu-mono_2.37-8build1_all.deb": {
+    "bytes": 502164,
+    "sha256": "bf5ad873961972ea8f1299ef99c1854715e68d9aa798830fb78c5b222ddeb4b9"
+  },
+  "offline/ubuntu-26.04-amd64/gcc-16-base_16-20260322-1ubuntu1_amd64.deb": {
+    "bytes": 38296,
+    "sha256": "281b3188840a7abdca85a02eb2609b0efad852e8994b3804a0e4227ec4ec3f90"
+  },
+  "offline/ubuntu-26.04-amd64/libatomic1_16-20260322-1ubuntu1_amd64.deb": {
+    "bytes": 11396,
+    "sha256": "82fa61135e7154d7958feaa91ec1808a688eb1e0e06822ab35e99e2480feb148"
+  },
+  "offline/ubuntu-26.04-amd64/libaudit-common_4.1.2-1ubuntu0.1_all.deb": {
+    "bytes": 4958,
+    "sha256": "2dc79ab6b5bca3602f93cf1beb0b53e5db7481058b086e6398f47f1b238259cc"
+  },
+  "offline/ubuntu-26.04-amd64/libaudit1_4.1.2-1ubuntu0.1_amd64.deb": {
+    "bytes": 55114,
+    "sha256": "17901d46cb54e0c1b61b58554facf6186d285666bf0d43f9622f6af08e6c12c3"
+  },
+  "offline/ubuntu-26.04-amd64/libblkid1_2.41.3-3ubuntu2.2_amd64.deb": {
+    "bytes": 126098,
+    "sha256": "929ebedb610fa4dfa16cada763cea7e8ed4bd37c68573563410614189bd4e537"
+  },
+  "offline/ubuntu-26.04-amd64/libbrotli1_1.2.0-3ubuntu0.1_amd64.deb": {
+    "bytes": 343132,
+    "sha256": "bedeef1cf3268f90338c411cdb0a45b224d0660fd2240f310f380316c8244606"
+  },
+  "offline/ubuntu-26.04-amd64/libbsd0_0.12.2-2build2_amd64.deb": {
+    "bytes": 42312,
+    "sha256": "62019928a6baeaba8d12d2d4cb7c1e4c9a9550a1eb4541b8de0cacfeae1d09e3"
+  },
+  "offline/ubuntu-26.04-amd64/libbz2-1.0_1.0.8-6ubuntu0.1_amd64.deb": {
+    "bytes": 36158,
+    "sha256": "f4a008f8219118acb7d5e0356d615f4fc6829a9f5a838394d0f7e101e9c5ebf8"
+  },
+  "offline/ubuntu-26.04-amd64/libc-gconv-modules-extra_2.43-2ubuntu2.7_amd64.deb": {
+    "bytes": 1362930,
+    "sha256": "408ba056d39651c2489b59522a614276d7a96020c6a401e73cd0da7d771764b0"
+  },
+  "offline/ubuntu-26.04-amd64/libc6_2.43-2ubuntu2.7_amd64.deb": {
+    "bytes": 2104256,
+    "sha256": "be83aefc14597fba683031a520f303950a7338b95d74decbe625faa51c49933e"
+  },
+  "offline/ubuntu-26.04-amd64/libcap-ng0_0.8.5-4build5_amd64.deb": {
+    "bytes": 14366,
+    "sha256": "ef20434fbf03076d238155e937870cf389884ae81bd8c3569ff6043aef6da398"
+  },
+  "offline/ubuntu-26.04-amd64/libcrypt1_4.5.1-1_amd64.deb": {
+    "bytes": 90730,
+    "sha256": "57ab343c3dd28ce7101dc4e23de4e9d5bd3e58c6cb0ecd5ba0c42a877fc8868a"
+  },
+  "offline/ubuntu-26.04-amd64/libdb5.3t64_5.3.28+dfsg2-10ubuntu1_amd64.deb": {
+    "bytes": 762574,
+    "sha256": "823df284bbc343ae6e22d69dc14a39c31b6c81fc2bccdd9ed720b88af92fcfa4"
+  },
+  "offline/ubuntu-26.04-amd64/libdbus-1-3_1.16.2-2ubuntu4_amd64.deb": {
+    "bytes": 186306,
+    "sha256": "af7be2be588d15a16c696ab43ba3e92bd5f9a6850e8780234059b02a67716e58"
+  },
+  "offline/ubuntu-26.04-amd64/libdrm-amdgpu1_2.4.131-1_amd64.deb": {
+    "bytes": 23178,
+    "sha256": "f992d3b87be69d160d433626e2144f6446946143cb83bdc71adef71766783de0"
+  },
+  "offline/ubuntu-26.04-amd64/libdrm-common_2.4.131-1_all.deb": {
+    "bytes": 9774,
+    "sha256": "a32b8d623c04310d049cde28cdbbd339575cdc26c8dc741d7de708a954eff528"
+  },
+  "offline/ubuntu-26.04-amd64/libdrm-intel1_2.4.131-1_amd64.deb": {
+    "bytes": 66680,
+    "sha256": "77411c3b93c8756862a18ccaa4413a65777f40819abdd1468954ba859c8aa740"
+  },
+  "offline/ubuntu-26.04-amd64/libdrm2_2.4.131-1_amd64.deb": {
+    "bytes": 42304,
+    "sha256": "b87e6f715d0795a88b53fbe268004a1acbd0d728da0cc0ab9108aff5ab4e1929"
+  },
+  "offline/ubuntu-26.04-amd64/libedit2_3.1-20251016-1_amd64.deb": {
+    "bytes": 96920,
+    "sha256": "22338fcbcaae99f67ca7b2e20d1730bc29d3c02bcd2414e457f99be96442ee29"
+  },
+  "offline/ubuntu-26.04-amd64/libegl-mesa0_26.0.8-1ubuntu0.3_amd64.deb": {
+    "bytes": 133774,
+    "sha256": "938813d9d6bb7ccf8315af1f8bb2770ad4b9d240ad177f0da420db3e94600d6b"
+  },
+  "offline/ubuntu-26.04-amd64/libegl1_1.7.0-3_amd64.deb": {
+    "bytes": 29654,
+    "sha256": "cf2a6549bbc4339671901bde97c0ca41c380c5783179ef68977bf86151f03766"
+  },
+  "offline/ubuntu-26.04-amd64/libelf1t64_0.194-4_amd64.deb": {
+    "bytes": 57140,
+    "sha256": "c2feae172b14d2a8317348023c5e0b6572314c097a9f7b8225c62b0988cc8d92"
+  },
+  "offline/ubuntu-26.04-amd64/libexpat1_2.7.4-1ubuntu0.2_amd64.deb": {
+    "bytes": 98836,
+    "sha256": "0063e68d742facfd3c46d7d7df9eb0d85f13e0fc294908a4f138d45557607837"
+  },
+  "offline/ubuntu-26.04-amd64/libffi8_3.5.2-4_amd64.deb": {
+    "bytes": 26348,
+    "sha256": "4a7423124bbd459c0aa38b7389ec7802fa6899654767a95fc27de70967fedd48"
+  },
+  "offline/ubuntu-26.04-amd64/libfontconfig1_2.17.1-3ubuntu1_amd64.deb": {
+    "bytes": 144082,
+    "sha256": "72ba4fc43155566b46442b741a6892d5d1f1581ba58cdfd037aabf47ad9080f7"
+  },
+  "offline/ubuntu-26.04-amd64/libfreetype6_2.14.2+dfsg-1ubuntu0.2_amd64.deb": {
+    "bytes": 408756,
+    "sha256": "6d7d532b7d0c57639deb3b228f1f0d786cf5305d613ef7df9ba76c776a0f8373"
+  },
+  "offline/ubuntu-26.04-amd64/libgbm1_26.0.8-1ubuntu0.3_amd64.deb": {
+    "bytes": 49194,
+    "sha256": "5d2d1eaf0f72c5a2c4aef692e5660c6fa61e46542c4d9cb5593ba8bd020b2eea"
+  },
+  "offline/ubuntu-26.04-amd64/libgcc-s1_16-20260322-1ubuntu1_amd64.deb": {
+    "bytes": 80312,
+    "sha256": "2fb4d81c14fdf34251639ae82f5181f9f98480ea16125d535571ac1be9db3065"
+  },
+  "offline/ubuntu-26.04-amd64/libgl1-mesa-dri_26.0.8-1ubuntu0.3_amd64.deb": {
+    "bytes": 38166,
+    "sha256": "585dfac64d7ca95a9813faad9f14c361d788069b7578859fb426c657dd528f08"
+  },
+  "offline/ubuntu-26.04-amd64/libgl1_1.7.0-3_amd64.deb": {
+    "bytes": 98292,
+    "sha256": "83ec3a454b28e947a6886e9ae8167e129e25d7a2fd741aaffcdca76eddff5955"
+  },
+  "offline/ubuntu-26.04-amd64/libglib2.0-0t64_2.88.0-1ubuntu0.1_amd64.deb": {
+    "bytes": 1597886,
+    "sha256": "7868fd4b24fd4b6e644a63685b6d0c282c6b636deac842d1455d71ff5c9ecd07"
+  },
+  "offline/ubuntu-26.04-amd64/libglvnd0_1.7.0-3_amd64.deb": {
+    "bytes": 64072,
+    "sha256": "db2cd8cff67e3e210f5223dfe41f000efd4d3d887ab05bda2e88c4a622f12b36"
+  },
+  "offline/ubuntu-26.04-amd64/libglx-mesa0_26.0.8-1ubuntu0.3_amd64.deb": {
+    "bytes": 125602,
+    "sha256": "17ff6239daaf75337d3697c1e5f1ef3e190c4c2dd73a9f0edfc36868ef41905c"
+  },
+  "offline/ubuntu-26.04-amd64/libglx0_1.7.0-3_amd64.deb": {
+    "bytes": 38932,
+    "sha256": "e0b75c32f773201ebca2184d94dfc34f6e09470c7cf6e425d48b270e516fd909"
+  },
+  "offline/ubuntu-26.04-amd64/libgomp1_16-20260322-1ubuntu1_amd64.deb": {
+    "bytes": 162278,
+    "sha256": "add19738c63794d2aa9ac529d3b8aebe2e88980faecb6c1c59f07aefd6c3c314"
+  },
+  "offline/ubuntu-26.04-amd64/libice6_1.1.1-1build1_amd64.deb": {
+    "bytes": 44016,
+    "sha256": "d755a3f99a4895165703aad60ff15cf931e04da41b35facb15393d7d4b2c0242"
+  },
+  "offline/ubuntu-26.04-amd64/libjpeg-turbo8_2.1.5-4ubuntu4_amd64.deb": {
+    "bytes": 152810,
+    "sha256": "07672ce1f4d187e005ea0cc35d03e515ba056f3d3e7a9a25d3ef386e184da8c5"
+  },
+  "offline/ubuntu-26.04-amd64/libjpeg8_8c-2ubuntu12_amd64.deb": {
+    "bytes": 2142,
+    "sha256": "1403d44d2c2d3eba6a7a8aea97fab0bac2e89e144a3bf600adfdd3ecdc3d9394"
+  },
+  "offline/ubuntu-26.04-amd64/libjson-c5_0.18+ds-3_amd64.deb": {
+    "bytes": 35930,
+    "sha256": "a19fa7f6504920f13e5fd291cf3c626d7201a48a0d80fde7cdac34f95306d352"
+  },
+  "offline/ubuntu-26.04-amd64/libllvm21_21.1.8-6ubuntu1_amd64.deb": {
+    "bytes": 30710558,
+    "sha256": "9e758998dcb4aa27abbe64f2dee7bc490d9eb0721afa334a82a2b1bf6c7648f9"
+  },
+  "offline/ubuntu-26.04-amd64/liblzma5_5.8.3-1ubuntu0.1_amd64.deb": {
+    "bytes": 145800,
+    "sha256": "da480a60b02a80fd529904dc0a92dae5d537864a9412909e45fbd9dd46f26e2f"
+  },
+  "offline/ubuntu-26.04-amd64/libmd0_1.1.0-2build4_amd64.deb": {
+    "bytes": 27252,
+    "sha256": "da684bb562e167721ae38366586aaee0b4cc580b9ee6d0220128b15ef9c5be75"
+  },
+  "offline/ubuntu-26.04-amd64/libmount1_2.41.3-3ubuntu2.2_amd64.deb": {
+    "bytes": 159292,
+    "sha256": "7b8f05d4346049c50d846e1947ec12aff36f3dd44cbd5ee4e8505245cd86b461"
+  },
+  "offline/ubuntu-26.04-amd64/libncursesw6_6.6+20251231-1_amd64.deb": {
+    "bytes": 150390,
+    "sha256": "f41108de5823fee85bd355a06b2939b2c8fe2f6df267c4fa45435544990ec6ff"
+  },
+  "offline/ubuntu-26.04-amd64/libpam-modules-bin_1.7.0-5ubuntu3.2_amd64.deb": {
+    "bytes": 45650,
+    "sha256": "d9287504a095a1abc48fd7e245b68ea314263d718e3f8cb446c8f147323eb625"
+  },
+  "offline/ubuntu-26.04-amd64/libpam-modules_1.7.0-5ubuntu3.2_amd64.deb": {
+    "bytes": 193252,
+    "sha256": "6342cf00e4a6360920f15bd833656f999f44b3ec2356a631e9095ed39ad4fc99"
+  },
+  "offline/ubuntu-26.04-amd64/libpam-runtime_1.7.0-5ubuntu3.2_all.deb": {
+    "bytes": 148988,
+    "sha256": "f95e8149fd7ae32c887bcd32230fb67bb5c57f6697d65fad3e85f0dd48bc2515"
+  },
+  "offline/ubuntu-26.04-amd64/libpam0g_1.7.0-5ubuntu3.2_amd64.deb": {
+    "bytes": 65002,
+    "sha256": "f79cfd956cf20e76dceef2297413a8bab38025a51c99aaf49f3a15365e8c4cc6"
+  },
+  "offline/ubuntu-26.04-amd64/libpciaccess0_0.18.1-1ubuntu4.1_amd64.deb": {
+    "bytes": 18980,
+    "sha256": "8733699ae9d7102a84cd10a1f0f0769b684c6ca8842035db389bb6b8310f72dd"
+  },
+  "offline/ubuntu-26.04-amd64/libpcre2-8-0_10.46-1ubuntu0.1_amd64.deb": {
+    "bytes": 257422,
+    "sha256": "44ebbeb6493eacffbc460ca71446959ba86a00b2e23515e4cfb1a5cc317d6672"
+  },
+  "offline/ubuntu-26.04-amd64/libpng16-16t64_1.6.57-1ubuntu0.1_amd64.deb": {
+    "bytes": 194520,
+    "sha256": "f24a7f7c0428d74e33ea934696987b7336ec0962f212535185f0493792e7536e"
+  },
+  "offline/ubuntu-26.04-amd64/libreadline8t64_8.3-4_amd64.deb": {
+    "bytes": 164290,
+    "sha256": "260b3333e9f714252593b83fb31d2571097b64d337d0d7100aae7349029821fc"
+  },
+  "offline/ubuntu-26.04-amd64/libselinux1_3.9-4build1_amd64.deb": {
+    "bytes": 90316,
+    "sha256": "3ce3aea44b2ec00780c48b1b8e1f7e672166ec3ccac14b0eae8890e55983061e"
+  },
+  "offline/ubuntu-26.04-amd64/libsensors-config_3.6.2-2build1_all.deb": {
+    "bytes": 6862,
+    "sha256": "57193f731de79bbad343a1369e6e95b13096c08ba166c7e193bfc24d78f960fb"
+  },
+  "offline/ubuntu-26.04-amd64/libsensors5_3.6.2-2build1_amd64.deb": {
+    "bytes": 28936,
+    "sha256": "9249cd2be68acd7b589030df72a457b89fadea6c426002b00648ad2d153d9748"
+  },
+  "offline/ubuntu-26.04-amd64/libsm6_1.2.6-1build1_amd64.deb": {
+    "bytes": 16866,
+    "sha256": "8f0d18029ed6918c8a422c8108d5efe6bc3a0e264dc65844b47132aad426536c"
+  },
+  "offline/ubuntu-26.04-amd64/libsmartcols1_2.41.3-3ubuntu2.2_amd64.deb": {
+    "bytes": 84936,
+    "sha256": "aa2239ba7efd848bbdd5dcb11da9d4a91c81638414fe380f491d030d78f09ffb"
+  },
+  "offline/ubuntu-26.04-amd64/libsqlite3-0_3.46.1-9ubuntu0.3_amd64.deb": {
+    "bytes": 719538,
+    "sha256": "ff4b5a1e7c028a4bcc30076e4d8197aad1a910df44f4dc8dcf253e9ee9a3a367"
+  },
+  "offline/ubuntu-26.04-amd64/libssl3t64_3.5.5-1ubuntu3.7_amd64.deb": {
+    "bytes": 2368026,
+    "sha256": "3ff73e121f6cd4f19e80ab4329dfd914108b3936c9db3708200203a9b245b34d"
+  },
+  "offline/ubuntu-26.04-amd64/libstdc++6_16-20260322-1ubuntu1_amd64.deb": {
+    "bytes": 842676,
+    "sha256": "a32b9ad585e39bdc7bd15d1eae6293461e6d466859a1dd2f7862d1e40f89b9d8"
+  },
+  "offline/ubuntu-26.04-amd64/libsystemd0_259.9-0ubuntu0.1_amd64.deb": {
+    "bytes": 481432,
+    "sha256": "b255521b18a289d40149e93aef1ee881fb8d25c16fa0993db97c4168f4f82bb1"
+  },
+  "offline/ubuntu-26.04-amd64/libtinfo6_6.6+20251231-1_amd64.deb": {
+    "bytes": 110530,
+    "sha256": "42705a701a98d84c203c6f96f08c6fd6a29a1ef978683e1ffbf0e27535b20ddb"
+  },
+  "offline/ubuntu-26.04-amd64/libudev1_259.9-0ubuntu0.1_amd64.deb": {
+    "bytes": 150822,
+    "sha256": "578af34e1b720ffdf3e816e168dd4719d06f2efd15cc0c193a34b9d9ee6237ca"
+  },
+  "offline/ubuntu-26.04-amd64/libuuid1_2.41.3-3ubuntu2.2_amd64.deb": {
+    "bytes": 36688,
+    "sha256": "77e7078fbdb994e3c9c84ce6fc464f0451580d7f0b46c8770d0189b46959ad43"
+  },
+  "offline/ubuntu-26.04-amd64/libv4l-0t64_1.32.0-2ubuntu1_amd64.deb": {
+    "bytes": 158926,
+    "sha256": "23b41e9e45ca64525f64f23e50d325123382225b68db18dd3a6b74be50a43cd4"
+  },
+  "offline/ubuntu-26.04-amd64/libv4l2rds0t64_1.32.0-2ubuntu1_amd64.deb": {
+    "bytes": 19876,
+    "sha256": "393f6ce171bb6c3f9af64224fb6d7da15e0fb6a82f91c5e710be2c0c9c375619"
+  },
+  "offline/ubuntu-26.04-amd64/libv4lconvert0t64_1.32.0-2ubuntu1_amd64.deb": {
+    "bytes": 90078,
+    "sha256": "aa9fbbedeb94f9def39a05f9d953d0c9a72b0dc8b59c944b53844ec25f23f2f5"
+  },
+  "offline/ubuntu-26.04-amd64/libvulkan1_1.4.341.0-1_amd64.deb": {
+    "bytes": 157194,
+    "sha256": "b4aca7a519d6318347f15a0e485c636603005e2553dae1a986272ac8c96176b0"
+  },
+  "offline/ubuntu-26.04-amd64/libwayland-client0_1.24.0-2_amd64.deb": {
+    "bytes": 28530,
+    "sha256": "094db0e190b53872e4d5310cd5fa09ca28ee3936386cd09e5f7d13e645aa12ab"
+  },
+  "offline/ubuntu-26.04-amd64/libx11-6_1.8.13-1ubuntu0.1_amd64.deb": {
+    "bytes": 657516,
+    "sha256": "495363a728a03c9a9eee73439ec15a6ea78d6ec544a696c2e97dc5f3559547ae"
+  },
+  "offline/ubuntu-26.04-amd64/libx11-data_1.8.13-1ubuntu0.1_all.deb": {
+    "bytes": 114642,
+    "sha256": "1bfa63f90ab6bd57ad2f1f87d820ddf70b1ff4eeae65b8e04346889693de2b5c"
+  },
+  "offline/ubuntu-26.04-amd64/libx11-xcb1_1.8.13-1ubuntu0.1_amd64.deb": {
+    "bytes": 7980,
+    "sha256": "23d0a8c5d8be6dc1ca39d5ea66c139ee56ab20116f11bae586e0dc1685682578"
+  },
+  "offline/ubuntu-26.04-amd64/libxau6_1.0.11-1build2_amd64.deb": {
+    "bytes": 7502,
+    "sha256": "6c0b2dd4654db30449754e6e1adf84a34d8a8d7dddeb75f8c9c463ad86645274"
+  },
+  "offline/ubuntu-26.04-amd64/libxcb-cursor0_0.1.6-1_amd64.deb": {
+    "bytes": 10590,
+    "sha256": "3e5a4ae404eb05b8592cd42502e1379de8d51c810aa1e2450ec0d0b32fb6f038"
+  },
+  "offline/ubuntu-26.04-amd64/libxcb-dri3-0_1.17.0-2ubuntu1_amd64.deb": {
+    "bytes": 7540,
+    "sha256": "2e0e3916c647a74e081621f385aa296dab3052b2582b0781d9fbea2f15696ef4"
+  },
+  "offline/ubuntu-26.04-amd64/libxcb-glx0_1.17.0-2ubuntu1_amd64.deb": {
+    "bytes": 24654,
+    "sha256": "857c34618ae56b2577d8d439cf86f80375582626193efaa3229c6767106a1a20"
+  },
+  "offline/ubuntu-26.04-amd64/libxcb-icccm4_0.4.2-1build1_amd64.deb": {
+    "bytes": 11002,
+    "sha256": "4a3ad09974233ecf1fe0fc220fb53261e8de617a2b1ee03b35d93279ea7ca6ef"
+  },
+  "offline/ubuntu-26.04-amd64/libxcb-image0_0.4.0-2build2_amd64.deb": {
+    "bytes": 10996,
+    "sha256": "075b7eabd209f8a80a55668d1b623e7ea19951e56c89a5544c4d186055c6e261"
+  },
+  "offline/ubuntu-26.04-amd64/libxcb-keysyms1_0.4.1-1build1_amd64.deb": {
+    "bytes": 8704,
+    "sha256": "de24aefed6890d3ffa936aa8cbe64a7c118452c4287d2a465d4813c620490fd4"
+  },
+  "offline/ubuntu-26.04-amd64/libxcb-present0_1.17.0-2ubuntu1_amd64.deb": {
+    "bytes": 6112,
+    "sha256": "64f23e7166461758d158220305e93a98fe75c570b68f96303a1c2395a58d5d7d"
+  },
+  "offline/ubuntu-26.04-amd64/libxcb-randr0_1.17.0-2ubuntu1_amd64.deb": {
+    "bytes": 17930,
+    "sha256": "78977a067ec1d59bb4ded1b35835d0ba70e6538aac1ea7edefe413795aaa0d4f"
+  },
+  "offline/ubuntu-26.04-amd64/libxcb-render-util0_0.3.10-1build1_amd64.deb": {
+    "bytes": 10450,
+    "sha256": "33ea371d2cf31c577c628c7d980555f83c1f43b7d02e88c329b311d2b1303c44"
+  },
+  "offline/ubuntu-26.04-amd64/libxcb-render0_1.17.0-2ubuntu1_amd64.deb": {
+    "bytes": 16208,
+    "sha256": "2bdd10dd88c99523a62bfcc2b71b59fdf93ee396e8baf617c76fc3ec38f39bde"
+  },
+  "offline/ubuntu-26.04-amd64/libxcb-shape0_1.17.0-2ubuntu1_amd64.deb": {
+    "bytes": 6172,
+    "sha256": "64f09e1434f232c4297b634e857772ab6c11cb3fae116ad6d557d563c8f3b385"
+  },
+  "offline/ubuntu-26.04-amd64/libxcb-shm0_1.17.0-2ubuntu1_amd64.deb": {
+    "bytes": 5808,
+    "sha256": "e70d52936aabd7a90e9cd8af0f54ca050cde244f8382ffc5524ba65117c199c4"
+  },
+  "offline/ubuntu-26.04-amd64/libxcb-sync1_1.17.0-2ubuntu1_amd64.deb": {
+    "bytes": 9348,
+    "sha256": "8883f5e6badab24cb7487390bf1a888bb714e406f6c799345c33e4b69a8f3112"
+  },
+  "offline/ubuntu-26.04-amd64/libxcb-util1_0.4.1-1build1_amd64.deb": {
+    "bytes": 11070,
+    "sha256": "cf20c1093b223f82dc970cf38c3907ba0f4b70607820ff1c13d64ef51c0d1656"
+  },
+  "offline/ubuntu-26.04-amd64/libxcb-xfixes0_1.17.0-2ubuntu1_amd64.deb": {
+    "bytes": 10192,
+    "sha256": "00c1381b61e2e5b8a78e89b15818a214a8f44f1fae6a9ddd95e7c61de8ea33d2"
+  },
+  "offline/ubuntu-26.04-amd64/libxcb-xinerama0_1.17.0-2ubuntu1_amd64.deb": {
+    "bytes": 5542,
+    "sha256": "6f589281c628cd6f4649ac0e8fc25db0c94653033869e1a8931611bd42b8a869"
+  },
+  "offline/ubuntu-26.04-amd64/libxcb-xinput0_1.17.0-2ubuntu1_amd64.deb": {
+    "bytes": 32536,
+    "sha256": "42b192a43804c679c95fc1183275b9d5c8dcee062fa9b42cdffa4b0c75e81fe3"
+  },
+  "offline/ubuntu-26.04-amd64/libxcb-xkb1_1.17.0-2ubuntu1_amd64.deb": {
+    "bytes": 32724,
+    "sha256": "ff8866651bd3ef8af42b97fe58f37fccefbe7fd54179128ed9fcc63009e23d26"
+  },
+  "offline/ubuntu-26.04-amd64/libxcb1_1.17.0-2ubuntu1_amd64.deb": {
+    "bytes": 49022,
+    "sha256": "069e64705e4a5721a223b4d22643bbaeaa63a6efbb56ebd3d7c4a31c4a26fa1c"
+  },
+  "offline/ubuntu-26.04-amd64/libxdmcp6_1.1.5-2_amd64.deb": {
+    "bytes": 10800,
+    "sha256": "d5d51e67063ff11e81698d8ee90bab5af763dc0a793929f33712bb74e7633768"
+  },
+  "offline/ubuntu-26.04-amd64/libxext6_1.3.4-1build3_amd64.deb": {
+    "bytes": 30840,
+    "sha256": "b867ba9daa9437ba3f18cba9646d9e3db55e5197bd4feb53184b1414c05210ca"
+  },
+  "offline/ubuntu-26.04-amd64/libxi6_1.8.2-2_amd64.deb": {
+    "bytes": 33120,
+    "sha256": "b975dd89cac8c32a3cf622e1b7f5434db59f37eda87dfee399d0806d9953db0a"
+  },
+  "offline/ubuntu-26.04-amd64/libxkbcommon-x11-0_1.13.1-1_amd64.deb": {
+    "bytes": 15024,
+    "sha256": "231f44bf451c6263bbd69c23620018aad94297581391f9094b924912ca77a8a8"
+  },
+  "offline/ubuntu-26.04-amd64/libxkbcommon0_1.13.1-1_amd64.deb": {
+    "bytes": 159038,
+    "sha256": "7988d2375d10277ab4a54641aa6181accfaf3f5d25e48b050bf42a9583d4f926"
+  },
+  "offline/ubuntu-26.04-amd64/libxml2-16_2.15.2+dfsg-0.1ubuntu0.3_amd64.deb": {
+    "bytes": 606694,
+    "sha256": "e82ce35fd61483c1febf83232e76e54a296a6a78391983a24a904ff640b75c09"
+  },
+  "offline/ubuntu-26.04-amd64/libxrender1_0.9.12-1build1_amd64.deb": {
+    "bytes": 19204,
+    "sha256": "60b2f01e8124318e2a11049b82c764fd4c05c21adba11312e93ab116d6594f1e"
+  },
+  "offline/ubuntu-26.04-amd64/libxshmfence1_1.3.3-1build1_amd64.deb": {
+    "bytes": 5284,
+    "sha256": "85d6b6883a35e1a3b78af3dda6bb6b843c06cbead030a00d9de7d31a8077d562"
+  },
+  "offline/ubuntu-26.04-amd64/libxxf86vm1_1.1.4-2_amd64.deb": {
+    "bytes": 10610,
+    "sha256": "ff01ae50526c23c6c747e1efd98ee3785a1d28458e865277fc367c565bb94703"
+  },
+  "offline/ubuntu-26.04-amd64/libzstd1_1.5.7+dfsg-3_amd64.deb": {
+    "bytes": 308174,
+    "sha256": "34365d611ccf1f717f90a92fbe52ed96ae1829ab9be363c68a83563322797f8f"
+  },
+  "offline/ubuntu-26.04-amd64/lsb-base_11.6build1_all.deb": {
+    "bytes": 4702,
+    "sha256": "8599bfa5c1d08bbd2f07639025dbf9442f14a7b978438b186d68079accd5d6d5"
+  },
+  "offline/ubuntu-26.04-amd64/mesa-libgallium_26.0.8-1ubuntu0.3_amd64.deb": {
+    "bytes": 11241306,
+    "sha256": "7f123a545774034793ba3516c5fad0be88de68ad91319a4b220d98b32a289451"
+  },
+  "offline/ubuntu-26.04-amd64/openssl-provider-legacy_3.5.5-1ubuntu3.7_amd64.deb": {
+    "bytes": 39682,
+    "sha256": "51cf418571059831096abd40e0bd5debaa1ae48a6f8d87d9e4e5f7f12aa4db52"
+  },
+  "offline/ubuntu-26.04-amd64/packages.json": {
+    "bytes": 39175,
+    "sha256": "ff42b37343de01806044b96f6056282db837192d273e768f704be3ef0a112e88"
+  },
+  "offline/ubuntu-26.04-amd64/readline-common_8.3-4_all.deb": {
+    "bytes": 61514,
+    "sha256": "53cdc5a963bbdda938f8996496a5e78bcf484e6e41a2ef2c0f8cf566808f71f5"
+  },
+  "offline/ubuntu-26.04-amd64/roots.txt": {
+    "bytes": 439,
+    "sha256": "ea4d4ba953e34ad490a7db292f52b62ba2715e99807c1e448ee64cd65cd85919"
+  },
+  "offline/ubuntu-26.04-amd64/sysvinit-utils_3.15-5ubuntu1_amd64.deb": {
+    "bytes": 37266,
+    "sha256": "2439c70d04fa6148b1bf3ae2b77d999d8c0906fbd540c60a2bc0463a43b7a9b3"
+  },
+  "offline/ubuntu-26.04-amd64/util-linux_2.41.3-3ubuntu2.2_amd64.deb": {
+    "bytes": 1069858,
+    "sha256": "11fd410b1d3797b1e9127b68302160213c15e1553745fb6982e270b1e32d1f2a"
+  },
+  "offline/ubuntu-26.04-amd64/v4l-utils_1.32.0-2ubuntu1_amd64.deb": {
+    "bytes": 805428,
+    "sha256": "a7b608d1b6807c2b74a70bc5de7dce020e4b01963f1293628c50bd73c7dd5593"
+  },
+  "offline/ubuntu-26.04-amd64/x11-common_7.7+26ubuntu1_all.deb": {
+    "bytes": 22520,
+    "sha256": "60b7a5982b477e10b9f11e2278289135f79e9dc75a312575778b21a0a631bea5"
+  },
+  "offline/ubuntu-26.04-amd64/xkb-data_2.46-2_all.deb": {
+    "bytes": 392778,
+    "sha256": "a24f82b33020836444593a7ffbed959458852e28cfe16de2ff95bcbdcfbdb2d3"
+  },
+  "offline/ubuntu-26.04-amd64/zlib1g_1.3.dfsg+really1.3.1-1ubuntu3.2_amd64.deb": {
+    "bytes": 61786,
+    "sha256": "10084666f747247550c3e82f9a12cbfd9184c19241a42eb34d8893ecb8e03b35"
+  },
+  "offline/windows-cp310/requirements-lock.txt": {
+    "bytes": 2063,
+    "sha256": "30793ea834343ea264c6a3b6d6b730e675a7967f59d7a13bb3b7083ac6449394"
+  },
+  "offline/windows-cp310/wheel-audit.json": {
+    "bytes": 161,
+    "sha256": "0ee406fcee5b5d279e8ef5c5d8af39def5ad885d56abdfe1b02291b0729a1610"
+  },
+  "offline/windows-cp310/wheels/PyQt5-5.15.11-cp38-abi3-win_amd64.whl": {
+    "bytes": 6865864,
+    "sha256": "bdde598a3bb95022131a5c9ea62e0a96bd6fb28932cc1619fd7ba211531b7517"
+  },
+  "offline/windows-cp310/wheels/PyQt5_Qt5-5.15.2-py3-none-win_amd64.whl": {
+    "bytes": 50075158,
+    "sha256": "750b78e4dba6bdf1607febedc08738e318ea09e9b10aea9ff0d73073f11f6962"
+  },
+  "offline/windows-cp310/wheels/PyYAML-6.0.2-cp310-cp310-win_amd64.whl": {
+    "bytes": 161774,
+    "sha256": "a4d3091415f010369ae4ed1fc6b79def9416358877534caf6a0fdd2146c87a3e"
+  },
+  "offline/windows-cp310/wheels/aiohappyeyeballs-2.7.1-py3-none-any.whl": {
+    "bytes": 15038,
+    "sha256": "9243213661e29250eb41368e5daa826fc017156c3b8a11440826b2e3ed376472"
+  },
+  "offline/windows-cp310/wheels/aiohttp-3.14.3-cp310-cp310-win_amd64.whl": {
+    "bytes": 480460,
+    "sha256": "bdd0e2834dce1a26c1bbe26464861e16bbe217042cbff619247c11594472518c"
+  },
+  "offline/windows-cp310/wheels/aiosignal-1.4.0-py3-none-any.whl": {
+    "bytes": 7490,
+    "sha256": "053243f8b92b990551949e63930a839ff0cf0b0ebbe0597b0f3fb19e1a0fe82e"
+  },
+  "offline/windows-cp310/wheels/aistudio_sdk-0.3.9-py3-none-any.whl": {
+    "bytes": 67186,
+    "sha256": "41621d052ddb7a58643438a7ca541f58ef0ab94a2acdfff0a71db81bf68dc027"
+  },
+  "offline/windows-cp310/wheels/annotated_doc-0.0.5-py3-none-any.whl": {
+    "bytes": 5302,
+    "sha256": "117bac03a25ede5df5440e855b32d556049ca169ead221505badf432fed4b101"
+  },
+  "offline/windows-cp310/wheels/annotated_types-0.8.0-py3-none-any.whl": {
+    "bytes": 13427,
+    "sha256": "f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0"
+  },
+  "offline/windows-cp310/wheels/anyio-4.14.2-py3-none-any.whl": {
+    "bytes": 125813,
+    "sha256": "9f505dda5ac9f0c8309b5e8bd445a8c2bf7246f3ce950121e45ea15bc41d1494"
+  },
+  "offline/windows-cp310/wheels/async_timeout-5.0.1-py3-none-any.whl": {
+    "bytes": 6233,
+    "sha256": "39e3809566ff85354557ec2398b55e096c8364bacac9405a7a1fa429e77fe76c"
+  },
+  "offline/windows-cp310/wheels/attrs-26.1.0-py3-none-any.whl": {
+    "bytes": 67548,
+    "sha256": "c647aa4a12dfbad9333ca4e71fe62ddc36f4e63b2d260a37a8b83d2f043ac309"
+  },
+  "offline/windows-cp310/wheels/bce_python_sdk-0.9.79-py3-none-any.whl": {
+    "bytes": 440268,
+    "sha256": "71799ac8740505e0759d30873f6f1a478fa8f83aedf425d511f1419a5f30082e"
+  },
+  "offline/windows-cp310/wheels/certifi-2026.7.22-py3-none-any.whl": {
+    "bytes": 136983,
+    "sha256": "62f22742b58a1a33014a2b6b706588a8d7e2a88ae7bd1a6ebe8c992928483775"
+  },
+  "offline/windows-cp310/wheels/cffi-2.1.1-cp310-cp310-win_amd64.whl": {
+    "bytes": 185082,
+    "sha256": "a48d62ab9d6f4f98c983223a547af44be6ca3691074c31cecced6facd3ba2dc1"
+  },
+  "offline/windows-cp310/wheels/chardet-7.6.0-cp310-cp310-win_amd64.whl": {
+    "bytes": 1158522,
+    "sha256": "d6030886e7da2740bf299b6a8cc75b4dcc2c90db0ca8fe0a6e4fd0bfd071dabd"
+  },
+  "offline/windows-cp310/wheels/charset_normalizer-3.5.1-cp310-cp310-win_amd64.whl": {
+    "bytes": 206030,
+    "sha256": "be47f99644b208bff7766314013f9acf57b056b04191d570d68ad14022cf5b1d"
+  },
+  "offline/windows-cp310/wheels/click-8.4.2-py3-none-any.whl": {
+    "bytes": 119243,
+    "sha256": "e6f9f66136c816745b9d65817da91d61d957fb16e02e4dcd0552553c5a197b76"
+  },
+  "offline/windows-cp310/wheels/colorama-0.4.6-py2.py3-none-any.whl": {
+    "bytes": 25335,
+    "sha256": "4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6"
+  },
+  "offline/windows-cp310/wheels/coloredlogs-15.0.1-py2.py3-none-any.whl": {
+    "bytes": 46018,
+    "sha256": "612ee75c546f53e92e70049c9dbfcc18c935a2b9a53b66085ce9ef6a6e5c0934"
+  },
+  "offline/windows-cp310/wheels/colorlog-6.12.0-py3-none-any.whl": {
+    "bytes": 12239,
+    "sha256": "30d392604e9110045a2c2aeefc27d7a017abbab63f3a8aee594eac0801df784e"
+  },
+  "offline/windows-cp310/wheels/comtypes-1.4.17-py3-none-any.whl": {
+    "bytes": 298743,
+    "sha256": "4e0a221dde2c589b82977bed802efd71cd5eb67a380347b732e02735e597f586"
+  },
+  "offline/windows-cp310/wheels/crc32c-2.9.post0-cp310-cp310-win_amd64.whl": {
+    "bytes": 65897,
+    "sha256": "6e8038ab5a9755d10395d2929a6f14b12129b64a64aa70bc29eed9b6f96c1214"
+  },
+  "offline/windows-cp310/wheels/cryptography-50.0.1-cp39-abi3-win_amd64.whl": {
+    "bytes": 3875429,
+    "sha256": "55d16b1ef3ee0958d893a977b19777887e546c9954ea81b200c3301a864013f2"
+  },
+  "offline/windows-cp310/wheels/exceptiongroup-1.3.1-py3-none-any.whl": {
+    "bytes": 16740,
+    "sha256": "a7a39a3bd276781e98394987d3a5701d0c4edffb633bb7a5144577f82c773598"
+  },
+  "offline/windows-cp310/wheels/fastapi-0.141.1-py3-none-any.whl": {
+    "bytes": 131954,
+    "sha256": "bfb91aa2d334c61cb35ba9a116fc123b3d3df31640b801cf57a7a78ec3f603b3"
+  },
+  "offline/windows-cp310/wheels/filelock-3.32.3-py3-none-any.whl": {
+    "bytes": 98901,
+    "sha256": "7f0ca4bcc0e181c60dbbd8aa9ab5b120ebb99e4e064e83636340056f833a1f09"
+  },
+  "offline/windows-cp310/wheels/flatbuffers-25.12.19-py2.py3-none-any.whl": {
+    "bytes": 26661,
+    "sha256": "7634f50c427838bb021c2d66a3d1168e9d199b0607e6329399f04846d42e20b4"
+  },
+  "offline/windows-cp310/wheels/frozenlist-1.8.0-cp310-cp310-win_amd64.whl": {
+    "bytes": 43837,
+    "sha256": "667c3777ca571e5dbeb76f331562ff98b957431df140b54c85fd4d52eea8d8f6"
+  },
+  "offline/windows-cp310/wheels/fsspec-2026.7.0-py3-none-any.whl": {
+    "bytes": 206583,
+    "sha256": "b57ddbafedfaef7018c1ecab32aa200a9d7ca26b77965f64e48b70061249d279"
+  },
+  "offline/windows-cp310/wheels/future-1.0.0-py3-none-any.whl": {
+    "bytes": 491326,
+    "sha256": "929292d34f5872e70396626ef385ec22355a1fae8ad29e1a734c3e43f9fbc216"
+  },
+  "offline/windows-cp310/wheels/h11-0.16.0-py3-none-any.whl": {
+    "bytes": 37515,
+    "sha256": "63cf8bbe7522de3bf65932fda1d9c2772064ffb3dae62d55932da54b31cb6c86"
+  },
+  "offline/windows-cp310/wheels/hf_xet-1.6.0-cp38-abi3-win_amd64.whl": {
+    "bytes": 4033128,
+    "sha256": "fb4fadde1b2b70bf4c0c14a6dccbe7194b1c28947fefd5bbe3fed9d940676c3b"
+  },
+  "offline/windows-cp310/wheels/httpcore-1.0.9-py3-none-any.whl": {
+    "bytes": 78784,
+    "sha256": "2d400746a40668fc9dec9810239072b40b4484b640a8c38fd654a024c7a1bf55"
+  },
+  "offline/windows-cp310/wheels/httptools-0.8.0-cp310-cp310-win_amd64.whl": {
+    "bytes": 90454,
+    "sha256": "b205e5f5523fa039679da0dfe5a10132b2a4abeae6a86fdd1ddc035f7f836557"
+  },
+  "offline/windows-cp310/wheels/httpx-0.28.1-py3-none-any.whl": {
+    "bytes": 73517,
+    "sha256": "d909fcccc110f8c7faf814ca82a9a4d816bc5a6dbfea25d6591d6985b8ba59ad"
+  },
+  "offline/windows-cp310/wheels/huggingface_hub-1.28.0-py3-none-any.whl": {
+    "bytes": 793202,
+    "sha256": "58a8bacb03072edfc38067065e9dc24bbb34805410fcd36a1632de0b329660bb"
+  },
+  "offline/windows-cp310/wheels/humanfriendly-10.0-py2.py3-none-any.whl": {
+    "bytes": 86794,
+    "sha256": "1697e1a8a8f550fd43c2865cd84542fc175a61dcb779b6fee18cf6b6ccba1477"
+  },
+  "offline/windows-cp310/wheels/idna-3.19-py3-none-any.whl": {
+    "bytes": 68550,
+    "sha256": "815e7be7a7806d54abb586dc943addc79e8b2ee16915059658cbeff4b1b43bf4"
+  },
+  "offline/windows-cp310/wheels/imagesize-2.0.1-py3-none-any.whl": {
+    "bytes": 14794,
+    "sha256": "ea0c9a0384df69ed86a943a15cde37d0360b82491b3910dc2215e202e62b5b02"
+  },
+  "offline/windows-cp310/wheels/jinja2-3.1.6-py3-none-any.whl": {
+    "bytes": 134899,
+    "sha256": "85ece4451f492d0c13c5dd7c13a64681a86afae63a5f347908daf103ce6d2f67"
+  },
+  "offline/windows-cp310/wheels/markdown_it_py-4.2.0-py3-none-any.whl": {
+    "bytes": 91687,
+    "sha256": "9f7ebbcd14fe59494226453aed97c1070d83f8d24b6fc3a3bcf9a38092641c4a"
+  },
+  "offline/windows-cp310/wheels/markupsafe-3.0.3-cp310-cp310-win_amd64.whl": {
+    "bytes": 15056,
+    "sha256": "c4ffb7ebf07cfe8931028e3e4c85f0357459a3f9f9490886198848f4fa002ec8"
+  },
+  "offline/windows-cp310/wheels/mdurl-0.1.2-py3-none-any.whl": {
+    "bytes": 9979,
+    "sha256": "84008a41e51615a49fc9966191ff91509e3c40b939176e643fd50a5c2196b8f8"
+  },
+  "offline/windows-cp310/wheels/modelscope-1.40.1-py3-none-any.whl": {
+    "bytes": 6061167,
+    "sha256": "6f135fe80903e7bfcd6ccc707f4f6f85c8e445cf497b624bd07299582486e2c1"
+  },
+  "offline/windows-cp310/wheels/modelscope_hub-0.4.3-py3-none-any.whl": {
+    "bytes": 204126,
+    "sha256": "798af1f8474318857ef25112b12e3707e7ae5b40cbfb568efce38af8fb1194a3"
+  },
+  "offline/windows-cp310/wheels/mpmath-1.3.0-py3-none-any.whl": {
+    "bytes": 536198,
+    "sha256": "a0b2b9fe80bbcd81a6647ff13108738cfb482d481d826cc0e02f5b35e5c88d2c"
+  },
+  "offline/windows-cp310/wheels/multidict-6.8.0-cp310-cp310-win_amd64.whl": {
+    "bytes": 51492,
+    "sha256": "dc911ae6152e455b16a2a1a626aa6cd612fa01efb9d0a4ab3f5cf328b911483d"
+  },
+  "offline/windows-cp310/wheels/networkx-3.4.2-py3-none-any.whl": {
+    "bytes": 1723263,
+    "sha256": "df5d4365b724cf81b8c6a7312509d0c22386097011ad1abe274afd5e9d3bbc5f"
+  },
+  "offline/windows-cp310/wheels/numpy-2.2.6-cp310-cp310-win_amd64.whl": {
+    "bytes": 12904620,
+    "sha256": "f0fd6321b839904e15c46e0d257fdd101dd7f530fe03fd6359c1ea63738703f3"
+  },
+  "offline/windows-cp310/wheels/onnxruntime-1.23.2-cp310-cp310-win_amd64.whl": {
+    "bytes": 13467651,
+    "sha256": "0be6a37a45e6719db5120e9986fcd30ea205ac8103fd1fb74b6c33348327a0cc"
+  },
+  "offline/windows-cp310/wheels/opencv_contrib_python-4.10.0.84-cp37-abi3-win_amd64.whl": {
+    "bytes": 45541421,
+    "sha256": "47ec3160dae75f70e099b286d1a2e086d20dac8b06e759f60eaf867e6bdecba7"
+  },
+  "offline/windows-cp310/wheels/openvino-2026.4.1-22982-cp310-cp310-win_amd64.whl": {
+    "bytes": 84952044,
+    "sha256": "45ad6947f404049cb54807638ad35a67c66c0c90d1e89ee6cc45f92021cb6c45"
+  },
+  "offline/windows-cp310/wheels/openvino_telemetry-2025.2.0-py3-none-any.whl": {
+    "bytes": 25227,
+    "sha256": "bcb667e83a44f202ecf4cfa49281715c6d7e21499daec04ff853b7f964833599"
+  },
+  "offline/windows-cp310/wheels/opt_einsum-3.3.0-py3-none-any.whl": {
+    "bytes": 65486,
+    "sha256": "2455e59e3947d3c275477df7f5205b30635e266fe6dc300e3d9f9646bfcea147"
+  },
+  "offline/windows-cp310/wheels/packaging-26.3-py3-none-any.whl": {
+    "bytes": 129956,
+    "sha256": "d7193f7c8e4e93f444fde0262bf90af30e16fa0ad0ad44cb553c87339b23cd1c"
+  },
+  "offline/windows-cp310/wheels/paddleocr-3.7.0-py3-none-any.whl": {
+    "bytes": 146750,
+    "sha256": "c0f0a81ad4112727f30c6fcf986ac0ef6a120d31ee0991a01fae0357ee32d338"
+  },
+  "offline/windows-cp310/wheels/paddlepaddle-3.3.1-cp310-cp310-win_amd64.whl": {
+    "bytes": 104781642,
+    "sha256": "21894d89e600b3dacbdd4e23c55fdf45be7893beac4ae6a06fec4acaf1ccbbdc"
+  },
+  "offline/windows-cp310/wheels/paddlex-3.7.2-py3-none-any.whl": {
+    "bytes": 2239708,
+    "sha256": "f1678bf650bbaccfd8f0d4e49d0ae631b4685c829fdae6e802ccd90d4fcb9a7f"
+  },
+  "offline/windows-cp310/wheels/pandas-2.3.3-cp310-cp310-win_amd64.whl": {
+    "bytes": 11346086,
+    "sha256": "503cf027cf9940d2ceaa1a93cfb5f8c8c7e6e90720a2850378f0b3f3b1e06826"
+  },
+  "offline/windows-cp310/wheels/pillow-12.3.0-cp310-cp310-win_amd64.whl": {
+    "bytes": 7226887,
+    "sha256": "300557495eb45ebb8aec96c2da9c4be642fbf7cd937278b4013ba894ea8eb0eb"
+  },
+  "offline/windows-cp310/wheels/pip-25.3-py3-none-any.whl": {
+    "bytes": 1778622,
+    "sha256": "9655943313a94722b7774661c21049070f6bbb0a1516bf02f7c8d5d9201514cd"
+  },
+  "offline/windows-cp310/wheels/prettytable-3.18.0-py3-none-any.whl": {
+    "bytes": 37357,
+    "sha256": "b3346e0e6f79180833aebaac088ae926340586cf6d7d991b9eb125b65f72313a"
+  },
+  "offline/windows-cp310/wheels/propcache-0.5.4-cp310-cp310-win_amd64.whl": {
+    "bytes": 46589,
+    "sha256": "146f48a9e4812611a7581003b1a39de56c34967046310c4171a68ef908c9a745"
+  },
+  "offline/windows-cp310/wheels/protobuf-7.35.1-cp310-abi3-win_amd64.whl": {
+    "bytes": 439996,
+    "sha256": "230a75ddfc2de4806e56696ce9640c1cdfdb6543b7cfce98d42a4c0a0e7bdb87"
+  },
+  "offline/windows-cp310/wheels/psutil-7.2.2-cp37-abi3-win_amd64.whl": {
+    "bytes": 137737,
+    "sha256": "eb7e81434c8d223ec4a219b5fc1c47d0417b12be7ea866e24fb5ad6e84b3d988"
+  },
+  "offline/windows-cp310/wheels/py_cpuinfo-9.0.0-py3-none-any.whl": {
+    "bytes": 22335,
+    "sha256": "859625bc251f64e21f077d099d4162689c762b5d6a4c3c97553d56241c9674d5"
+  },
+  "offline/windows-cp310/wheels/pyclipper-1.4.0-cp310-cp310-win_amd64.whl": {
+    "bytes": 104227,
+    "sha256": "6a97b961f182b92d899ca88c1bb3632faea2e00ce18d07c5f789666ebb021ca4"
+  },
+  "offline/windows-cp310/wheels/pycparser-3.0-py3-none-any.whl": {
+    "bytes": 48172,
+    "sha256": "b727414169a36b7d524c1c3e31839a521725078d7b2ff038656844266160a992"
+  },
+  "offline/windows-cp310/wheels/pycryptodome-3.23.0-cp37-abi3-win_amd64.whl": {
+    "bytes": 1799636,
+    "sha256": "c75b52aacc6c0c260f204cbdd834f76edc9fb0d8e0da9fbf8352ef58202564e2"
+  },
+  "offline/windows-cp310/wheels/pydantic-2.13.4-py3-none-any.whl": {
+    "bytes": 472262,
+    "sha256": "45a282cde31d808236fd7ea9d919b128653c8b38b393d1c4ab335c62924d9aba"
+  },
+  "offline/windows-cp310/wheels/pydantic_core-2.46.4-cp310-cp310-win_amd64.whl": {
+    "bytes": 2074311,
+    "sha256": "8358a950c8909158e3df31538a7e4edc2d7265a7c54b47f0864d9e5bae9dcebf"
+  },
+  "offline/windows-cp310/wheels/pygments-2.21.0-py3-none-any.whl": {
+    "bytes": 1250147,
+    "sha256": "2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9"
+  },
+  "offline/windows-cp310/wheels/pygrabber-0.2-py3-none-any.whl": {
+    "bytes": 24193,
+    "sha256": "5ac8bbe5f6a5dfb7c1c9c55d80ca9b9457743abd3ac8efa21cb9e302bdbf03ac"
+  },
+  "offline/windows-cp310/wheels/pypdfium2-5.13.0-py3-none-win_amd64.whl": {
+    "bytes": 3885553,
+    "sha256": "47dcca2a8d507b5fd24f94c3c9d48fb379430f097bc20f01beff6c963ffbcedb"
+  },
+  "offline/windows-cp310/wheels/pyqt5_sip-12.19.0-cp310-cp310-win_amd64.whl": {
+    "bytes": 58623,
+    "sha256": "0a7ca72b06a98e4456d7f5a25e741064fb0d6f7c5d0f7302fd41384e2ec9e1c5"
+  },
+  "offline/windows-cp310/wheels/pyreadline3-3.5.6-py3-none-any.whl": {
+    "bytes": 85243,
+    "sha256": "8449b734232e42a5dcd74048e39b60db2839a4c38cf3ae2bf7707d58b5389c0d"
+  },
+  "offline/windows-cp310/wheels/pyserial-3.5-py2.py3-none-any.whl": {
+    "bytes": 90585,
+    "sha256": "c4451db6ba391ca6ca299fb3ec7bae67a5c55dde170964c7a14ceefec02f2cf0"
+  },
+  "offline/windows-cp310/wheels/python_bidi-0.6.11-cp310-cp310-win_amd64.whl": {
+    "bytes": 163124,
+    "sha256": "fccd1808bb427d6a6d34168461bef551faa93ce3dda489fcef9073bcd9b34a5e"
+  },
+  "offline/windows-cp310/wheels/python_dateutil-2.9.0.post0-py2.py3-none-any.whl": {
+    "bytes": 229892,
+    "sha256": "a8b2bc7bffae282281c8140a97d3aa9c14da0b136dfe83f850eea9a5f7470427"
+  },
+  "offline/windows-cp310/wheels/python_dotenv-1.2.3-py3-none-any.whl": {
+    "bytes": 22780,
+    "sha256": "904552145e8bfed22162c09dab1c2b9b54fefa7b23ba780f4f26ca0316b0f0d9"
+  },
+  "offline/windows-cp310/wheels/pytz-2026.3.post1-py2.py3-none-any.whl": {
+    "bytes": 508283,
+    "sha256": "dd95840dd199baea12d9cc096a1d452caa6596a1c1e4b5f3dbd1541855d5e815"
+  },
+  "offline/windows-cp310/wheels/regex-2026.7.19-cp310-cp310-win_amd64.whl": {
+    "bytes": 277967,
+    "sha256": "1c398716054621aa300b3d411f467dda903806c5da0df6945ab73982b8d115db"
+  },
+  "offline/windows-cp310/wheels/reportlab-4.5.1-py3-none-any.whl": {
+    "bytes": 1957812,
+    "sha256": "06fce8cb56c83307cfa4909cdf4e6a2ddbb44e5d6ef4d2edca896d7e9769f091"
+  },
+  "offline/windows-cp310/wheels/requests-2.34.2-py3-none-any.whl": {
+    "bytes": 73075,
+    "sha256": "2a0d60c172f83ac6ab31e4554906c0f3b3588d37b5cb939b1c061f4907e278e0"
+  },
+  "offline/windows-cp310/wheels/rich-15.0.0-py3-none-any.whl": {
+    "bytes": 310654,
+    "sha256": "33bd4ef74232fb73fe9279a257718407f169c09b78a87ad3d296f548e27de0bb"
+  },
+  "offline/windows-cp310/wheels/ruamel_yaml-0.19.1-py3-none-any.whl": {
+    "bytes": 118102,
+    "sha256": "27592957fedf6e0b62f281e96effd28043345e0e66001f97683aa9a40c667c93"
+  },
+  "offline/windows-cp310/wheels/safetensors-0.8.0-cp310-abi3-win_amd64.whl": {
+    "bytes": 355540,
+    "sha256": "096ec1a98435df7beb08853bb5aa9081a84f23d0adc67ed1a0a10550f608373f"
+  },
+  "offline/windows-cp310/wheels/setuptools-80.9.0-py3-none-any.whl": {
+    "bytes": 1201486,
+    "sha256": "062d34222ad13e0cc312a4c02d73f059e86a4acbfbdea8f8f76b28c99f306922"
+  },
+  "offline/windows-cp310/wheels/shapely-2.1.2-cp310-cp310-win_amd64.whl": {
+    "bytes": 1722074,
+    "sha256": "1d0bfb4b8f661b3b4ec3565fa36c340bfb1cda82087199711f86a88647d26b2f"
+  },
+  "offline/windows-cp310/wheels/shellingham-1.5.4-py2.py3-none-any.whl": {
+    "bytes": 9755,
+    "sha256": "7ecfff8f2fd72616f7481040475a65b2bf8af90a56c89140852d1120324e8686"
+  },
+  "offline/windows-cp310/wheels/six-1.17.0-py2.py3-none-any.whl": {
+    "bytes": 11050,
+    "sha256": "4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274"
+  },
+  "offline/windows-cp310/wheels/starlette-1.6.0-py3-none-any.whl": {
+    "bytes": 75969,
+    "sha256": "a86dd39d14bb45f85a3d18525215a9ef0cfd1f192ac793220e72598c90335f0c"
+  },
+  "offline/windows-cp310/wheels/sympy-1.14.0-py3-none-any.whl": {
+    "bytes": 6299353,
+    "sha256": "e091cc3e99d2141a0ba2847328f5479b05d94a6635cb96148ccb3f34671bd8f5"
+  },
+  "offline/windows-cp310/wheels/tokenizers-0.22.2-cp39-abi3-win_amd64.whl": {
+    "bytes": 2747786,
+    "sha256": "c9ea31edff2968b44a88f97d784c2f16dc0729b8b143ed004699ebca91f05c48"
+  },
+  "offline/windows-cp310/wheels/tomli-2.4.1-py3-none-any.whl": {
+    "bytes": 14583,
+    "sha256": "0d85819802132122da43cb86656f8d1f8c6587d54ae7dcaf30e90533028b49fe"
+  },
+  "offline/windows-cp310/wheels/torch-2.13.0+cpu-cp310-cp310-win_amd64.whl": {
+    "bytes": 121891790,
+    "sha256": "3bbb357161e8db43ba7cdcc7e03561eba0c449392f2f27d3566887198fcb4ead"
+  },
+  "offline/windows-cp310/wheels/torchvision-0.28.0+cpu-cp310-cp310-win_amd64.whl": {
+    "bytes": 3500466,
+    "sha256": "cf5d1c4c355c5b487e7d1c681ef28b9caa2ff0dfa3a32fdcd9e98206a1462bf4"
+  },
+  "offline/windows-cp310/wheels/tqdm-4.70.0-py3-none-any.whl": {
+    "bytes": 80184,
+    "sha256": "7f585706bfddbdebf89daac705b2dfcc16890130727d3197ca62c732b4310953"
+  },
+  "offline/windows-cp310/wheels/transformers-5.15.1-py3-none-any.whl": {
+    "bytes": 11749582,
+    "sha256": "b7cdf238ff583e3a58dbc7fa34da1aaf091ce063141f65a30538160bd5afe93f"
+  },
+  "offline/windows-cp310/wheels/typer-0.27.1-py3-none-any.whl": {
+    "bytes": 122874,
+    "sha256": "53150287edd11baeb4e4722c8e394fcdf8181c0ae89485cba8d25c778d5edd56"
+  },
+  "offline/windows-cp310/wheels/typing_extensions-4.16.0-py3-none-any.whl": {
+    "bytes": 45571,
+    "sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8"
+  },
+  "offline/windows-cp310/wheels/typing_inspection-0.4.4-py3-none-any.whl": {
+    "bytes": 14750,
+    "sha256": "65b8397ba37ccbce054456aaccddfc91e6e3083c92824df348d96ca832f3f147"
+  },
+  "offline/windows-cp310/wheels/tzdata-2026.4-py2.py3-none-any.whl": {
+    "bytes": 347494,
+    "sha256": "c2169a8b0a7a5e9674da5a135ccdfb2b3e671b333ed9fed17b41f73c34476e81"
+  },
+  "offline/windows-cp310/wheels/ujson-6.0.0-cp310-cp310-win_amd64.whl": {
+    "bytes": 227241,
+    "sha256": "83ed82fe4a17fd30796e65edeb46409f49e2794a33c0b6649d5194347f2412f0"
+  },
+  "offline/windows-cp310/wheels/urllib3-2.8.0-py3-none-any.whl": {
+    "bytes": 135717,
+    "sha256": "0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475ebb86c75ac6e3"
+  },
+  "offline/windows-cp310/wheels/uvicorn-0.52.4-py3-none-any.whl": {
+    "bytes": 79871,
+    "sha256": "f86e41a149d7d05a9969337e3946a9c171c06a5d42680896daaba624aeac8da1"
+  },
+  "offline/windows-cp310/wheels/watchfiles-1.2.0-cp310-cp310-win_amd64.whl": {
+    "bytes": 290107,
+    "sha256": "03b14855c6f35539e2d95c442ae9530a75762f1e26567152b9ed05f96534a74d"
+  },
+  "offline/windows-cp310/wheels/wcwidth-0.8.3-py3-none-any.whl": {
+    "bytes": 331669,
+    "sha256": "d5b73dba6158a595ec9370350e7f2637bcac8d6c5e4fde34f30fcffb6103a5e4"
+  },
+  "offline/windows-cp310/wheels/websockets-16.1.1-cp310-cp310-win_amd64.whl": {
+    "bytes": 180239,
+    "sha256": "d57685547e0060cc6fd90ee6a28405d6bd395e525545f13c8d7cd99c78afd79f"
+  },
+  "offline/windows-cp310/wheels/wheel-0.45.1-py3-none-any.whl": {
+    "bytes": 72494,
+    "sha256": "708e7481cc80179af0e556bbf0cc00b8444c7321e2700b8d8580231d13017248"
+  },
+  "offline/windows-cp310/wheels/yarl-1.25.1-cp310-cp310-win_amd64.whl": {
+    "bytes": 102929,
+    "sha256": "3f4d48a6112712973e676bd792121fee470e432d749177162d9949d5c9460a1b"
+  },
+  "offline/windows-cp310/wheels/zxing_cpp-3.1.1-cp310-cp310-win_amd64.whl": {
+    "bytes": 1001360,
+    "sha256": "d388ea59e53dc9fb6dff8ab38ea11bd78f164f20b7781c756f5a3609ca557626"
+  }
+}

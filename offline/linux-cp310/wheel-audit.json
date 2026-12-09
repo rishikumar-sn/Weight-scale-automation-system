@@ -1,0 +1,6 @@
+{
+  "platform": "linux",
+  "packages": 108,
+  "errors": [],
+  "scope": "Static wheel dependency closure; Linux execution still requires Ubuntu testing."
+}

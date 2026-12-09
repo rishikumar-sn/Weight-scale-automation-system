@@ -1,0 +1,24 @@
+description: Ultralytics YOLOv8s-seg model trained on /content/datasets/dataset_testbed/data.yaml
+author: Ultralytics
+date: '2026-11-25T15:37:20.052433+05:30'
+version: 8.4.178
+license: AGPL-3.0 License (https://ultralytics.com/license)
+docs: https://docs.ultralytics.com
+stride: 32
+task: segment
+head: Segment
+batch: 1
+imgsz:
+- 640
+- 640
+names:
+  0: test-bed
+args:
+  data: D:\PROJECTS_BY_RISHI\datasets\test_bed.v1i.yolov8 (1)\data.yaml
+  batch: 1
+  fraction: 1.0
+  quantize: 8
+  nms: false
+  dynamic: false
+channels: 3
+end2end: false

@@ -1,0 +1,32 @@
+{
+  "built_at": "2026-11-25T17:25:59+05:30",
+  "purpose": "Weight Scale SOP Lite offline trial",
+  "model_runtime": "OpenVINO 2026.4.1 CPU, single stream, four threads for INT8",
+  "int8_models": [
+    "models/detection/bead_finder.xml",
+    "models/detection/beadfinder_old.xml",
+    "models/segmentation/anomalies.xml",
+    "models/segmentation/testbed.xml",
+    "models/segmentation/essaetestbed.xml",
+    "models/segmentation/thread.xml"
+  ],
+  "classifier": "SigLIP2 Patch32-256 with local preprocessing, text embeddings and correction gallery",
+  "stone_analysis": "Median color by default; detailed area, risk and weight for a single jewel with weight estimation enabled",
+  "supported_offline_targets": [
+    "Windows 10/11 x64",
+    "Ubuntu 22.04 x86_64",
+    "Ubuntu 24.04 x86_64",
+    "Ubuntu 26.04 x86_64"
+  ],
+  "verification": {
+    "windows_clean_wheel_install": "passed",
+    "windows_offline_model_and_ocr_smoke": "passed; no external connection attempts",
+    "windows_ui_and_startup": "passed with camera and scale isolated",
+    "linux_x64_offline_wheel_resolution": "passed with Linux platform tags and environment markers",
+    "tray_replays": "9 saved captures; OpenVINO/ONNX tray mask IoU 0.9713?0.9997",
+    "positive_thread_replay": "OpenVINO/ONNX mask IoU 0.9659",
+    "classification_replays": "4 saved captures; recorded workflow outcomes retained",
+    "known_anomaly_difference": "One direct detector result changed from blocking to passing. Full classification retained the original unverified-foreground rejection in that capture.",
+    "target_hardware": "Ubuntu installation, physical camera and scale, and full accuracy/latency on the Intel i3-9100T still require on-device validation"
+  }
+}
