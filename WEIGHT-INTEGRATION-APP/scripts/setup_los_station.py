@@ -7,6 +7,7 @@ import os
 import sys
 import tempfile
 import warnings
+from dataclasses import replace
 from getpass import GetPassWarning, getpass
 from http.client import HTTPException
 from pathlib import Path
@@ -29,6 +30,7 @@ def save_connection(connection):
                 "station_id": connection.station_id,
                 "branch_code": connection.branch_code,
                 "token": connection.token,
+                "fallback_url": connection.fallback_url,
             }, output)
             output.write("\n")
         os.replace(temporary, path)
@@ -39,16 +41,34 @@ def save_connection(connection):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="Check in with the saved configuration.")
+    actions = parser.add_mutually_exclusive_group()
+    actions.add_argument("--check", action="store_true", help="Check in with the saved configuration.")
+    actions.add_argument("--add-fallback", metavar="URL", help="Verify and save another URL for the same LOS server.")
     args = parser.parse_args()
-    if args.check:
+    if args.check or args.add_fallback is not None:
         connection = load_station_connection()
         if not connection.url:
             raise ValueError("This station has no LOS configuration. Run setup first.")
-    else:
+    if not args.check:
         overrides = [name for name in LEGACY_OVERRIDES if name in os.environ]
         if overrides:
             raise ValueError(f"Clear these environment overrides before pairing: {', '.join(overrides)}")
+    if args.add_fallback is not None:
+        url = args.add_fallback.strip().rstrip("/")
+        if not url or url == connection.url.rstrip("/"):
+            raise ValueError("Enter a fallback URL different from the saved LOS URL.")
+        if connection.token_path is not None:
+            token = connection.token_path.read_text(encoding="utf-8").strip()
+            connection = replace(connection, token=token, token_path=None)
+        result = replace(connection, url=url, fallback_url="").check_in()
+        branch = connection.branch_code or result.get("branch_code")
+        if not isinstance(branch, str) or not branch.strip():
+            raise ValueError("Pair the station with its assigned branch code before adding a fallback.")
+        path = save_connection(replace(connection, branch_code=branch, fallback_url=url))
+        print(f"LOS accepted station {connection.station_id} via the fallback URL.")
+        print(f"Pairing saved in {path}. Start or restart the app to use it.")
+        return
+    if not args.check:
         print("Use the station ID, branch code and token issued for this device by the LOS administrator.")
         url = input("LOS server URL: ").strip()
         station_id = input("Machine / station ID: ").strip()

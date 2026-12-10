@@ -11,10 +11,15 @@ usage() {
     echo '  start    Start the installed backend and UI (default).'
     echo '  install  Install/repair dependencies and verify models, then exit.'
     echo '  pair-los Pair this device using its LOS station ID and token.'
+    echo '  pair-los --add-fallback URL  Add another address for the paired LOS server.'
     echo '  check-los Check the configured station credentials with LOS.'
 }
-[[ $# -le 1 ]] || { usage >&2; exit 2; }
 ACTION="${1:-start}"
+if [[ "$ACTION" == pair-los && $# -gt 1 ]]; then
+    [[ $# -eq 3 && "$2" == --add-fallback ]] || { usage >&2; exit 2; }
+else
+    [[ $# -le 1 ]] || { usage >&2; exit 2; }
+fi
 case "$ACTION" in
     -h|--help|help) usage; exit 0 ;;
     start|install|pair-los|check-los) ;;
@@ -27,7 +32,7 @@ if [[ "$ACTION" == pair-los || "$ACTION" == check-los ]]; then
     if [[ "$ACTION" == check-los ]]; then
         exec .venv/bin/python scripts/setup_los_station.py --check
     fi
-    exec .venv/bin/python scripts/setup_los_station.py
+    exec .venv/bin/python scripts/setup_los_station.py "${@:2}"
 fi
 OFFLINE=false
 [[ ! -f "$BUNDLE/linux-cp310/requirements-lock.txt" ]] || OFFLINE=true

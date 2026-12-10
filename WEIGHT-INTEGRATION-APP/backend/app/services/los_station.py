@@ -43,9 +43,13 @@ class StationConnection:
     branch_code: str = ""
     token: str = field(default="", repr=False)
     token_path: Path | None = None
+    fallback_url: str = ""
+
+    @property
+    def urls(self):
+        return (self.url, self.fallback_url) if self.fallback_url else (self.url,)
 
     def request(self, route, *, body=None, headers=None):
-        endpoint, port = station_endpoint(self.url)
         token = self.token
         if self.token_path is not None:
             try:
@@ -56,8 +60,21 @@ class StationConnection:
             raise ValueError("Enter one valid station token.")
         if not re.fullmatch(r"[A-Za-z0-9_-]+", self.station_id):
             raise ValueError("Enter a valid LOS station ID.")
-        connection_type = HTTPSConnection if endpoint.scheme == "https" else HTTPConnection
-        connection = connection_type(endpoint.hostname, port, timeout=12 if route.endswith("/result") else 3)
+        timeout = 12 if route.endswith("/result") else 3
+        for url in self.urls:
+            endpoint, port = station_endpoint(url)
+            connection_type = HTTPSConnection if endpoint.scheme == "https" else HTTPConnection
+            connection = connection_type(endpoint.hostname, port, timeout=timeout)
+            try:
+                connection.connect()
+            except OSError:
+                connection.close()
+                if url == self.urls[-1]:
+                    raise
+            else:
+                break
+        # After connecting, send the POST once. A response failure can occur
+        # after LOS has already processed the request.
         try:
             connection.request(
                 "POST", f"/api/v1/station/{route}", body=body,
@@ -101,7 +118,12 @@ def load_station_connection():
                 fields = {key: values[key] for key in ("url", "station_id", "branch_code", "token")}
                 if not all(isinstance(value, str) and value for value in fields.values()):
                     raise ValueError
-                return StationConnection(**fields)
+                fallback_url = values.get("fallback_url", "")
+                if not isinstance(fallback_url, str):
+                    raise ValueError
+                if fallback_url:
+                    station_endpoint(fallback_url)
+                return StationConnection(**fields, fallback_url=fallback_url)
             except (KeyError, TypeError, ValueError):
                 raise ValueError("The LOS pairing file is invalid. Run station setup again.") from None
 

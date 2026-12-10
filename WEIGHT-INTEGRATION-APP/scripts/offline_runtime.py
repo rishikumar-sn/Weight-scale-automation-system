@@ -59,14 +59,13 @@ def configure():
     from backend.app.services.los_station import load_station_connection, station_endpoint
 
     allowed_los_addresses = set()
-    los_url = load_station_connection().url
-    if los_url:
+    for los_url in filter(None, load_station_connection().urls):
         try:
             endpoint, port = station_endpoint(los_url)
-            allowed_los_addresses = {
+            allowed_los_addresses.update(
                 address[:2] for _, _, _, _, address
                 in socket.getaddrinfo(endpoint.hostname, port, type=socket.SOCK_STREAM)
-            }
+            )
         except (ValueError, OSError) as exc:
             warnings.warn(f"Could not configure the offline LOS connection: {exc}", RuntimeWarning)
     original_connect = socket.socket.connect

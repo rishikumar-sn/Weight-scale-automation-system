@@ -32,6 +32,7 @@ and send completed captures.
 3. Enter the reachable LOS URL, station ID, branch code and token. On the
    demo WLAN the server is `http://192.168.29.57:8080`. On the demo direct
    Ethernet link use `http://192.168.1.1:8080` when configured for that network.
+   On Tailscale use `https://los.tail3940d4.ts.net`.
    Use the demo with test evidence. The token is entered with input hidden and
    saved only after LOS accepts the station check-in. Ubuntu saves the profile
    under `~/.config/embsys-los` (or `$XDG_CONFIG_HOME/embsys-los`). Windows
@@ -48,6 +49,27 @@ the station heartbeat. Each station ID and token should be used by one device.
 For login failures, have the LOS administrator verify the new enrollment.
 For connection failures, test `/api/v1/health` on the chosen LOS URL from the
 new device. Start the app again after changing the pairing.
+
+## Add Tailscale to a station paired over the LAN
+
+Connect the station to the same tailnet as the LOS server. From the installed
+`WEIGHT-INTEGRATION-APP` folder, run the command for your OS.
+
+Ubuntu
+
+```bash
+bash app.sh pair-los --add-fallback https://los.tail3940d4.ts.net
+```
+
+Windows PowerShell
+
+```powershell
+py -3.10 scripts/setup_los_station.py --add-fallback https://los.tail3940d4.ts.net
+```
+
+The command checks in over Tailscale with the saved station credentials before
+saving that URL. Start or restart the app. It tries the saved LAN URL first
+and uses the Tailscale URL when it cannot establish the LAN connection.
 
 ## Verify the camera, AprilTag and scale
 
