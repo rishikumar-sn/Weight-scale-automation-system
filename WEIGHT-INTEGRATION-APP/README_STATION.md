@@ -42,6 +42,10 @@ and send completed captures.
    recorded at pairing. Confirm the branch and station online status in LOS.
    When the server includes a branch code in check-in, the app checks it
    against the configured branch before handling the assignment.
+5. In LOS, open **Inspection** for the station. The running app sends
+   application, camera, and scale diagnostics about every 15 seconds using
+   the same station credentials. A connected button-triggered scale shows
+   **Waiting** between readings.
 
 To repeat the authenticated check, run `bash app.sh check-los` on Ubuntu or
 `py -3.10 scripts/setup_los_station.py --check` on Windows. The check updates
@@ -85,6 +89,7 @@ and uses the Tailscale URL when it cannot establish the LAN connection.
    a known reference weight. If it fails the station's tolerance, follow the
    scale manufacturer's calibration procedure and verify the reading again.
 4. In Mock Demo LOS, open a test loan for the assigned branch and start
-   jewellery capture on the new station. Complete the individual and group
+   jewellery capture on the new station. Confirm that the session shows the
+   loan ID supplied by LOS. Complete the individual and group
    captures and confirm that the photos, weights and report arrive in LOS.
    Run a test pledge and release to validate the packet tare flow where needed.

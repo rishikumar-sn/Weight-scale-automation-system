@@ -10,6 +10,7 @@ import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack
+from datetime import datetime, timedelta
 from email import policy
 from email.parser import BytesParser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -26,7 +27,7 @@ from fastapi.testclient import TestClient
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from backend.app.core import config
-from backend.app.services.los_bridge import LOSBridge, stage_result
+from backend.app.services.los_bridge import LOSBridge, inspection_checks, stage_result
 
 FICTIONAL_LOANS = ("90000101", "90000102")
 PACKET = "90000101"
@@ -65,6 +66,8 @@ class TestLOS:
         self.lose_reset_response = False
         self.reset_calls = []
         self.check_ins = 0
+        self.inspection_samples = []
+        self.inspection_status = 204
         self.attempts = []
         self.accepted = {}
         self.result_status = 200
@@ -84,6 +87,8 @@ class TestLOS:
                 status, data = test_los.handle(route, self)
                 self.send_response(status)
                 self.end_headers()
+                if status == 204:
+                    return
                 try:
                     self.wfile.write(json.dumps(data).encode())
                 except BrokenPipeError:
@@ -114,6 +119,15 @@ class TestLOS:
         if route == "check-in":
             self.check_ins += 1
             return 200, {"job": self.job, "cancellation": self.cancellation}
+        if route == "inspection/samples":
+            assert request.headers.get_content_type() == "application/json"
+            report = json.loads(request.rfile.read(int(request.headers["Content-Length"])))
+            assert set(report) == {"samples"} and len(report["samples"]) == 1
+            sample = report["samples"][0]
+            assert set(sample) == {"sampled_at", "checks"}
+            assert datetime.fromisoformat(sample["sampled_at"]).utcoffset() == timedelta(0)
+            self.inspection_samples.append(sample["checks"])
+            return self.inspection_status, {}
         _, job_id, action = route.split("/")
         if action == "acknowledge":
             assert self.job["job_id"] == job_id
@@ -158,9 +172,15 @@ class TestLOS:
 
 
 def verify(backend, los, root, physical):
+    def default_inspection_checks():
+        camera = {"connected": False, "capture_ready": False}
+        scale = {"reading_at": None, "capture_trigger": "software", "connected": False, "age_ms": None}
+        return inspection_checks(camera, scale)
+
     def bridge():
         return LOSBridge(root / "los-outbox", backend._open_los_session,
-                         backend._prepare_los_result, backend._cancel_los_tare)
+                         backend._prepare_los_result, backend._cancel_los_capture,
+                         sample_checks=default_inspection_checks)
 
     backend.los_bridge = station = bridge()
     client = TestClient(backend.app)
@@ -394,8 +414,13 @@ def verify(backend, los, root, physical):
 
     # Verify multipart retains real group files, timestamps, weight and the station PDF.
     backend.los_bridge = station = bridge()
-    job = los.assign("capture_jewellery", "90000103")
+    job = los.assign("capture_jewellery", "LOS-Branch/000103")
     station._poll()
+    assignment = status()
+    assert assignment["loan_id"] == job["loan_id"]
+    session = client.get(f"/api/sessions/{assignment['session_ref']}").json()
+    assert session["session_id"] == job["loan_id"]
+    assert session["declared_piece_count"] == job["declared_piece_count"]
     manifest = {"items": [{"photo": "item_1"}],
                 "group_photos": [{"photo": "group_1", "captured_at": STAMP, "combined_weight_g": 6.25}],
                 "station_pdf": "station_report"}
@@ -407,7 +432,84 @@ def verify(backend, los, root, physical):
     fields = los.accepted[job["job_id"]][1]
     assert fields["group_1"].startswith(b"\xff\xd8") and fields["station_report"] == pdf
     assert json.loads(fields["manifest"]) == manifest
-    print("LOS cancellation, retries, multipart uploads and immediate pledge and release reports passed.")
+    assert status()["last_uploaded"] == job["loan_id"]
+
+    # A replacement job for the same loan gets its own capture session.
+    revoked = los.assign("capture_jewellery", "Reassigned-001")
+    station._poll()
+    revoked_ref = status()["session_ref"]
+    backend.repository.save({
+        "id": "revoked-capture", "captured_at": STAMP, "status": "captured",
+        "loan_id": revoked_ref, "loan_kind": "single",
+    })
+    assert client.get(f"/api/sessions/{revoked_ref}").json()["pending_capture"]["id"] == "revoked-capture"
+    backend.repository.finish_loan(revoked_ref, STAMP)
+    stage_result(station.outbox, revoked["job_id"], manifest, {"item_1": photo, "group_1": photo}, pdf)
+    los.revoke()
+    station._poll()
+    assert revoked["job_id"] in los.reset_calls
+    assert not (station.outbox / revoked["job_id"]).exists()
+    assert client.get(f"/api/sessions/{revoked_ref}").status_code == 404
+    assert backend.repository.get("revoked-capture") is not None
+    replacement = los.assign("capture_jewellery", revoked["loan_id"])
+    los.job["declared_piece_count"] = 2
+    backend.los_bridge = station = bridge()
+    station._poll()
+    replacement_ref = status()["session_ref"]
+    assert status()["job_id"] == replacement["job_id"] and replacement_ref != revoked_ref
+    replacement_session = client.get(f"/api/sessions/{replacement_ref}").json()
+    assert replacement_session["session_id"] == revoked["loan_id"]
+    assert replacement_session["declared_piece_count"] == 2
+    assert replacement_session["jewellery_completed_at"] is None
+    assert replacement_session["pending_capture"] is None and not replacement_session["captures"]
+    station._poll()
+    assert status()["session_ref"] == replacement_ref
+
+    # Recover a loan revoked before the station knew to retire jewellery sessions.
+    previous_job = str(uuid4())
+    previous = backend.repository.open_los_loan("Legacy-001", STAMP, 1, previous_job)
+    station._marker("reset", previous_job).mkdir()
+    legacy_retry = los.assign("capture_jewellery", previous["loan_id"])
+    station._poll()
+    assert status()["job_id"] == legacy_retry["job_id"] and status()["session_ref"] != previous["id"]
+    assert client.get(f"/api/sessions/{previous['id']}").status_code == 404
+
+    # An accepted jewellery session remains protected against a conflicting job.
+    reference = backend.repository.open_los_loan("Accepted-001", STAMP, 1, str(uuid4()))
+    station._marker("accepted", reference["los_job_id"]).mkdir()
+    los.assign("capture_jewellery", reference["loan_id"])
+    try:
+        station._poll()
+    except ValueError as error:
+        assert "conflicts with an existing station session" in str(error)
+    else:
+        raise AssertionError("A completed LOS attempt was replaced without a cancellation")
+
+    # Inspection failures retry without blocking the normal check-in and assignment loop.
+    los.inspection_samples.clear()
+    los.inspection_status = 503
+    recovery_job = los.assign("capture_jewellery", "00001234")
+    camera = {"connected": True, "capture_ready": False}
+    scale = {"reading_at": None, "capture_trigger": "scale_button", "connected": True, "age_ms": None}
+    station.sample_checks = lambda: inspection_checks(camera, scale)
+    with patch("backend.app.services.los_bridge.INSPECTION_INTERVAL_SECONDS", 0.1):
+        station.start()
+        try:
+            wait_for(lambda: los.inspection_samples and status()["job_id"] == recovery_job["job_id"])
+            assert los.inspection_samples[0] == {"application": "ok", "camera": "warning", "scale": "waiting"}
+            assert status()["loan_id"] == "00001234"
+            assert status()["inspection_reported_at"] is None
+            los.inspection_status = 204
+            camera.update(connected=False)
+            scale.update(capture_trigger="software", connected=False, age_ms=9000)
+            wait_for(lambda: los.inspection_samples[-1] == {"application": "ok", "camera": "fault", "scale": "stale"})
+            camera.update(connected=True, capture_ready=True)
+            scale.update(reading_at=STAMP, connected=True, age_ms=0)
+            wait_for(lambda: los.inspection_samples[-1] == {"application": "ok", "camera": "ok", "scale": "ok"})
+            wait_for(lambda: status()["inspection_reported_at"] is not None)
+        finally:
+            station.stop()
+    print("LOS loan IDs, cancellation, retries, evidence uploads, reports and station inspection passed.")
 
 
 def verified_packet():

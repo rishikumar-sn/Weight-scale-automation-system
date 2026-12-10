@@ -1,4 +1,4 @@
-"""Receive EMBSYS LOS jewellery assignments and deliver finalized evidence."""
+"""Receive EMBSYS LOS assignments, deliver evidence and report station health."""
 from __future__ import annotations
 
 import json
@@ -7,6 +7,7 @@ import re
 import shutil
 import tempfile
 from collections.abc import Iterator
+from datetime import datetime, timezone
 from http.client import HTTPException as TransportError
 from io import BytesIO
 from pathlib import Path
@@ -16,16 +17,34 @@ from uuid import UUID, uuid4
 
 from PIL import Image
 
-from .los_station import LOSResponseError, load_station_connection
+from .los_station import INSPECTION_SAMPLES_ROUTE, LOSResponseError, load_station_connection
 
 logger = logging.getLogger(__name__)
 MAX_PHOTO_BYTES = 190 * 1024
 MAX_PDF_BYTES = 32 * 1024 * 1024
 MAX_REQUEST_BYTES = 256 * 1024 * 1024
+INSPECTION_INTERVAL_SECONDS = 15
+
+
+def inspection_checks(camera, scale):
+    if scale["reading_at"]:
+        scale_check = "ok"
+    elif scale["capture_trigger"] == "scale_button" and scale["connected"]:
+        scale_check = "waiting"
+    elif scale["age_ms"] is not None:
+        scale_check = "stale"
+    else:
+        scale_check = "fault"
+
+    if not camera["connected"]:
+        camera_check = "fault"
+    else:
+        camera_check = "ok" if camera["capture_ready"] else "warning"
+    return {"application": "ok", "camera": camera_check, "scale": scale_check}
 
 
 class LOSBridge:
-    def __init__(self, outbox, open_session, prepare_result, cancel_capture):
+    def __init__(self, outbox, open_session, prepare_result, cancel_capture, *, sample_checks):
         self.connection = load_station_connection()
         self.url = self.connection.url
         self.station_id = self.connection.station_id
@@ -33,6 +52,8 @@ class LOSBridge:
         self.open_session = open_session
         self.prepare_result = prepare_result
         self.cancel_capture = cancel_capture
+        self.sample_checks = sample_checks
+        self._inspection_worker = None
         self._lock = RLock()
         self._upload_ready = Event()
         self._upload_worker = None
@@ -50,6 +71,7 @@ class LOSBridge:
             "job_id": None,
             "operation": None,
             "expected_packet_number": None,
+            "inspection_reported_at": None,
             "message": "Connecting to EMBSYS LOS." if self.url else "",
         }
 
@@ -72,8 +94,10 @@ class LOSBridge:
             self._worker = Thread(target=self._run, name="embsys-los", daemon=True)
             self._upload_ready.clear()
             self._upload_worker = Thread(target=self._run_uploads, name="embsys-los-upload", daemon=True)
+            self._inspection_worker = Thread(target=self._run_inspection, name="embsys-los-inspection", daemon=True)
             self._upload_worker.start()
             self._worker.start()
+            self._inspection_worker.start()
 
     def stop(self):
         self._stop.set()
@@ -83,6 +107,8 @@ class LOSBridge:
             self._worker.join(timeout=2)
         if self._upload_worker is not None:
             self._upload_worker.join(timeout=2)
+        if self._inspection_worker is not None:
+            self._inspection_worker.join(timeout=2)
 
     def notify_finished(self, job_id):
         with self._lock:
@@ -93,10 +119,39 @@ class LOSBridge:
     def _request(self, route, *, body=None, headers=None):
         return self.connection.request(route, body=body, headers=headers)
 
+    def _send_inspection_sample(self):
+        sample = {
+            "sampled_at": datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
+            "checks": self.sample_checks(),
+        }
+        self._request(INSPECTION_SAMPLES_ROUTE, body=json.dumps({"samples": [sample]}).encode("utf-8"),
+                      headers={"Content-Type": "application/json"})
+        self.update(inspection_reported_at=sample["sampled_at"])
+
+    def _run_inspection(self):
+        previous_error = None
+        while not self._stop.is_set():
+            next_sample = monotonic() + INSPECTION_INTERVAL_SECONDS
+            error = None
+            try:
+                self._send_inspection_sample()
+            except LOSResponseError as exc:
+                error = f"HTTP {exc.status}"
+            except (OSError, TransportError):
+                error = "LOS is unreachable"
+            except Exception as exc:
+                error = type(exc).__name__
+            if error and error != previous_error:
+                logger.warning("LOS station inspection could not be reported (%s).", error)
+            previous_error = error
+            self._stop.wait(max(0, next_sample - monotonic()))
+
     def _job(self, job):
+        loan_id = job.get("loan_id")
         if (
             job["station_id"] != self.station_id or job["operation"] not in ("capture_jewellery", "pledge", "release")
-            or not re.fullmatch(r"[0-9]{8}", job["loan_id"])
+            or not isinstance(loan_id, str) or len(loan_id) > 100
+            or not loan_id.strip() or not loan_id.isprintable()
             or type(job["declared_piece_count"]) is not int or not 1 <= job["declared_piece_count"] <= 999
             or str(UUID(job["job_id"])) != job["job_id"]
         ):
@@ -133,6 +188,9 @@ class LOSBridge:
 
     def _terminal(self, job_id):
         return any(self._marker(state, job_id).exists() for state in ("cancelled", "reset", "accepted"))
+
+    def cancellation_confirmed(self, job_id):
+        return self._marker("reset", job_id).is_dir() and not self._marker("accepted", job_id).exists()
 
     def _mark_cancelled(self, job_id):
         with self._lock:

@@ -10,6 +10,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 LEGACY_OVERRIDES = ("EMBSYS_LOS_URL", "EMBSYS_LOS_STATION_ID", "EMBSYS_LOS_TOKEN_FILE")
+INSPECTION_SAMPLES_ROUTE = "inspection/samples"
 
 
 def config_directory():
@@ -81,6 +82,10 @@ class StationConnection:
                 headers={"X-Station-ID": self.station_id, "Authorization": f"Bearer {token}", **(headers or {})},
             )
             with connection.getresponse() as response:
+                if route == INSPECTION_SAMPLES_ROUTE:
+                    if response.status != 204:
+                        raise LOSResponseError(response.status)
+                    return None
                 if response.status == 204 and route.endswith("/acknowledge-cancellation"):
                     return None
                 if response.status != 200:

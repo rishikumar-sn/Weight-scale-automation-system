@@ -59,6 +59,7 @@ class CaptureRepository:
 
     def _initialize(self) -> None:
         with self._connect() as connection:
+            connection.execute("BEGIN IMMEDIATE")
             connection.execute(
                 """
                 CREATE TABLE IF NOT EXISTS captures (
@@ -75,16 +76,43 @@ class CaptureRepository:
             connection.execute("""
                 CREATE TABLE IF NOT EXISTS loans (
                     id INTEGER PRIMARY KEY,
-                    loan_id TEXT NOT NULL UNIQUE COLLATE NOCASE,
+                    loan_id TEXT NOT NULL COLLATE NOCASE,
                     initiated_at TEXT NOT NULL,
                     jewellery_completed_at TEXT,
-                    declared_piece_count INTEGER
+                    declared_piece_count INTEGER,
+                    los_job_id TEXT,
+                    los_revoked_at TEXT
                 )
             """)
             if "declared_piece_count" not in {row["name"] for row in connection.execute("PRAGMA table_info(loans)")}:
                 connection.execute("ALTER TABLE loans ADD COLUMN declared_piece_count INTEGER")
             if "los_job_id" not in {row["name"] for row in connection.execute("PRAGMA table_info(loans)")}:
                 connection.execute("ALTER TABLE loans ADD COLUMN los_job_id TEXT")
+            if "los_revoked_at" not in {row["name"] for row in connection.execute("PRAGMA table_info(loans)")}:
+                # Keep existing session references. Only active attempts must have unique loan IDs.
+                connection.execute("""
+                    CREATE TABLE loans_by_attempt (
+                        id INTEGER PRIMARY KEY,
+                        loan_id TEXT NOT NULL COLLATE NOCASE,
+                        initiated_at TEXT NOT NULL,
+                        jewellery_completed_at TEXT,
+                        declared_piece_count INTEGER,
+                        los_job_id TEXT,
+                        los_revoked_at TEXT
+                    )
+                """)
+                connection.execute("""
+                    INSERT INTO loans_by_attempt (id, loan_id, initiated_at, jewellery_completed_at,
+                                                  declared_piece_count, los_job_id)
+                    SELECT id, loan_id, initiated_at, jewellery_completed_at, declared_piece_count, los_job_id
+                    FROM loans
+                """)
+                connection.execute("DROP TABLE loans")
+                connection.execute("ALTER TABLE loans_by_attempt RENAME TO loans")
+            connection.execute("""
+                CREATE UNIQUE INDEX IF NOT EXISTS loans_active_loan_id
+                ON loans (loan_id) WHERE los_revoked_at IS NULL
+            """)
             columns = {row["name"] for row in connection.execute("PRAGMA table_info(captures)")}
             for name, definition in (
                 ("loan_id", "INTEGER REFERENCES loans(id)"),
@@ -201,34 +229,42 @@ class CaptureRepository:
             connection.execute(
                 """
                 INSERT INTO loans (loan_id, initiated_at, declared_piece_count) VALUES (?, ?, ?)
-                ON CONFLICT(loan_id) DO UPDATE SET declared_piece_count = excluded.declared_piece_count
+                ON CONFLICT(loan_id) WHERE los_revoked_at IS NULL
+                DO UPDATE SET declared_piece_count = excluded.declared_piece_count
                 WHERE loans.los_job_id IS NULL AND loans.declared_piece_count IS NULL
                     AND loans.jewellery_completed_at IS NULL
                     AND excluded.declared_piece_count IS NOT NULL
                 """,
                 (loan_id, initiated_at, declared_piece_count),
             )
-            return dict(connection.execute("SELECT * FROM loans WHERE loan_id = ?", (loan_id,)).fetchone())
+            return dict(connection.execute(
+                "SELECT * FROM loans WHERE loan_id = ? AND los_revoked_at IS NULL", (loan_id,),
+            ).fetchone())
 
     def open_los_loan(self, loan_id: str, initiated_at: str, piece_count: int, job_id: str) -> dict[str, Any]:
         with self._lock, self._connect() as connection:
             connection.execute("""
                 INSERT INTO loans (loan_id, initiated_at, declared_piece_count, los_job_id)
-                VALUES (?, ?, ?, ?) ON CONFLICT(loan_id) DO NOTHING
+                VALUES (?, ?, ?, ?) ON CONFLICT(loan_id) WHERE los_revoked_at IS NULL DO NOTHING
             """, (loan_id, initiated_at, piece_count, job_id))
-            session = connection.execute("SELECT * FROM loans WHERE loan_id = ?", (loan_id,)).fetchone()
-            if session["los_job_id"] != job_id or session["declared_piece_count"] != piece_count:
+            session = connection.execute(
+                "SELECT * FROM loans WHERE loan_id = ? AND los_revoked_at IS NULL", (loan_id,),
+            ).fetchone()
+            if (session["loan_id"] != loan_id or session["los_job_id"] != job_id
+                    or session["declared_piece_count"] != piece_count):
                 raise ValueError(f"Loan {loan_id} conflicts with an existing station session. Check the LOS assignment.")
             return dict(session)
 
     def get_loan(self, id: int) -> dict[str, Any] | None:
         with self._connect() as connection:
-            row = connection.execute("SELECT * FROM loans WHERE id = ?", (id,)).fetchone()
+            row = connection.execute("SELECT * FROM loans WHERE id = ? AND los_revoked_at IS NULL", (id,)).fetchone()
             return dict(row) if row else None
 
     def find_loan(self, loan_id: str) -> dict[str, Any] | None:
         with self._connect() as connection:
-            row = connection.execute("SELECT * FROM loans WHERE loan_id = ?", (loan_id,)).fetchone()
+            row = connection.execute(
+                "SELECT * FROM loans WHERE loan_id = ? AND los_revoked_at IS NULL", (loan_id,),
+            ).fetchone()
             return dict(row) if row else None
 
     def loan_captures(self, id: int) -> list[dict[str, Any]]:
@@ -252,6 +288,7 @@ class CaptureRepository:
                         (SELECT captured_at FROM captures WHERE loan_id = loans.id
                             ORDER BY julianday(captured_at) DESC, rowid DESC LIMIT 1) AS last_capture_at
                     FROM loans LEFT JOIN captures c ON c.loan_id = loans.id
+                    WHERE loans.los_revoked_at IS NULL
                     GROUP BY loans.id
                 )
                 SELECT * FROM summaries
@@ -270,6 +307,12 @@ class CaptureRepository:
                 UPDATE loans SET jewellery_completed_at = ?
                 WHERE id = ? AND jewellery_completed_at IS NULL
             """, (completed_at, id))
+
+    def revoke_los_jewellery(self, job_id: str, revoked_at: str) -> None:
+        with self._lock, self._connect() as connection:
+            connection.execute("""
+                UPDATE loans SET los_revoked_at = ? WHERE los_job_id = ? AND los_revoked_at IS NULL
+            """, (revoked_at, job_id))
 
     def cancel_los_tare(self, job_id: str, cancelled_at: str) -> None:
         with self._lock, self._connect() as connection:

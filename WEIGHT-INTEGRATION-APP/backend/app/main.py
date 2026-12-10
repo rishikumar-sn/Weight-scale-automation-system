@@ -33,7 +33,7 @@ from .services.capture_service import CaptureService
 from .services.compression_service import ArtifactCompressionService
 from .services.report_service import GroupPhotoSummary, ReportService
 from .services.session_report import generate_session_report
-from .services.los_bridge import LOSBridge, stage_result
+from .services.los_bridge import LOSBridge, inspection_checks, stage_result
 from .storage.repository import CaptureRepository
 
 
@@ -362,6 +362,7 @@ def _loan_records(loan_id: int):
 def _public_session(session: dict[str, Any]) -> dict[str, Any]:
     fields = session.copy()
     fields.pop("los_job_id", None)
+    fields.pop("los_revoked_at", None)
     fields["session_id"] = fields.pop("loan_id")
     return fields
 
@@ -437,12 +438,20 @@ def _current_los_tare_capture(session_ref: int, mode: str, job_id: str) -> dict[
 def _open_los_session(job: dict[str, Any]) -> dict[str, Any]:
     with loan_lock:
         if job["operation"] == "capture_jewellery":
+            existing = repository.find_loan(job["loan_id"])
+            if existing and existing["loan_id"] == job["loan_id"]:
+                previous_job_id = existing["los_job_id"]
+                if (previous_job_id and previous_job_id != job["job_id"]
+                        and los_bridge.cancellation_confirmed(previous_job_id)):
+                    # Older station builds saved the receipt without revoking the local session.
+                    repository.revoke_los_jewellery(previous_job_id, _timestamp())
             return repository.open_los_loan(
                 job["loan_id"], _timestamp(), job["declared_piece_count"], job["job_id"],
             )
         session = repository.find_loan(job["loan_id"])
         if (
-            session is None or not session["los_job_id"] or not session["jewellery_completed_at"]
+            session is None or session["loan_id"] != job["loan_id"]
+            or not session["los_job_id"] or not session["jewellery_completed_at"]
             or session["declared_piece_count"] != job["declared_piece_count"]
         ):
             raise ValueError(f"{job['operation'].title()} tare requires the original completed jewellery session on this machine.")
@@ -500,13 +509,16 @@ def _prepare_los_result(job: dict[str, Any], session: dict[str, Any]) -> Path:
         return stage_result(outbox, job["job_id"], manifest, photos, pdf.getvalue())
 
 
-def _cancel_los_tare(job_id: str) -> None:
+def _cancel_los_capture(job_id: str) -> None:
     with loan_lock:
-        repository.cancel_los_tare(job_id, _timestamp())
+        cancelled_at = _timestamp()
+        repository.revoke_los_jewellery(job_id, cancelled_at)
+        repository.cancel_los_tare(job_id, cancelled_at)
 
 
 los_bridge = LOSBridge(
-    DATABASE_PATH.parent / "los-outbox", _open_los_session, _prepare_los_result, _cancel_los_tare,
+    DATABASE_PATH.parent / "los-outbox", _open_los_session, _prepare_los_result, _cancel_los_capture,
+    sample_checks=lambda: inspection_checks(camera.status(), scale.snapshot()),
 )
 
 
