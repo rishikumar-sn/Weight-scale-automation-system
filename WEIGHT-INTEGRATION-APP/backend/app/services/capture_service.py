@@ -274,13 +274,10 @@ class CaptureService:
         height, width = frame.shape[:2]
         apriltag_roi = roi_to_pixels(settings["rois"].get("apriltag"), width, height)
         tag = settings["apriltag"]
-        try:
-            detected = detect_apriltag(
-                frame, apriltag_roi, int(tag["id"]),
-                float(tag["width_mm"]), float(tag["height_mm"]),
-            )
-        except RuntimeError as exc:
-            raise RuntimeError("Remove the object on the marker and recapture.") from exc
+        detected = detect_apriltag(
+            frame, apriltag_roi, int(tag["id"]),
+            float(tag["width_mm"]), float(tag["height_mm"]),
+        )
         calibration = {"available": True, **detected}
         effective_apriltag_roi = apriltag_roi_from_detection(frame.shape, detected)
         with self._testbed_lock:

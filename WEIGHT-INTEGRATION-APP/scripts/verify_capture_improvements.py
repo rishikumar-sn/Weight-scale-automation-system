@@ -68,7 +68,7 @@ def main():
                 row={'id':sid,'capture_blocked':str(exc)}
                 assert sid in {'20261026_105442_721b97c6','20261026_105624_d332e893'},row
                 if '105624' in sid:
-                    assert str(exc)=='Remove the object on the marker and recapture.'
+                    assert 'could not be read' in str(exc)
                     scale.snapshot.assert_not_called()
                 rows.append(row);print(sid,'BLOCKED',str(exc),flush=True);continue
             fresh_mask=cv2.imread(state['paths']['testbed_source_mask'],0)
@@ -117,7 +117,7 @@ def main():
             service._get_testbed_segmenter=Mock(side_effect=AssertionError('Model ran on blocked tag'))
             previous=list(repo.sessions_dir.iterdir())
             try: service.capture()
-            except RuntimeError as exc: assert str(exc)=='Remove the object on the marker and recapture.'
+            except RuntimeError as exc: assert 'could not be read' in str(exc)
             else: raise AssertionError(f'Partially blocked marker accepted: {fraction}')
             scale.snapshot.assert_not_called();assert list(repo.sessions_dir.iterdir())==previous
             blocked.append(fraction)

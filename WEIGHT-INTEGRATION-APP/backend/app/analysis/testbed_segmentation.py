@@ -12,6 +12,10 @@ import onnxruntime as ort
 from .openvino_session import OpenVinoSession
 
 
+class TestbedDetectionError(RuntimeError):
+    pass
+
+
 @dataclass(frozen=True)
 class TestbedRoi:
     """A square, white-backed view whose non-white pixels are inside the testbed."""
@@ -83,6 +87,30 @@ class TestbedSegmenter:
         if image_bgr is None or image_bgr.ndim != 3 or image_bgr.shape[2] != 3:
             raise ValueError("Testbed segmentation requires a BGR colour image")
 
+        try:
+            mask, confidence, hole, hole_validation, selection = self._detect_masks(image_bgr, apriltag, guide)
+        except TestbedDetectionError:
+            # Weak tray/rim contrast can suppress the correct platform proposal.
+            # Re-run the same model and anchor checks on a brighter copy.
+            enhanced = cv2.convertScaleAbs(image_bgr, alpha=1.3)
+            mask, confidence, hole, hole_validation, selection = self._detect_masks(enhanced, apriltag, guide)
+            selection["inference_variant"] = "contrast_enhanced"
+        source_mask = self._clean_mask(mask, fill_holes=self.fill_platform_holes)
+        if hole is not None:
+            # Fill missing hole pixels, then expand its boundary so its rim cannot
+            # become jewellery. Subtract AFTER platform closing/erosion.
+            contours, _ = cv2.findContours(hole, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+            cv2.drawContours(hole, contours, -1, 1, cv2.FILLED)
+            size = self.inset_px * 2 + 1
+            hole = cv2.dilate(hole, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (size, size)))
+            source_mask[hole > 0] = 0
+        if not np.any(source_mask):
+            raise RuntimeError("The detected testbed mask is empty")
+        roi = self._square_roi(image_bgr, source_mask, confidence)
+        return TestbedRoi(roi.image, roi.mask, roi.source_mask, roi.source_roi,
+                          roi.processing_roi, roi.confidence, hole_validation, selection)
+
+    def _detect_masks(self, image_bgr, apriltag, guide):
         tensor, transform = self._preprocess(image_bgr)
         outputs = self.session.run(None, {self.input_name: tensor})
         prediction, prototypes = self._segmentation_outputs(outputs)
@@ -98,24 +126,10 @@ class TestbedSegmenter:
             hole = self._decode_mask(circle_row[coefficient_start:], prototypes, circle_box,
                                      transform, image_bgr.shape[:2])
             hole = self._single_hole_mask(hole)
-        source_mask, confidence, selection_validation = self._select_testbed(
+        source_mask, confidence, selection = self._select_testbed(
             prediction, prototypes, transform, image_bgr.shape[:2], apriltag, hole, guide
         )
-        source_mask = self._clean_mask(source_mask, fill_holes=self.fill_platform_holes)
-        if hole is not None:
-            # Fill missing hole pixels, then expand its boundary so its rim cannot
-            # become jewellery. Subtract AFTER platform closing/erosion.
-            contours, _ = cv2.findContours(hole, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-            cv2.drawContours(hole, contours, -1, 1, cv2.FILLED)
-            size = self.inset_px * 2 + 1
-            hole = cv2.dilate(hole, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (size, size)))
-            source_mask[hole > 0] = 0
-        if not np.any(source_mask):
-            raise RuntimeError("The detected testbed mask is empty")
-        roi = self._square_roi(image_bgr, source_mask, confidence)
-        return TestbedRoi(roi.image, roi.mask, roi.source_mask, roi.source_roi,
-                          roi.processing_roi, roi.confidence,
-                          hole_validation, selection_validation)
+        return source_mask, confidence, hole, hole_validation, selection
 
     def _segmentation_outputs(self, outputs):
         if len(outputs) != 2:
@@ -209,7 +223,7 @@ class TestbedSegmenter:
                             "guide_bonus": .02 * guide_share}
                 candidates.append((rank, confidence, mask & outer, evidence))
         if not candidates:
-            raise RuntimeError("No testbed contains the AprilTag and required tray fixture; recapture.")
+            raise TestbedDetectionError("No testbed contains the AprilTag and required tray fixture; recapture.")
         _, confidence, mask, evidence = max(candidates, key=lambda candidate: candidate[:2])
         evidence["valid_candidates"] = len(candidates)
         return mask, confidence, evidence
@@ -253,7 +267,7 @@ class TestbedSegmenter:
             if distance <= 0.9 and 1.3 <= span_x <= 2.3 and 1.3 <= span_y <= 2.3:
                 candidates.append((distance, -float(scores[index]), row, box, centre, (x, y, w, h)))
         if not candidates:
-            raise RuntimeError("Keep the circular hole clear and visible and recapture.")
+            raise TestbedDetectionError("Keep the circular hole clear and visible and recapture.")
         _, negative_score, row, box, centre, bounds = min(candidates, key=lambda candidate: (candidate[1], candidate[0]))
         return row, box, {"anchor": "apriltag", "confidence": -negative_score,
                           "centre_in_tag_widths": centre.tolist(),
@@ -308,7 +322,7 @@ class TestbedSegmenter:
                                & (rows[:, 2] > 0) & (rows[:, 3] > 0))
         if not len(valid):
             best = float(np.nanmax(scores)) if scores.size else 0.0
-            raise RuntimeError(
+            raise TestbedDetectionError(
                 f"Testbed was not detected (best confidence {best:.3f}, "
                 f"required {self.confidence_threshold:.3f})"
             )

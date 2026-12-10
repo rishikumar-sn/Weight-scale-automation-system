@@ -67,19 +67,30 @@ def detect_apriltag(
     # tight for AprilTag's required surrounding border. Retry on the complete
     # frame before declaring calibration unavailable.
     selected = None
-    attempts = [(None, False, "full_frame_fallback")]
+    attempts = [(None, "raw", "full_frame_fallback")]
     if roi is not None:
+        height, width = image.shape[:2]
+        pad = max(8, min(roi["w"], roi["h"]) // 2)
+        x, y = max(0, roi["x"] - pad), max(0, roi["y"] - pad)
+        expanded = {"x": x, "y": y,
+                    "w": min(width, roi["x"] + roi["w"] + pad) - x,
+                    "h": min(height, roi["y"] + roi["h"] + pad) - y}
         attempts = [
-            (roi, False, "configured_roi"),
+            (roi, "raw", "configured_roi"),
             *attempts,
-            (roi, True, "configured_roi_denoised"),
+            (expanded, "raw", "expanded_roi"),
+            (roi, "denoised", "configured_roi_denoised"),
+            (expanded, "enhanced", "expanded_roi_enhanced"),
         ]
-    for detection_roi, denoise, detection_scope in attempts:
+    attempts.append((None, "enhanced", "full_frame_enhanced"))
+    for detection_roi, mode, detection_scope in attempts:
         gray = cv2.cvtColor(crop(image, detection_roi), cv2.COLOR_BGR2GRAY)
-        if denoise:
+        if mode != "raw":
             # Median filtering can recover a noisy border. Keep the same tag
             # decoder and use the configured region for this retry.
             gray = cv2.medianBlur(gray, 3)
+        if mode == "enhanced":
+            gray = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8)).apply(gray)
         for detector in detectors:
             corners, ids, _ = detector.detectMarkers(gray)
             if ids is not None and marker_id in ids.reshape(-1).tolist():
@@ -88,7 +99,9 @@ def detect_apriltag(
         if selected is not None:
             break
     if selected is None:
-        raise RuntimeError(f"AprilTag {marker_id} was not found")
+        raise RuntimeError(
+            f"AprilTag {marker_id} could not be read. Keep the entire marker visible and recapture."
+        )
     points = selected.astype(np.float32)
     if detection_roi:
         points[:, 0] += detection_roi["x"]
@@ -317,8 +330,8 @@ def separate_jewellery_items(
     prevents neighbouring jewels from influencing SigLIP or a downstream
     dimension/stone detector. Objects must be placed with a visible gap; two
     touching objects are intentionally treated as one instead of inventing an
-    unreliable split. With a valid-area mask, tiny edge fragments can retain
-    ownership when foreground continuity proves the safety inset cut them off.
+    unreliable split. With a valid-area mask, visible strands crossing the
+    safety inset can establish ownership of disconnected edge fragments.
     """
     if image is None or image.size == 0:
         raise ValueError("A non-empty jewellery image is required")
@@ -342,8 +355,8 @@ def separate_jewellery_items(
     if valid_area_mask is not None:
         if valid_area_mask.shape[:2] != binary.shape:
             raise ValueError("The valid area mask must match the image dimensions")
-        # The 12px safety inset in build_jewellery_mask can cut a necklace's
-        # attached bead off at the platform edge. Use foreground continuity
+        # The safety inset in build_jewellery_mask can cut a necklace's
+        # chain or bead off at the platform edge. Use foreground continuity
         # only within that erased band to recover component ownership. Never
         # restore those pixels to the measurement/classification mask.
         valid = (valid_area_mask > 0).astype(np.uint8)
@@ -353,26 +366,40 @@ def separate_jewellery_items(
         continuity = binary | ((_threshold(image, False) > 0) & band).astype(np.uint8)
         _, continuity_labels = cv2.connectedComponents(continuity, connectivity=8)
         groups: dict[int, list[int]] = {}
+        samples = {}
         for index in range(1, count):
             if stats[index, cv2.CC_STAT_AREA] >= minimum:
                 x, y, w, h = stats[index, :4]
                 local_y, local_x = np.argwhere(labels[y:y + h, x:x + w] == index)[0]
                 y, x = y + local_y, x + local_x
+                samples[index] = (y, x)
                 groups.setdefault(int(continuity_labels[y, x]), []).append(index)
         near_edge = cv2.dilate(band.astype(np.uint8), np.ones((25, 25), np.uint8))
+        strand_labels = None
         for members in groups.values():
-            # Ambiguous connections (e.g. several jewels along a tray rim)
-            # retain their original separation. Only a tiny edge fragment
-            # connected to one much larger object qualifies.
+            # An ambiguous connection between several pieces can be the tray
+            # rim. Keep the old broad foreground rule for tiny fragments only.
             if len(members) != 2:
                 continue
             small, large = sorted(members, key=lambda i: stats[i, cv2.CC_STAT_AREA])
             area = int(stats[small, cv2.CC_STAT_AREA])
-            if area > minimum * 2 or area * 100 > stats[large, cv2.CC_STAT_AREA]:
-                continue
             fragment = labels == small
-            if np.count_nonzero(fragment & (near_edge > 0)) < area * 0.5:
-                continue
+            tiny_edge_fragment = (area <= minimum * 2
+                                  and area * 100 <= stats[large, cv2.CC_STAT_AREA]
+                                  and np.count_nonzero(fragment & (near_edge > 0)) >= area * 0.5)
+            if not tiny_edge_fragment:
+                if strand_labels is None:
+                    # The tray outline can connect large pieces in the general
+                    # mask. Require continuous, locally dark gold-coloured
+                    # pixels through the erased band, without closing gaps.
+                    hue, saturation, value = cv2.split(cv2.cvtColor(image, cv2.COLOR_BGR2HSV))
+                    gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+                    background = cv2.medianBlur(gray, 31).astype(np.int16)
+                    strand = (band & (hue >= 8) & (hue <= 45) & (saturation >= 45)
+                              & (value > 28) & (gray < background - 12))
+                    _, strand_labels = cv2.connectedComponents(binary | strand.astype(np.uint8), connectivity=8)
+                if strand_labels[samples[small]] != strand_labels[samples[large]]:
+                    continue
             labels[fragment] = large
             x1 = min(stats[small, 0], stats[large, 0])
             y1 = min(stats[small, 1], stats[large, 1])
