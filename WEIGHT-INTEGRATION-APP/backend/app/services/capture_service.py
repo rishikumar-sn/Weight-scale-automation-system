@@ -25,6 +25,7 @@ from ..analysis.vision import (
 )
 from ..analysis.testbed_segmentation import TestbedSegmenter
 from ..core.config import TESTBED_MODEL_PATHS
+from ..domain.weights import format_captured_weight
 from .compression_service import prioritize_capture
 from .packet_scan_service import PacketScanService
 from .report_service import ReportService
@@ -140,13 +141,12 @@ class CaptureService:
     @staticmethod
     def _evidence_image(
         image: np.ndarray,
-        weight: float | None,
+        weight_text: str,
         captured_at: datetime,
         caption: str | None = None,
     ) -> np.ndarray:
         result = image.copy()
         height, width = result.shape[:2]
-        weight_text = f"{weight:.2f} g" if weight is not None else "Unavailable"
         timestamp_text = captured_at.strftime("%d-%m-%Y  %I:%M:%S %p")
         scale = max(0.8, min(width, height) / 900.0)
         margin = max(18, int(26 * scale))
@@ -223,11 +223,14 @@ class CaptureService:
         session_dir = self.repository.session_dir(capture_id)
         source_dir = session_dir / "capture"
         source_dir.mkdir(parents=True, exist_ok=True)
+        settings = self.settings_store.get()
+        weight_text = format_captured_weight({
+            "weight_g": weight, "weight": scale_snapshot, "settings_snapshot": settings,
+        })
         paths = {
             "original": self._save(source_dir / "original.png", frame),
-            "evidence": self._save(source_dir / "evidence.jpg", self._evidence_image(frame, weight, now)),
+            "evidence": self._save(source_dir / "evidence.jpg", self._evidence_image(frame, weight_text, now)),
         }
-        settings = self.settings_store.get()
         state: dict[str, Any] = {
             "id": capture_id,
             "status": "captured",

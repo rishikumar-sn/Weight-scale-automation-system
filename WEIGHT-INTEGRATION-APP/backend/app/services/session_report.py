@@ -16,6 +16,7 @@ from reportlab.platypus import Image, KeepTogether, Paragraph, SimpleDocTemplate
 from ..analysis.component_presence import blocks_jewellery_labels
 from ..analysis.rejection_evidence import source_bbox
 from ..analysis.vision import translate_roi_to_crop
+from ..domain.weights import captured_weight_decimals, format_captured_weight, format_grams
 from ..domain.workflow import is_group_photo
 from .report_service import GroupPhotoSummary, ReportService, format_report_timestamp
 
@@ -39,10 +40,6 @@ def _elapsed(start: str | None, end: str | None) -> str:
     if difference.days < 0:
         formatted += " (end occurred first)"
     return formatted
-
-
-def _weight(value) -> str:
-    return f"{value:.2f} g" if value is not None else "Unavailable"
 
 
 def _pdf_image(source: PillowImage.Image, width: float, height: float) -> Image:
@@ -148,13 +145,15 @@ def generate_session_report(reports: ReportService, session: dict, records: list
     ]
     story = [simple_table([logos], [89 * mm, 89 * mm]), paragraph("Session Jewellery Report", "Title")]
 
-    gross = sum(state["weight_g"] for state in individual if state.get("weight_g") is not None)
+    weighed = [state for state in individual if state.get("weight_g") is not None]
+    gross = sum(state["weight_g"] for state in weighed)
+    gross_decimals = max((captured_weight_decimals(state) for state in weighed), default=2)
     different_first_image = first_image != first_accepted
     summary = [
         pair("Session ID", session["session_id"]),
         *([pair("Declared jewel count", session["declared_piece_count"])] if session.get("declared_piece_count") is not None else []),
         pair("Individual jewels captured", len(individual)),
-        pair("Individual weight total", _weight(gross) if individual else "Pending"),
+        pair("Individual weight total", format_grams(gross, gross_decimals) if individual else "Pending"),
         pair("Group photos", len(group_photos)),
         pair("Session started", _date(started)),
         pair("Jewellery completed", _date(session["jewellery_completed_at"])),
@@ -198,7 +197,7 @@ def generate_session_report(reports: ReportService, session: dict, records: list
             rows.append([
                 paragraph(f"J{index}"),
                 paragraph(label),
-                paragraph(_weight(state.get("weight_g"))),
+                paragraph(format_captured_weight(state)),
                 paragraph(_date(state["captured_at"])),
                 image or paragraph("Image unavailable"),
             ])
@@ -222,7 +221,7 @@ def generate_session_report(reports: ReportService, session: dict, records: list
         count = f"{group.count} {'jewel' if group.count == 1 else 'jewels'}" if group.count is not None else "Jewel count unavailable"
         cell = [
             paragraph(_date(state["captured_at"]), "CaptureTimestamp"),
-            paragraph(f"Group photo {index} | {count} | Combined weight: {_weight(state.get('weight_g'))}"),
+            paragraph(f"Group photo {index} | {count} | Combined weight: {format_captured_weight(state)}"),
             image or paragraph("Image unavailable"),
         ]
         if index == 1:
@@ -245,7 +244,7 @@ def generate_session_report(reports: ReportService, session: dict, records: list
                 if evidence is not None:
                     break
             captions.append([
-                paragraph(f"{mode.title()} tare | {packet} | {_weight(state.get('weight_g'))}", "TareCaption"),
+                paragraph(f"{mode.title()} tare | {packet} | {format_captured_weight(state)}", "TareCaption"),
                 paragraph(_date(state["captured_at"]), "TareTimestamp"),
                 *([paragraph("Awaiting upload confirmation", "TareCaption")] if awaiting_confirmation else []),
             ])

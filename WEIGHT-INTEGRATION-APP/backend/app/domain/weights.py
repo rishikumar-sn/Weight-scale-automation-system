@@ -1,8 +1,23 @@
-"""Gram-only presentation of estimated stone deductions."""
+"""Formatting for scale readings and calculations for estimated stone deductions."""
 from __future__ import annotations
 
 import math
 from typing import Any
+
+
+def captured_weight_decimals(state: dict) -> int:
+    model = (state.get("weight") or {}).get("model")
+    if not model:
+        model = ((state.get("settings_snapshot") or {}).get("scale") or {}).get("model")
+    return 3 if model in ("essae_jx500", "accet_cg1003l") else 2
+
+
+def format_grams(value: float | None, decimals: int = 2) -> str:
+    return f"{float(value):.{decimals}f} g" if value is not None else "Unavailable"
+
+
+def format_captured_weight(state: dict) -> str:
+    return format_grams(state.get("weight_g"), captured_weight_decimals(state))
 
 
 def valid_weight(value: Any) -> float | None:
@@ -78,7 +93,8 @@ def weight_summary(state: dict) -> dict:
     items = result.get("items") or []
     count = result.get("count", (state.get("classification") or {}).get("count", len(items)))
     gross = valid_weight(state.get("weight_g"))
-    summary = dict(gross_g=gross, stone_g=None, stone_min_g=None, stone_max_g=None,
+    summary = dict(gross_g=gross, gross_decimals=captured_weight_decimals(state),
+                   stone_g=None, stone_min_g=None, stone_max_g=None,
                    net_g=None, net_min_g=None, net_max_g=None)
     if count != 1 or len(items) > 1:
         return {
@@ -115,17 +131,14 @@ def weight_summary(state: dict) -> dict:
 
 
 def weight_rows(summary: dict) -> list[list[str]]:
-    def grams(value):
-        return f"{value:.2f} g" if value is not None else "Unavailable"
-
     def interval(low, high):
         if low is None or high is None:
             return "Unavailable"
-        return grams(low) if low == high else f"{low:.2f} - {high:.2f} g"
+        return format_grams(low) if low == high else f"{low:.2f} - {high:.2f} g"
 
     return [
         ["Weight", "Value", "Range"],
-        ["Gross (scale)", grams(summary["gross_g"]), "-"],
-        ["Stone (estimated)", grams(summary["stone_g"]), interval(summary["stone_min_g"], summary["stone_max_g"])],
-        ["Net (estimated)", grams(summary["net_g"]), interval(summary["net_min_g"], summary["net_max_g"])],
+        ["Gross (scale)", format_grams(summary["gross_g"], summary.get("gross_decimals", 2)), "-"],
+        ["Stone (estimated)", format_grams(summary["stone_g"]), interval(summary["stone_min_g"], summary["stone_max_g"])],
+        ["Net (estimated)", format_grams(summary["net_g"]), interval(summary["net_min_g"], summary["net_max_g"])],
     ]

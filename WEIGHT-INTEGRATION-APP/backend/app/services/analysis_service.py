@@ -1566,7 +1566,7 @@ class AnalysisService:
         if estimate_weight:
             # Reuse the overall result/UI calculation, including caps and ranges.
             gallery_weights = weight_summary({
-                "weight_g": state.get("weight_g"),
+                **state,
                 "result": {"count": 1, "items": [{
                     "stones": {"found": stones_found, **stone_weight_fields(measurements, stones_found)},
                     "beads": ((state.get("result") or {}).get("beads") or {}),

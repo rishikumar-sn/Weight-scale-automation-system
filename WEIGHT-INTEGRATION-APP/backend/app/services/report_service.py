@@ -20,7 +20,7 @@ from reportlab.platypus import Image, PageBreak, Paragraph, SimpleDocTemplate, S
 
 from ..analysis.vision import group_photo_outlines
 from ..core.config import PROJECT_ROOT
-from ..domain.weights import weight_summary, weight_rows, stone_estimation_enabled
+from ..domain.weights import format_captured_weight, stone_estimation_enabled, weight_rows, weight_summary
 from ..domain.bangle_sizes import size_for_dimensions
 from ..domain.ring_sizes import ring_size_rows
 from ..domain.workflow import capture_piece_count, group_photo_piece_count, label_key
@@ -161,8 +161,7 @@ class ReportService:
         matched = packet.get("status") == "MATCH"
         top = card(top, px(190) if matched else px(164), "PACKET NO.", number,
                    note="barcode is matched" if matched else "")
-        weight = state.get("weight_g")
-        weight_text = f"{float(weight):.2f} g" if weight is not None else "Unavailable"
+        weight_text = format_captured_weight(state)
         top = card(top, px(164), "TARE WEIGHT", weight_text)
         try:
             captured = datetime.fromisoformat(str(state.get("captured_at")))
@@ -293,7 +292,7 @@ class ReportService:
             time_text = captured.strftime("%I:%M:%S %p")
         except ValueError:
             date_text, time_text = captured_at or "-", "-"
-        weight_text = f"{float(state['weight_g']):.2f} g" if state.get("weight_g") is not None else "Unavailable"
+        weight_text = format_captured_weight(state)
 
         padding = max(px(44), round(panel_width * 0.07))
         x = panel_left + padding
@@ -467,12 +466,11 @@ class ReportService:
         styles = getSampleStyleSheet()
         packet = (state.get("result") or {}).get("packet") or {}
         mode = (state.get("tare_mode") or "Packet").title()
-        weight = state.get("weight_g")
         details = [
             ("Captured", format_report_timestamp(state.get("captured_at"))),
             ("Packet number", packet.get("packet_number") or "Unavailable"),
             ("Verification", state.get("loan_verification") or packet.get("message") or "Unavailable"),
-            ("Tare weight", f"{weight:.2f} g" if weight is not None else "Unavailable"),
+            ("Tare weight", format_captured_weight(state)),
         ]
         rows = [[Paragraph(escape(label), styles["BodyText"]), Paragraph(escape(value), styles["BodyText"])]
                 for label, value in details]
@@ -537,7 +535,7 @@ class ReportService:
             ["Jewel count", str(group.count or "Unavailable") if group is not None else str(capture_piece_count(state) or 1)],
             ["Jewel types", str(label)],
             ["Combined weight" if group is not None else "Weight",
-             f"{float(state['weight_g']):.2f} g" if state.get("weight_g") is not None else "Unavailable"],
+             format_captured_weight(state)],
         ]
         if group is not None or state.get("photo_only"):
             details = [row for row in details if row[0] != "Jewel types"]

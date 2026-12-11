@@ -301,6 +301,8 @@ def render_capture_review(image: np.ndarray, state: dict, items: list[dict], *,
                           confirmed: bool = False, rejected: bool = False) -> np.ndarray:
     """Display-only tray crop, labels and presence badge from existing decisions."""
     from datetime import datetime
+
+    from ..domain.weights import format_captured_weight
     from .component_presence import blocks_jewellery_labels
 
     if blocks_jewellery_labels(state):
@@ -354,7 +356,6 @@ def render_capture_review(image: np.ndarray, state: dict, items: list[dict], *,
     known = bool(labels) and all(label != "Unavailable" for _, label in labels)
     non_jewel = any(label.strip().casefold() in {"not gold jewelry", "non-jewellery", "non-jewelry"} for _, label in labels)
     presence_ok = False if rejected or non_jewel else True if known else None
-    weight = state.get("weight_g")
     try:
         date = datetime.fromisoformat(str(state.get("captured_at"))).strftime("%d-%m-%Y %I:%M:%S %p")
     except ValueError:
@@ -363,7 +364,7 @@ def render_capture_review(image: np.ndarray, state: dict, items: list[dict], *,
     content = "Jewellery present" if presence_ok is True else "Image is not proper" if presence_ok is False else "Presence not checked"
     fields = [
         ("JEWELLERY TYPE" if len(labels) <= 1 else f"JEWELLERY TYPES / {len(labels)} ITEMS", types),
-        ("TOTAL CAPTURED WEIGHT" if len(labels) > 1 else "CAPTURED WEIGHT", f"{float(weight):.2f} g" if weight is not None else "Unavailable"),
+        ("TOTAL CAPTURED WEIGHT" if len(labels) > 1 else "CAPTURED WEIGHT", format_captured_weight(state)),
         ("DATE & TIME", date), ("IMAGE CONTENT", content),
     ]
     gold_warnings = [f"J{item.get('index', position)}: {item['gold_warning']}"
