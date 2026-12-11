@@ -352,12 +352,13 @@ class LOSBridge:
             return
         manifest_bytes = (folder / "manifest.json").read_bytes()
         manifest = json.loads(manifest_bytes)
-        if "station_pdf" in manifest:
-            photo_fields = [capture["photo"] for capture in manifest["items"] + manifest["group_photos"]]
-            file_fields = [(field, "jpg", "image/jpeg") for field in photo_fields]
-            file_fields.append((manifest["station_pdf"], "pdf", "application/pdf"))
+        if "photo" in manifest:
+            photo_fields = [manifest["photo"]]
         else:
-            file_fields = [(manifest["photo"], "jpg", "image/jpeg")]
+            photo_fields = [capture["photo"] for capture in manifest["items"] + manifest["group_photos"]]
+        file_fields = [(field, "jpg", "image/jpeg") for field in photo_fields]
+        if "station_pdf" in manifest:
+            file_fields.append((manifest["station_pdf"], "pdf", "application/pdf"))
         boundary = f"embsys-{uuid4().hex}"
         sections = [
             f'--{boundary}\r\nContent-Disposition: form-data; name="manifest"\r\n\r\n'.encode(),

@@ -2,6 +2,7 @@ import { scaleCaptureAction } from "./scaleCapture";
 import { CaptureTime, PdfActions, SessionHistory, SessionProgress, SessionResults, requestJson } from "./sessionHistory";
 import type { SessionDetail, SessionRow, TareMode } from "./sessionHistory";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { ReactNode } from "react";
 
 type Roi = { x: number; y: number; width: number; height: number };
 type CaptureTab = "jewellery" | "tare";
@@ -64,11 +65,49 @@ function ResultImage({ src, alt, label }: { src?: string | null; alt: string; la
   );
 }
 
+function CaptureSummary({ identity, assignment, status, statusTone, session, groupStatus, action }: {
+  identity: string;
+  assignment?: string;
+  status: string;
+  statusTone?: "success" | "warning";
+  session?: SessionDetail;
+  groupStatus?: string;
+  action?: ReactNode;
+}) {
+  const total = session?.declared_piece_count;
+  const confirmed = session?.confirmed_individual_count ?? 0;
+  return (
+    <section className="captureSummary" aria-label="Capture overview">
+      <div className="captureSummaryTop">
+        <div className="captureIdentity">
+          <h2>{identity}</h2>
+          {session && <p>Started <CaptureTime value={session.initiated_at} /></p>}
+        </div>
+        {action}
+      </div>
+      <dl className="captureStatuses" aria-live="polite">
+        {assignment && <div><dt>Loan assignment</dt><dd>{assignment}</dd></div>}
+        <div><dt>Capture status</dt><dd data-tone={statusTone}>{status}</dd></div>
+      </dl>
+      {session && (
+        <div className="captureProgress">
+          <div>
+            <span><strong>{total != null ? `${confirmed} / ${total}` : confirmed}</strong> jewels confirmed</span>
+            {groupStatus && <span>{groupStatus}</span>}
+          </div>
+          {total != null && <progress aria-label="Individual jewels confirmed" value={Math.min(confirmed, total)} max={total} />}
+        </div>
+      )}
+    </section>
+  );
+}
+
 export default function App() {
   const [live, setLive] = useState<any>({ camera: {}, scale: {} });
   const [settings, setSettings] = useState<any>(null);
   const los = live.los;
   const standalone = los?.enabled === false;
+  const losLoanId: string | null = los?.enabled ? los.loan_id : null;
   const assignedSessionId: number | null = los?.phase === "capturing" ? los.session_ref : null;
   const assignedTareMode: TareMode | null =
     assignedSessionId !== null && (los?.operation === "pledge" || los?.operation === "release")
@@ -77,7 +116,7 @@ export default function App() {
   const activeTareJobId: string | null = assignedTare ? los.job_id : null;
   const [loadedTareJobId, setLoadedTareJobId] = useState<string | null>(null);
   const tareRequest = useRef<AbortController | null>(null);
-  const assignedTareLabel = assignedTareMode === "release" ? "Release" : "Pledge";
+  const tareCaptureCardRef = useRef<HTMLElement>(null);
   const [hardwarePlatform, setHardwarePlatform] = useState("");
   const [labels, setLabels] = useState<string[]>([]);
   const [active, setActive] = useState<CaptureState | null>(null);
@@ -690,7 +729,6 @@ export default function App() {
           ? "Review the verified packet and weight, then confirm upload."
           : `Accepted ${tareMode} tare for ${tareSession.session_id}. ${captured.packet_verification}`);
       } else {
-        setError(captured.packet_verification);
         setMessage("Adjust the packet and try the scan again.");
       }
     } catch (reason: any) {
@@ -845,7 +883,7 @@ export default function App() {
           });
           setTareCapture(result.capture);
           setLoadedTareJobId(activeTareJobId);
-          setError(result.capture && !result.capture.packet_number ? result.capture.packet_verification : "");
+          setError("");
           setMessage(result.capture?.packet_number
             ? "Review the verified packet and weight, then confirm upload."
             : "Place the packet on the scale with its label visible.");
@@ -1003,6 +1041,12 @@ export default function App() {
       ? activeTareJobId === loadedTareJobId && assignedSessionId === tareSession?.id
       : assignedSessionId === session?.id)
   );
+  useEffect(() => {
+    if (captureTab === "tare" && tareCapture && showWorkflow && !setupOpen) {
+      tareCaptureCardRef.current?.scrollIntoView({ block: "nearest" });
+    }
+  }, [captureTab, tareCapture, showWorkflow, setupOpen]);
+
   const cameraAdapting = Boolean(live.camera?.connected && live.camera?.capture_ready === false);
   const cameraReady = Boolean(
     live.camera?.connected
@@ -1010,6 +1054,29 @@ export default function App() {
     && live.camera.frame_age_ms < 2000
     && live.camera?.capture_ready !== false
   );
+  const captureDeviceStatus = !cameraReady ? "Waiting for camera"
+    : !live.scale?.connected ? "Waiting for scale"
+    : scaleButtonCapture ? "Use scale button" : "Ready to capture";
+  const jewelleryStatus = session?.jewellery_completed_at ? "Capture complete"
+    : finishRequested ? "Finishing jewellery"
+    : stage === "preparing" ? "Checking photo"
+    : stage === "rejected" ? "Recapture required"
+    : stage === "confirm" ? groupReview ? "Review group photo" : `Review J${nextJewel}`
+    : session?.failed_captures.length || tooManyIndividuals ? "Captures need attention"
+    : canFinish ? "Ready to finish"
+    : captureDeviceStatus;
+  const tareLabel = tareMode === "release" ? "Release" : "Pledge";
+  const tareVerified = Boolean(tareCapture?.packet_number);
+  const tareStatus = busy ? tareVerified ? "Confirming upload…" : "Checking packet…"
+    : tareVerified ? `${tareLabel} tare captured`
+    : tareCapture ? "Scan failed · retake required"
+    : captureDeviceStatus;
+  const tareWeight = tareVerified ? tareCapture?.weight_g : weight;
+  const losAssignment = los?.phase === "uploading" ? "Uploading to LOS"
+    : los?.phase === "cancelling" ? "Cancelling assignment" : "Assigned by LOS";
+  const losTareLabel = los?.operation === "pledge" ? "Pledge tare" : los?.operation === "release" ? "Release tare" : null;
+  const losCaptureStatus = los?.phase === "uploading" ? losTareLabel ? `${losTareLabel} captured` : "Capture complete"
+    : los?.phase === "cancelling" ? "Capture stopped" : "Loading assignment";
   const liveDate = currentTime.toLocaleDateString("en-IN", {
     day: "2-digit", month: "2-digit", year: "numeric",
   });
@@ -1206,6 +1273,16 @@ export default function App() {
               </div>
             </div>
           </section>}
+          {!setupOpen && !showWorkflow && (losLoanId || (los?.phase === "idle" && los.last_uploaded)) && (
+            <div className="stepBody captureWorkflow">
+              <CaptureSummary
+                identity={losLoanId ? `Loan ${losLoanId}` : `Last uploaded loan ${los.last_uploaded}`}
+                assignment={losLoanId ? losAssignment : "Evidence received by LOS"}
+                status={losLoanId ? losCaptureStatus : "Capture complete"}
+                statusTone={los?.phase === "uploading" || !losLoanId ? "success" : undefined}
+              />
+            </div>
+          )}
           <div className="workflowPanel" hidden={setupOpen || !showWorkflow}>
           {standalone && <div className="captureTabs" role="tablist" aria-label="Capture process">
             <button
@@ -1224,7 +1301,7 @@ export default function App() {
             >Tare Weight</button>
           </div>}
 
-          <div className="stepBody">
+          <div className={(captureTab === "jewellery" ? session : tareSession) ? "stepBody captureWorkflow" : "stepBody"}>
             {captureTab === "jewellery" && !session && (
               <>
                 <h2>Start or resume a session</h2>
@@ -1244,68 +1321,46 @@ export default function App() {
             )}
 
             {captureTab === "jewellery" && session && (
-              <section className="sessionHeader">
-                <div className="sessionHeaderLine sessionOverview">
-                  <div>
-                    <h2>{los?.enabled ? "Loan" : "Session"} {session.session_id}</h2>
-                    <dl className="sessionMetadata">
-                      <div>
-                        <dt>Started</dt>
-                        <dd><CaptureTime value={session.initiated_at} /></dd>
-                      </div>
-                      {session.declared_piece_count != null && (
-                        <div>
-                          <dt>Declared pieces</dt>
-                          <dd>{session.declared_piece_count}</dd>
-                        </div>
-                      )}
-                    </dl>
-                  </div>
-                  {standalone && <button type="button" className="secondary sessionBackButton" onClick={backToSessions} disabled={busy}>
-                    <span aria-hidden="true">←</span> Back to Sessions
-                  </button>}
-                </div>
-                {!session.jewellery_completed_at && <p className="hint">Clean your testbed frequently.</p>}
-                {session.jewellery_completed_at ? (
-                  <SessionResults session={session} />
-                ) : (
-                  <>
-                    {session.declared_piece_count != null && (
-                      <p>{session.confirmed_individual_count} of {session.declared_piece_count} individual jewels confirmed</p>
-                    )}
-                    {tooManyIndividuals && <p role="alert">Remove extra individual captures before continuing.</p>}
-                    <SessionProgress session={session} disabled={busy || reviewing || finishRequested} onRemove={removeCapture} />
-                    <button className="secondary finishSessionButton" disabled={busy || !canFinish || finishRequested} onClick={finishSession}>Finish Jewellery</button>
-                    {hasBackgroundJobs && (
-                      <p role="status">{finishRequested ? "Finishing jewellery. " : ""}{session.processing_count} {session.processing_count === 1 ? "capture" : "captures"} processing.</p>
-                    )}
-                    {active && (stage === "confirm" || active.status === "captured") && (
-                      <button className="textButton" disabled={busy} onClick={() => removeCapture(active.id)}>Discard current capture</button>
-                    )}
-                  </>
-                )}
-              </section>
+              <>
+                <CaptureSummary
+                  identity={losLoanId ? `Loan ${losLoanId}` : `Session ${session.session_id}`}
+                  assignment={standalone ? undefined : losAssignment}
+                  status={jewelleryStatus}
+                  session={session}
+                  groupStatus={groupCaptured ? "Group photo saved" : groupReady ? (standalone ? "Group photo available" : "Group photo required") : targetCount != null ? "Group photo pending" : undefined}
+                  action={standalone && (
+                    <button type="button" className="secondary sessionBackButton" onClick={backToSessions} disabled={busy}>
+                      <span aria-hidden="true">←</span> Sessions
+                    </button>
+                  )}
+                />
+                {session.jewellery_completed_at && <SessionResults session={session} />}
+              </>
             )}
 
             {captureTab === "jewellery" && session && !session.jewellery_completed_at && !finishRequested && stage === "capture" && (
-              <div className="captureView">
-                <span className="eyebrow">Ready to capture</span>
-                <h2>{groupReady ? "Place all jewels on the testbed" : `Place jewel J${nextJewel} on the testbed`}</h2>
-                <p>{groupReady
-                  ? los?.enabled
-                    ? groupCaptured ? "Capture another group photo or select Finish Jewellery to upload." : "Capture a group photo before finishing jewellery."
-                    : "You can capture group photos with the combined weight or select Finish Jewellery to see the individual results."
-                  : "Place only this jewel on the testbed. Group photos unlock after all individual jewels are confirmed."}</p>
-                <div className="weightCard">
-                  <span>Current weight</span>
-                  <strong>{typeof weight === "number" ? `${weight.toFixed(weightPrecision)} ${weightUnit}` : "Waiting..."}</strong>
-                  <time dateTime={currentTime.toISOString()}>{liveDate} · {liveTime}</time>
+              <section className="stationCaptureCard">
+                <div className="stationCaptureLead">
+                  <div>
+                    <h2>{groupReady ? "Capture a group photo" : `Capture jewel J${nextJewel}`}</h2>
+                    <p>{groupReady ? "Place all jewels on the testbed." : "Place one jewel on the testbed."}</p>
+                  </div>
+                  <div className="stationCaptureWeight">
+                    <span>Live weight</span>
+                    <strong>{typeof weight === "number" ? `${weight.toFixed(weightPrecision)} ${weightUnit}` : "Waiting…"}</strong>
+                  </div>
                 </div>
-                <button className="primary captureButton" onClick={() => capture()} disabled={scaleButtonCapture || busy || tooManyIndividuals || !cameraReady || !live.scale?.connected}>
-                  {busy ? "Please wait..." : scaleButtonCapture ? "Press the scale button to capture" : groupReady ? "Capture group photo" : `Capture J${nextJewel}`}
-                </button>
-                {!groupReady && !rois.apriltag && <p className="hint">Keep the AprilTag visible so its area can be detected automatically.</p>}
-              </div>
+                {tooManyIndividuals && <p role="alert">Remove extra individual captures before continuing.</p>}
+                <div className="stationCaptureActions">
+                  <button className={canFinish ? "secondary" : "primary"} onClick={() => capture()} disabled={scaleButtonCapture || busy || tooManyIndividuals || !cameraReady || !live.scale?.connected}>
+                    {busy ? "Please wait…" : scaleButtonCapture ? "Press scale button to capture" : groupReady ? groupCaptured ? "Capture another group photo" : "Capture group photo" : `Capture J${nextJewel}`}
+                  </button>
+                  {canFinish && (
+                    <button className="primary" disabled={busy} onClick={finishSession}>Finish Jewellery</button>
+                  )}
+                </div>
+                {!groupReady && !rois.apriltag && <p className="captureTip">Keep the AprilTag visible.</p>}
+              </section>
             )}
 
             {captureTab === "jewellery" && stage === "preparing" && (
@@ -1313,7 +1368,6 @@ export default function App() {
                 <div className="captureLoadingStatus" role="status">
                   <span className="captureSpinner" aria-hidden="true" />
                   <div>
-                    <span className="eyebrow">Preparing your review</span>
                     <h2>Preparing your photo</h2>
                   </div>
                 </div>
@@ -1321,14 +1375,13 @@ export default function App() {
                 {capturePreview ? (
                   <ResultImage src={capturePreview} alt="Original jewellery photo before review processing" label="Original photo · review in progress" />
                 ) : (
-                  <div className="capturePreviewPlaceholder">Preparing your photo…</div>
+                  <div className="capturePreviewPlaceholder">Waiting for the camera image…</div>
                 )}
               </div>
             )}
 
             {captureTab === "jewellery" && stage === "rejected" && (
               <div className="rejectedReview">
-                <span className="eyebrow errorText">Recapture required</span>
                 <h2>{active?.rejection_kind === "print_detected" ? "Printed jewellery detected — recapture required" : active?.rejection_kind === "real_print_review" || active?.rejection_kind === "real_print_unavailable" || active?.rejection_kind === "unverified_foreground" || active?.rejection_kind === "verification_unavailable" ? "Check the capture and recapture" : active?.rejection_kind === "empty_testbed" ? "Place jewellery and recapture" : active?.rejection_kind === "thread_only" ? "Thread or tassel without a jewel detected" : active?.rejection_kind === "placement" ? "Separate the jewellery and recapture" : "Other objects detected with jewellery"}</h2>
                 <p>Place only jewel J{nextJewel} on the testbed before retaking the photo.</p>
                 <p role="alert">{active?.rejection_regions?.length ? "Capture rejected. Check the marked regions below." : active?.rejection_reason}</p>
@@ -1337,17 +1390,20 @@ export default function App() {
                     <strong>{region.tag}: {region.label}</strong>{" — "}{region.location}. {region.reason}
                   </p>
                 ))}
+                <div className="stationCaptureActions">
+                  <button className="primary" onClick={recapture} disabled={busy || !cameraReady || !live.scale?.connected}>
+                    {busy ? "Please wait…" : scaleButtonCapture ? "Press scale button to recapture" : "Recapture image"}
+                  </button>
+                  {canFinish && <button className="secondary" disabled={busy} onClick={finishSession}>Finish Jewellery</button>}
+                </div>
                 <ResultImage src={media.evidence} alt="Capture requiring recapture" label="Captured evidence" />
-                <button className="primary" onClick={recapture} disabled={busy || !cameraReady || !live.scale?.connected}>
-                  {busy ? "Please wait..." : scaleButtonCapture ? "Press scale button to recapture" : "Recapture image"}
-                </button>
               </div>
             )}
 
             {captureTab === "jewellery" && stage === "confirm" && (
               <div className="confirmationView">
                 <h2>{groupReview ? "Review group photo" : `Review jewel J${nextJewel}`}</h2>
-                <p>Captured weight <strong>{active?.weight_g != null ? `${active.weight_g.toFixed(weightPrecision)} g` : "Unavailable"}</strong></p>
+                <p className="reviewWeight">Captured weight <strong>{active?.weight_g != null ? `${active.weight_g.toFixed(weightPrecision)} g` : "Unavailable"}</strong></p>
                 <div className="confirmationContent">
                   <ResultImage src={media.evidence} alt="Captured jewellery" label="Captured evidence" />
                   <div className="confirmationPanel">
@@ -1408,22 +1464,29 @@ export default function App() {
                         </button>
                       )}
                     </div>
+                    <button className="textButton discardCapture" disabled={busy} onClick={() => active && removeCapture(active.id)}>Discard current capture</button>
                   </div>
                 </div>
               </div>
             )}
 
+            {captureTab === "jewellery" && session && !session.jewellery_completed_at && (
+              <div className="jewelleryHistory">
+                {hasBackgroundJobs && (
+                  <p role="status">{session.processing_count} {session.processing_count === 1 ? "capture" : "captures"} processing</p>
+                )}
+                <SessionProgress session={session} disabled={busy || reviewing || finishRequested} onRemove={removeCapture} />
+              </div>
+            )}
+
             {captureTab === "tare" && (
               <>
-                <span className="eyebrow">{assignedTare ? `${assignedTareLabel} tare` : "Tare weight capture"}</span>
-                <h2>{assignedTare ? `Capture the ${assignedTareMode} packet` : "Capture the packed jewel"}</h2>
-                <p>{assignedTare
-                  ? "Place the packet on the scale with its label visible."
-                  : "This saves the packet image with the current scale weight, printed packet number, and barcode check."}</p>
-                {standalone && <div className="tareModeButtons" role="group" aria-label="Tare capture mode">
-                  <button className={tareMode === "pledge" ? "selected" : ""} disabled={busy} onClick={() => selectTareMode("pledge")}>Pledge tare</button>
-                  <button className={tareMode === "release" ? "selected" : ""} disabled={busy} onClick={() => selectTareMode("release")}>Release tare</button>
-                </div>}
+                {standalone && (
+                  <div className="tareModeButtons tareModePicker" role="group" aria-label="Tare capture mode">
+                    <button className={tareMode === "pledge" ? "selected" : ""} disabled={busy} onClick={() => selectTareMode("pledge")}>Pledge tare</button>
+                    <button className={tareMode === "release" ? "selected" : ""} disabled={busy} onClick={() => selectTareMode("release")}>Release tare</button>
+                  </div>
+                )}
                 {!tareSession ? (
                   <SessionHistory key={tareMode} mode={tareMode} refresh={historyVersion} disabled={busy} onSelect={selection => {
                     setTareSession(selection);
@@ -1433,59 +1496,79 @@ export default function App() {
                   }} />
                 ) : (
                   <>
-                    <div className="sessionHeaderLine tareSessionSelection">
-                      <div>
-                        <strong>{assignedTare ? "Loan" : "Session"} {tareSession.session_id}</strong>
-                        {tareSession.packet_number && <p>Pledge packet {tareSession.packet_number}</p>}
-                      </div>
-                      {standalone && <button className="secondary" disabled={busy} onClick={() => {
-                        setTareSession(null); setTareCapture(null); setError(""); setMessage("");
-                      }}>Change Session</button>}
-                    </div>
-                <div className="weightCard">
-                  <span>Current tare weight</span>
-                  <strong>{typeof weight === "number" ? `${weight.toFixed(weightPrecision)} ${weightUnit}` : "Waiting..."}</strong>
-                  <time dateTime={currentTime.toISOString()}>{liveDate} · {liveTime}</time>
-                </div>
-                <button className="primary captureButton" onClick={() => captureTare()} disabled={scaleButtonCapture || busy || !cameraReady || !live.scale?.connected || !!tareCapture?.packet_number}>
-                  {tareCapture?.packet_number
-                    ? assignedTare ? `${assignedTareLabel} captured` : "Tare saved"
-                    : busy ? "Please wait..." : scaleButtonCapture ? `Press scale button for ${tareMode} tare` : `Capture ${tareMode} tare`}
-                </button>
-                {tareCapture && (
-                  <div className="tareResult">
-                    <span className={`eyebrow ${tareCapture.packet_number ? "successText" : "errorText"}`}>
-                      {tareCapture.packet_number ? assignedTare ? "Packet verified" : `Saved ${tareMode} tare` : "Scan needs a retry"}
-                    </span>
-                    <ResultImage src={tareCapture.media?.evidence} alt={`${tareMode} tare packet`} />
-                    <div className="tarePacketDetails">
-                      <strong>Packet number: {tareCapture.result?.packet?.packet_number || "Not read"}</strong>
-                      {tareCapture.result?.packet?.printed_packet_number !== undefined && (
-                        <span>Printed packet number: {tareCapture.result.packet.printed_packet_number || "Not read"}</span>
+                    <CaptureSummary
+                      identity={losLoanId ? `Loan ${losLoanId}` : `Session ${tareSession.session_id}`}
+                      assignment={assignedTare ? losAssignment : undefined}
+                      status={tareStatus}
+                      statusTone={busy ? undefined : tareVerified ? "success" : tareCapture ? "warning" : undefined}
+                      action={standalone && (
+                        <button className="secondary sessionBackButton" disabled={busy} onClick={() => {
+                          setTareSession(null); setTareCapture(null); setError(""); setMessage("");
+                        }}>Change session</button>
                       )}
-                      <span>Barcode: {tareCapture.result?.packet?.barcode || "Not read"}</span>
-                      <span>{tareCapture.packet_verification}</span>
-                    </div>
-                    {tareCapture.media?.result_image && (
-                      <a className="primary linkButton" href={`${tareCapture.media.result_image}?download=true`}>Download image</a>
+                    />
+                    <section ref={tareCaptureCardRef} className="stationCaptureCard tareCaptureCard">
+                      <div className="stationCaptureLead">
+                        <div>
+                          <h2>{tareVerified ? `${tareLabel} tare details` : `Capture ${tareMode} tare`}</h2>
+                          {tareVerified ? (
+                            <p>Verified packet <strong>{tareCapture?.packet_number}</strong></p>
+                          ) : (
+                            <p>{tareCapture ? "Adjust the packet so the label is clear, then retake the photo." : "Place the packet on the scale with the label visible."}</p>
+                          )}
+                          {!tareVerified && tareSession.packet_number && <p>Pledge packet <strong>{tareSession.packet_number}</strong></p>}
+                        </div>
+                        <div className="stationCaptureWeight">
+                          <span>{tareVerified ? "Captured weight" : "Live weight"}</span>
+                          <strong>{typeof tareWeight === "number" ? `${tareWeight.toFixed(weightPrecision)} ${tareVerified ? "g" : weightUnit}` : tareVerified ? "Unavailable" : "Waiting…"}</strong>
+                        </div>
+                      </div>
+                      {tareCapture && !tareVerified && tareCapture.packet_verification && (
+                        <p className="itemWarning tareScanWarning" role="alert">{tareCapture.packet_verification}</p>
+                      )}
+                      {!tareVerified && (
+                        <div className="stationCaptureActions">
+                          <button className="primary" onClick={() => captureTare()} disabled={scaleButtonCapture || busy || !cameraReady || !live.scale?.connected}>
+                            {busy ? "Checking packet…" : scaleButtonCapture ? "Press the scale button" : tareCapture ? "Retake photo" : `Capture ${tareMode} tare`}
+                          </button>
+                        </div>
+                      )}
+                      {assignedTare && tareVerified && (
+                        <div className="stationCaptureActions">
+                          <button type="button" className="primary" disabled={busy} onClick={confirmTareUpload}>{busy ? "Confirming upload…" : "Confirm upload"}</button>
+                          <button type="button" className="secondary" disabled={busy} onClick={() => {
+                            setTareCapture(null);
+                            setError("");
+                            setMessage("Capture the packet again with its label visible.");
+                          }}>Retake photo</button>
+                        </div>
+                      )}
+                    </section>
+                    {tareCapture && (
+                      <section className="tareEvidence" aria-label="Tare capture evidence">
+                        <ResultImage src={tareCapture.media?.evidence} alt={`${tareMode} tare packet`} label="Captured packet" />
+                        <div className="tarePacketDetails">
+                          {!tareVerified && <span>Packet <strong>{tareCapture.result?.packet?.packet_number || "Not read"}</strong></span>}
+                          {tareCapture.result?.packet?.printed_packet_number !== undefined && (
+                            <span>Printed packet <strong>{tareCapture.result?.packet?.printed_packet_number || "Not read"}</strong></span>
+                          )}
+                          <span>Barcode <strong>{tareCapture.result?.packet?.barcode || "Not read"}</strong></span>
+                          <span>Captured <CaptureTime value={tareCapture.captured_at} />
+                            {!tareVerified && typeof tareCapture.weight_g === "number" && ` · ${tareCapture.weight_g.toFixed(weightPrecision)} g`}
+                          </span>
+                          {tareVerified && <span>{tareCapture.packet_verification}</span>}
+                          {(tareCapture.media?.result_image || tareVerified) && (
+                            <details className="tareExports">
+                              <summary>Capture files</summary>
+                              {tareCapture.media?.result_image && (
+                                <a className="secondary linkButton" href={`${tareCapture.media.result_image}?download=true`}>Download image</a>
+                              )}
+                              {tareVerified && <PdfActions url={`/api/sessions/${tareSession.id}/report.pdf`} />}
+                            </details>
+                          )}
+                        </div>
+                      </section>
                     )}
-                    <div className="tareMeta">
-                      <strong>{Number(tareCapture.weight_g).toFixed(2)} g</strong>
-                      <CaptureTime value={tareCapture.captured_at} />
-                    </div>
-                    {tareCapture.packet_number && <PdfActions url={`/api/sessions/${tareSession.id}/report.pdf`} />}
-                    {assignedTare && tareCapture.packet_number && (
-                      <>
-                        <button type="button" className="primary" disabled={busy} onClick={confirmTareUpload}>Confirm Upload</button>
-                        <button type="button" className="secondary" disabled={busy} onClick={() => {
-                          setTareCapture(null);
-                          setError("");
-                          setMessage("Capture the packet again with its label visible.");
-                        }}>Retake photo</button>
-                      </>
-                    )}
-                  </div>
-                )}
                   </>
                 )}
               </>
@@ -1495,7 +1578,6 @@ export default function App() {
           </div>
           <div className="messageBar" role="status">
             {standalone ? message : los?.phase === "capturing" && showWorkflow ? message : los?.message || "Connecting to station…"}
-            {los?.phase === "idle" && los.last_uploaded && <p>Last uploaded loan {los.last_uploaded}</p>}
           </div>
           {los?.phase === "capturing" && showWorkflow && los.message.startsWith("EMBSYS LOS") && (
             <div className="errorBar" role="status">{los.message}</div>

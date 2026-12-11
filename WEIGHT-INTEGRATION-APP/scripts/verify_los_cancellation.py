@@ -207,17 +207,28 @@ def verify(backend, los, root, physical):
         assert data["packet_number"] == PACKET, data.get("packet_verification")
         return data
 
-    def report(loan_id, evidence_count, *expected_text):
-        loan = backend.repository.find_loan(loan_id)
-        response = client.get(f"/api/sessions/{loan['id']}/report.pdf")
-        assert response.status_code == 200 and response.content.startswith(b"%PDF-")
-        assert response.content.count(b"/Subtype /Image") == logo_count + evidence_count
+    def assert_report(content, evidence_count, *expected_text):
+        assert content.startswith(b"%PDF-")
+        assert content.count(b"/Subtype /Image") == logo_count + evidence_count
         if shutil.which("pdftotext"):
-            text = subprocess.run(["pdftotext", "-", "-"], input=response.content, check=True,
+            text = subprocess.run(["pdftotext", "-", "-"], input=content, check=True,
                                   capture_output=True).stdout.decode()
             for value in expected_text:
                 assert value in text, text
-        return response
+
+    def report(loan_id, evidence_count, *expected_text):
+        loan = backend.repository.find_loan(loan_id)
+        response = client.get(f"/api/sessions/{loan['id']}/report.pdf")
+        assert response.status_code == 200
+        assert_report(response.content, evidence_count, *expected_text)
+
+    def uploaded_tare_report(job, *expected_text):
+        fields = los.accepted[job["job_id"]][1]
+        manifest = json.loads(fields["manifest"])
+        assert manifest["photo"] == f"{job['operation']}_photo"
+        assert fields[manifest["photo"]].startswith(b"\xff\xd8")
+        assert manifest["station_pdf"] == "station_report"
+        assert_report(fields["station_report"], len(expected_text), *expected_text)
 
     if physical:
         station.start()
@@ -384,6 +395,7 @@ def verify(backend, los, root, physical):
     station.start()
     try:
         wait_for(lambda: job["job_id"] in los.accepted and status()["phase"] == "idle")
+        uploaded_tare_report(job, f"Pledge tare | {PACKET}")
         los.cancellation = {"job_id": job["job_id"]}
         checks = los.check_ins
         wait_for(lambda: los.check_ins > checks)
@@ -410,7 +422,7 @@ def verify(backend, los, root, physical):
     station._poll()
     station._upload(backend._prepare_los_result(*station._result_source))
     report(release["loan_id"], 2, f"Pledge tare | {PACKET}", f"Release tare | {PACKET}")
-    assert release["job_id"] in los.accepted
+    uploaded_tare_report(release, f"Pledge tare | {PACKET}", f"Release tare | {PACKET}")
 
     # Verify multipart retains real group files, timestamps, weight and the station PDF.
     backend.los_bridge = station = bridge()

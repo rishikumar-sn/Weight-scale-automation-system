@@ -480,9 +480,14 @@ def _prepare_los_result(job: dict[str, Any], session: dict[str, Any]) -> Path:
             "barcode": packet["barcode"],
             "printed_packet_number": packet["printed_packet_number"],
             "photo": photo,
+            "station_pdf": "station_report",
         }
         paths = capture["paths"]
-        return stage_result(outbox, job["job_id"], manifest, {photo: Path(paths.get("evidence") or paths["original"])})
+        photos = {photo: Path(paths.get("evidence") or paths["original"])}
+        records = list(_loan_records(session["id"]))
+        with artifact_compression.activity():
+            pdf = generate_session_report(reports, _public_session(session), records, _timestamp())
+            return stage_result(outbox, job["job_id"], manifest, photos, pdf.getvalue())
     session_ref = session["id"]
     records = list(_loan_records(session_ref))
     states = {state["id"]: state for _, state in records}

@@ -93,3 +93,24 @@ and uses the Tailscale URL when it cannot establish the LAN connection.
    loan ID supplied by LOS. Complete the individual and group
    captures and confirm that the photos, weights and report arrive in LOS.
    Run a test pledge and release to validate the packet tare flow where needed.
+
+## Refresh the station report in LOS
+
+The station sends a new full session PDF with each confirmed pledge and release
+tare result. The existing multipart result endpoint receives the tare photo plus
+the `station_report` PDF file, referenced by `"station_pdf": "station_report"`
+in the manifest. The pledge report includes the pledge evidence. The release
+report includes both the pledge and release evidence. The PDF limit is 32 MiB.
+
+Deploy LOS support before updating stations. LOS must accept the PDF as an
+optional tare result field so older stations and already staged uploads can
+still complete. Validate and store it with the tare result in the same
+transaction, and keep identical upload retries idempotent. For the station PDF
+download and the merged LOS report, prefer the PDF from the completed release,
+then the completed pledge, then the original jewellery result. Invalidate any
+cached merged report when a fresher PDF is stored.
+
+For a completed loan that predates this change, download the latest PDF from
+the original station's Reports screen and attach it to the latest completed
+tare result through a LOS backfill. The original result endpoint treats a
+changed submission for a completed job as a conflict.

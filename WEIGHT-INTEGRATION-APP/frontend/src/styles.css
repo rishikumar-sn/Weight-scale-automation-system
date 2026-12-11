@@ -78,12 +78,6 @@ h1 { font-family: Georgia, "Times New Roman", serif; font-size: 25px; }
 .stepBody h2 { font-family: Georgia, "Times New Roman", serif; font-size: clamp(28px, 3vw, 38px); line-height: 1.1; }
 .identifiedType { color: var(--gold-dark); }
 .stepBody > p, .progressView p { color: var(--muted); line-height: 1.55; }
-.captureView { width: min(100%, 1040px); margin: clamp(4px, 2vh, 22px) auto 0; }
-.captureView > p { color: var(--muted); line-height: 1.55; }
-.weightCard { margin: 30px 0 20px; padding: 20px; border: 1px solid #e5d3b1; border-radius: 16px; background: var(--gold-soft); }
-.weightCard span { display: block; color: var(--gold-dark); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
-.weightCard strong { display: block; margin-top: 4px; font-size: 38px; }
-.weightCard time { display: block; margin-top: 12px; padding-top: 10px; border-top: 1px solid #dfc490; color: var(--ink); font-size: 15px; font-weight: 700; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
 .primary, .secondary { width: 100%; border-radius: 12px; padding: 13px 18px; border: 1px solid transparent; font-weight: 700; cursor: pointer; transition: transform .15s ease, background .15s ease; }
 .primary { background: linear-gradient(135deg, var(--gold-dark), #754a0f); color: white; box-shadow: 0 8px 20px rgba(152, 99, 19, .2); }
 .secondary { background: white; border-color: var(--action-line); color: var(--action); }
@@ -91,20 +85,12 @@ h1 { font-family: Georgia, "Times New Roman", serif; font-size: 25px; }
 .primary:hover, .secondary:hover { transform: translateY(-1px); }
 .primary:disabled, .secondary:disabled { opacity: .45; cursor: not-allowed; transform: none; }
 .primary.small { width: auto; padding: 9px 16px; }
-.captureButton { font-size: 16px; padding: 16px; }
 .hint { text-align: center; font-size: 12px; }
 .tareModeButtons { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 22px 0 0; }
 .tareModeButtons button { border: 1px solid var(--action-line); border-radius: 8px; padding: 11px; background: white; color: var(--action); font-weight: 700; cursor: pointer; }
 .tareModeButtons button:hover:not(:disabled):not(.selected) { background: var(--action-hover); }
 .tareModeButtons button.selected { border-color: var(--gold); background: var(--gold-soft); color: var(--gold-dark); }
 .tareModeButtons button:disabled { opacity: .45; cursor: not-allowed; }
-.tareResult { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
-.tareResult .resultImage { margin-bottom: 10px; }
-.tareMeta { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.tareMeta strong { font-size: 22px; color: var(--gold-dark); }
-.tareMeta time { color: var(--muted); font-size: 11px; text-align: right; }
-.tarePacketDetails { display: grid; gap: 5px; margin: 12px 0; font-size: 13px; color: var(--muted); }
-.tarePacketDetails strong { color: var(--ink); font-size: 15px; }
 .resultFigure { min-width: 0; margin: 18px 0; border: 1px solid var(--line); border-radius: 15px; background: white; overflow: hidden; }
 .resultFigure a { display: block; position: relative; background: #0c121d; text-decoration: none; }
 .resultImage { display: block; width: 100%; max-height: 340px; object-fit: contain; margin: 0; background: #0c121d; }
@@ -217,8 +203,6 @@ footer { padding: 0 64px 18px; text-align: right; color: var(--muted); font-size
   .companyLogo { height: 48px; }
   .workspace { grid-template-columns: clamp(280px, calc((100dvh - 235px) * .5625), 350px) minmax(0, 1fr); padding-block: 14px; }
   .stepBody { padding-block: 18px; }
-  .captureView { margin-top: 0; }
-  .weightCard { margin-block: 18px 16px; }
   footer { padding-bottom: 8px; }
 }
 
@@ -382,22 +366,11 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid
 .modelSettingState { display: block; margin-top: 6px; font-size: 12px; font-weight: 600; }
 
 .workspace.reportsWorkspace { grid-template-columns: minmax(0, 1fr); }
-.sessionHeader { border-bottom: 1px solid var(--line); padding-bottom: 15px; margin-bottom: 17px; }
-.sessionHeader h2 { overflow-wrap: anywhere; }
-.sessionHeaderLine { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-.sessionHeaderLine > div { min-width: 0; overflow-wrap: anywhere; }
-.sessionHeaderLine p, .sessionHeader > p { color: var(--muted); margin: 5px 0 10px; }
-.sessionHeaderLine button { flex-shrink: 0; }
-.sessionHeaderLine .secondary, .sessionActions .secondary, .sessionRows .secondary, .openSessionForm .primary { width: auto; }
-.sessionOverview { flex-wrap: wrap; row-gap: 14px; padding-bottom: 18px; margin-bottom: 16px; border-bottom: 1px solid var(--line); }
-.sessionOverview > div { flex: 1 1 250px; }
-.sessionMetadata { display: flex; flex-wrap: wrap; gap: 12px 28px; margin: 12px 0 0; }
-.sessionMetadata dt, .sessionSummary dt { color: var(--muted); font-size: 13px; line-height: 1.4; }
-.sessionMetadata dd { margin: 3px 0 0; font-size: 15px; font-weight: 600; }
 .captureTime { font-variant-numeric: tabular-nums; }
 .captureClock { display: inline-block; margin-inline-start: .3em; white-space: nowrap; }
 .sessionBackButton { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 8px 14px; font-size: 14px; }
 .sessionBackButton span { font-size: 18px; line-height: 1; }
+.sessionActions .secondary, .sessionRows .secondary, .openSessionForm .primary { width: auto; }
 .sessionActions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .sessionActions .tareModeButtons { margin: 0; }
 .sessionActions a { flex: 0 0 auto; }
@@ -413,7 +386,6 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid
 .sessionRows time, .sessionRows span { color: var(--muted); font-size: 13px; }
 .sessionProgress { font-size: 14px; margin: 10px 0 12px; }
 .sessionProgress summary { color: var(--gold-dark); cursor: pointer; font-weight: 700; }
-.tareSessionSelection { margin-top: 12px; }
 
 .headerLink {
   padding: 9px 13px;
@@ -426,7 +398,6 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid
   text-decoration: none;
 }
 .headerLink:hover { background: var(--gold-soft); }
-.finishSessionButton.secondary { width: auto; }
 .openSessionForm .sessionCountField { flex: 0 1 170px; }
 .sessionRows .latestCapture, .sessionRows .latestCapture time { color: var(--ink); font-weight: 700; }
 .sessionResults h2 { font-size: clamp(25px, 2.2vw, 32px); }
@@ -449,3 +420,129 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid
 .sessionImageGrid figure { min-width: 0; margin: 0; padding: 10px; background: #fff; border: 1px solid var(--line); border-radius: 10px; }
 .sessionImageGrid figcaption { margin-bottom: 7px; font-weight: 700; }
 .sessionImageGrid img { display: block; width: 100%; max-height: 460px; object-fit: contain; }
+
+.captureWorkflow { padding: clamp(12px, 1.7vw, 24px); }
+.captureSummary {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #f9f7f2;
+}
+.captureSummaryTop, .captureProgress > div, .stationCaptureLead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+.stepBody .captureSummary h2, .captureWorkflow h2 {
+  font-family: inherit;
+  font-size: clamp(18px, 2vw, 24px);
+  line-height: 1.2;
+}
+.captureIdentity { min-width: 0; overflow-wrap: anywhere; }
+.captureIdentity p { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
+.captureStatuses { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; }
+.captureStatuses > div { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 7px; }
+.captureStatuses dt { color: var(--muted); font-size: 12px; }
+.captureStatuses dd {
+  margin: 0;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #e7edf2;
+  color: #29435d;
+  font-size: 12px;
+  font-weight: 700;
+}
+.captureProgress { display: grid; gap: 6px; font-size: 12px; color: var(--muted); }
+.captureProgress strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+.captureProgress progress {
+  display: block;
+  width: 100%;
+  height: 6px;
+  appearance: none;
+  border: 0;
+  border-radius: 6px;
+  background: #e9e3d8;
+  overflow: hidden;
+}
+.captureProgress progress::-webkit-progress-bar { background: #e9e3d8; }
+.captureProgress progress::-webkit-progress-value { background: var(--green); }
+.captureProgress progress::-moz-progress-bar { background: var(--green); }
+.captureSummary .sessionBackButton { width: auto; }
+.stationCaptureCard {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: white;
+}
+.stationCaptureCard p, .rejectedReview > p { margin: 4px 0 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+.stationCaptureWeight {
+  display: grid;
+  gap: 1px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: var(--gold-soft);
+  color: #754a0f;
+  font-size: 11px;
+}
+.stationCaptureWeight strong { color: var(--ink); font-size: 19px; font-variant-numeric: tabular-nums; }
+.stationCaptureActions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.stationCaptureActions > button { flex: 1 1 160px; width: auto; }
+.stationCaptureActions > button, .captureWorkflow .confirmationActions > button {
+  min-height: 42px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+.stationCaptureCard .captureTip { margin-top: 7px; font-size: 12px; }
+.jewelleryHistory { margin-top: 10px; }
+.jewelleryHistory p { color: var(--muted); font-size: 13px; margin: 0 0 6px; }
+.jewelleryHistory .sessionProgress { margin: 0; font-size: 13px; }
+.jewelleryHistory summary { width: fit-content; padding-block: 5px; }
+.captureWorkflow .reviewWeight { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
+.captureWorkflow .confirmationContent {
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  gap: 10px 14px;
+  margin-top: 10px;
+}
+.captureWorkflow .confirmationActions { display: flex; flex-wrap: wrap; gap: 8px; }
+.captureWorkflow .confirmationActions > button { flex: 1 1 135px; width: auto; }
+.captureWorkflow .resultImage { max-height: min(30dvh, 320px); }
+.captureWorkflow .discardCapture { padding: 8px 0; font-size: 12px; }
+.captureWorkflow .captureLoadingTrack { margin-block: 12px; }
+@media (max-width: 760px) {
+  .captureWorkflow .confirmationContent { grid-template-columns: 1fr; }
+}
+
+.captureStatuses dd[data-tone="success"] { background: #e5f3ec; color: #166047; }
+.captureStatuses dd[data-tone="warning"] { background: #fff0f1; color: #922e36; }
+.tareModePicker { margin: 0 0 12px; }
+.tareModePicker button { min-height: 42px; padding: 7px 10px; font-size: 13px; }
+.tareCaptureCard .tareScanWarning { margin-top: 8px; color: #922e36; }
+.tareEvidence {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  align-items: start;
+  gap: 10px 14px;
+  margin-top: 10px;
+}
+.tareEvidence > .resultFigure { margin: 0; }
+.tarePacketDetails {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.tarePacketDetails strong { color: var(--ink); }
+.tareExports summary { width: fit-content; padding-block: 5px; color: var(--gold-dark); font-weight: 700; cursor: pointer; }
+.tareExports .linkButton { width: fit-content; margin: 2px 0; padding: 7px 10px; font-size: 12px; }
+@media (max-width: 540px) {
+  .tareEvidence { grid-template-columns: 1fr; }
+}
