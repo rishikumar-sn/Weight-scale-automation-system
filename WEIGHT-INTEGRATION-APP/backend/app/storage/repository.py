@@ -10,6 +10,10 @@ from typing import Any
 from uuid import uuid4
 
 
+class TarePacketConflict(ValueError):
+    pass
+
+
 class CaptureRepository:
     def __init__(self, database_path: Path, sessions_dir: Path) -> None:
         self.database_path = database_path
@@ -81,6 +85,7 @@ class CaptureRepository:
                     jewellery_completed_at TEXT,
                     declared_piece_count INTEGER,
                     los_job_id TEXT,
+                    los_loan_id TEXT COLLATE NOCASE,
                     los_revoked_at TEXT
                 )
             """)
@@ -109,6 +114,8 @@ class CaptureRepository:
                 """)
                 connection.execute("DROP TABLE loans")
                 connection.execute("ALTER TABLE loans_by_attempt RENAME TO loans")
+            if "los_loan_id" not in {row["name"] for row in connection.execute("PRAGMA table_info(loans)")}:
+                connection.execute("ALTER TABLE loans ADD COLUMN los_loan_id TEXT COLLATE NOCASE")
             connection.execute("""
                 CREATE UNIQUE INDEX IF NOT EXISTS loans_active_loan_id
                 ON loans (loan_id) WHERE los_revoked_at IS NULL
@@ -135,15 +142,20 @@ class CaptureRepository:
     def save(self, state: dict[str, Any]) -> dict[str, Any]:
         capture_id = str(state["id"])
         session_dir = self.session_dir(capture_id)
-        session_dir.mkdir(parents=True, exist_ok=True)
         manifest = self.manifest_path(capture_id)
         temporary = manifest.with_suffix(".tmp")
         with self._lock:
-            temporary.write_text(json.dumps(state, indent=2), encoding="utf-8")
-            temporary.replace(manifest)
             classification = state.get("classification") or {}
             label = classification.get("confirmed_label") or classification.get("predicted_label")
             with self._connect() as connection:
+                packet = state.get("loan_packet")
+                kind = state.get("loan_kind")
+                if packet and kind in ("pledge", "release"):
+                    connection.execute("BEGIN IMMEDIATE")
+                    self._check_tare_packet(connection, state["loan_id"], kind, packet, capture_id)
+                session_dir.mkdir(parents=True, exist_ok=True)
+                temporary.write_text(json.dumps(state, indent=2), encoding="utf-8")
+                temporary.replace(manifest)
                 connection.execute(
                     """
                     INSERT INTO captures (id, captured_at, weight_g, label, status, session_path, updated_at,
@@ -177,6 +189,28 @@ class CaptureRepository:
             if capture_id not in self._previous_capture_ids:
                 self._run_captures[capture_id] = state["captured_at"]
         return deepcopy(state)
+
+    def check_tare_packet(self, loan_id: int, mode: str, packet: str) -> None:
+        with self._connect() as connection:
+            self._check_tare_packet(connection, loan_id, mode, packet)
+
+    @staticmethod
+    def _check_tare_packet(connection, loan_id: int, mode: str, packet: str, capture_id: str = "") -> None:
+        rows = connection.execute("""
+            SELECT c.loan_id, c.loan_kind, trim(c.loan_packet) = :packet COLLATE NOCASE AS same_packet
+            FROM captures c JOIN loans l ON l.id = c.loan_id
+            WHERE c.loan_kind IN ('pledge', 'release') AND c.loan_packet IS NOT NULL
+                AND c.loan_removed_at IS NULL AND c.status != 'cancelled' AND l.los_revoked_at IS NULL
+                AND c.id != :capture_id AND (c.loan_id = :loan_id OR trim(c.loan_packet) = :packet COLLATE NOCASE)
+        """, dict(packet=packet.strip(), capture_id=capture_id, loan_id=loan_id)).fetchall()
+        own = [row for row in rows if row["loan_id"] == loan_id]
+        # An existing pledge can still be released if historical records already contain a duplicate.
+        if any(row["loan_id"] != loan_id for row in rows) and not (mode == "release" and own):
+            raise TarePacketConflict("This packet already assigned, use different packet.")
+        if any(row["loan_kind"] == mode for row in own):
+            raise TarePacketConflict(f"This loan already has a confirmed {mode} tare.")
+        if any(not row["same_packet"] for row in own):
+            raise TarePacketConflict("Use the packet already assigned to this loan.")
 
     def get(self, capture_id: str) -> dict[str, Any] | None:
         path = self.manifest_path(capture_id)
@@ -241,19 +275,28 @@ class CaptureRepository:
                 "SELECT * FROM loans WHERE loan_id = ? AND los_revoked_at IS NULL", (loan_id,),
             ).fetchone())
 
-    def open_los_loan(self, loan_id: str, initiated_at: str, piece_count: int, job_id: str) -> dict[str, Any]:
+    def open_los_loan(self, loan_id: str, initiated_at: str, piece_count: int, job_id: str,
+                      *, los_loan_id: str | None = None) -> dict[str, Any]:
         with self._lock, self._connect() as connection:
             connection.execute("""
-                INSERT INTO loans (loan_id, initiated_at, declared_piece_count, los_job_id)
-                VALUES (?, ?, ?, ?) ON CONFLICT(loan_id) WHERE los_revoked_at IS NULL DO NOTHING
-            """, (loan_id, initiated_at, piece_count, job_id))
+                INSERT INTO loans (loan_id, initiated_at, declared_piece_count, los_job_id, los_loan_id)
+                VALUES (?, ?, ?, ?, ?) ON CONFLICT(loan_id) WHERE los_revoked_at IS NULL DO NOTHING
+            """, (loan_id, initiated_at, piece_count, job_id, los_loan_id))
             session = connection.execute(
                 "SELECT * FROM loans WHERE loan_id = ? AND los_revoked_at IS NULL", (loan_id,),
             ).fetchone()
             if (session["loan_id"] != loan_id or session["los_job_id"] != job_id
                     or session["declared_piece_count"] != piece_count):
                 raise ValueError(f"Loan {loan_id} conflicts with an existing station session. Check the LOS assignment.")
-            return dict(session)
+            session = dict(session)
+            if los_loan_id is not None and los_loan_id != session["los_loan_id"]:
+                connection.execute("UPDATE loans SET los_loan_id = ? WHERE id = ?", (los_loan_id, session["id"]))
+                session["los_loan_id"] = los_loan_id
+            return session
+
+    def set_los_loan_id(self, id: int, los_loan_id: str) -> None:
+        with self._lock, self._connect() as connection:
+            connection.execute("UPDATE loans SET los_loan_id = ? WHERE id = ?", (los_loan_id, id))
 
     def get_loan(self, id: int) -> dict[str, Any] | None:
         with self._connect() as connection:
@@ -275,7 +318,8 @@ class CaptureRepository:
             """, (id,))
             return [dict(row) for row in rows]
 
-    def list_loans(self, search: str, eligible: str | None, limit: int, offset: int) -> list[dict[str, Any]]:
+    def list_loans(self, search: str, eligible: str | None, limit: int, offset: int,
+                   *, loan_id: str | None = None) -> list[dict[str, Any]]:
         with self._connect() as connection:
             rows = connection.execute("""
                 WITH summaries AS (
@@ -289,16 +333,19 @@ class CaptureRepository:
                             ORDER BY julianday(captured_at) DESC, rowid DESC LIMIT 1) AS last_capture_at
                     FROM loans LEFT JOIN captures c ON c.loan_id = loans.id
                     WHERE loans.los_revoked_at IS NULL
+                        AND (:loan_id IS NULL OR loans.los_loan_id = :loan_id OR loans.loan_id = :loan_id)
                     GROUP BY loans.id
                 )
                 SELECT * FROM summaries
-                WHERE (instr(lower(loan_id), lower(?)) > 0 OR instr(lower(packet_number), lower(?)) > 0)
-                    AND (? IS NULL OR (release_at IS NULL AND
-                         ((? = 'pledge' AND pledge_at IS NULL) OR (? = 'release' AND pledge_at IS NOT NULL))))
-                ORDER BY max(coalesce(julianday(last_capture_at), 0), julianday(initiated_at),
+                WHERE (instr(lower(loan_id), lower(:search)) > 0 OR instr(lower(los_loan_id), lower(:search)) > 0
+                       OR instr(lower(packet_number), lower(:search)) > 0)
+                    AND (:eligible IS NULL OR (release_at IS NULL AND
+                         ((:eligible = 'pledge' AND pledge_at IS NULL) OR (:eligible = 'release' AND pledge_at IS NOT NULL))))
+                ORDER BY CASE WHEN los_loan_id = :loan_id THEN 1 ELSE 0 END DESC,
+                         max(coalesce(julianday(last_capture_at), 0), julianday(initiated_at),
                              coalesce(julianday(jewellery_completed_at), 0)) DESC, id DESC
-                LIMIT ? OFFSET ?
-            """, (search, search, eligible, eligible, eligible, limit, offset))
+                LIMIT :limit OFFSET :offset
+            """, dict(loan_id=loan_id, search=search, eligible=eligible, limit=limit, offset=offset))
             return [dict(row) for row in rows]
 
     def finish_loan(self, id: int, completed_at: str) -> None:

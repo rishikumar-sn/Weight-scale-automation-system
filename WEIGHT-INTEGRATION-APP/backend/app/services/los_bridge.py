@@ -68,6 +68,7 @@ class LOSBridge:
             "phase": "connecting" if self.url else "standalone",
             "session_ref": None,
             "loan_id": None,
+            "los_loan_id": None,
             "job_id": None,
             "operation": None,
             "expected_packet_number": None,
@@ -158,6 +159,13 @@ class LOSBridge:
             raise ValueError("EMBSYS LOS returned an invalid or unsupported assignment.")
         return job
 
+    @staticmethod
+    def _los_loan_id(job):
+        value = job.get("los_loan_id")
+        if isinstance(value, str) and len(value) <= 100 and value.strip() and value.isprintable():
+            return value
+        return None
+
     def _run(self):
         while not self._stop.is_set():
             next_poll = monotonic() + 3
@@ -180,7 +188,7 @@ class LOSBridge:
             self._wake.wait(max(0, next_poll - monotonic()))
 
     def _idle(self, message, **changes):
-        self.update(phase="idle", session_ref=None, loan_id=None, job_id=None, operation=None,
+        self.update(phase="idle", session_ref=None, loan_id=None, los_loan_id=None, job_id=None, operation=None,
                     expected_packet_number=None, message=message, **changes)
 
     def _marker(self, state, job_id):
@@ -256,6 +264,7 @@ class LOSBridge:
             return
         job = self._job(job)
         job_id = job["job_id"]
+        los_loan_id = self._los_loan_id(job)
         if self._terminal(job_id):
             self._upload_ready.set()
             return
@@ -275,6 +284,7 @@ class LOSBridge:
             expected = job.get("expected_packet_number")
             if acknowledged.get("expected_packet_number", expected) != expected:
                 raise ValueError("The station could not confirm the LOS packet number.")
+            los_loan_id = self._los_loan_id(acknowledged) or los_loan_id
             job = dict(acknowledged, expected_packet_number=expected)
         elif job["status"] != "acknowledged":
             raise ValueError("EMBSYS LOS returned an inactive assignment.")
@@ -284,9 +294,11 @@ class LOSBridge:
             not isinstance(expected_packet, str) or not expected_packet.strip() or len(expected_packet) > 160
         ):
             raise ValueError("EMBSYS LOS did not provide a valid pledge packet number for release.")
+        job = dict(job, los_loan_id=los_loan_id)
         session = self.open_session(job)
+        los_loan_id = los_loan_id or session.get("los_loan_id")
         assignment = {"session_ref": session["id"], "loan_id": job["loan_id"],
-                      "job_id": job_id, "operation": job["operation"],
+                      "los_loan_id": los_loan_id, "job_id": job_id, "operation": job["operation"],
                       "expected_packet_number": expected_packet}
         ready_for_upload = (
             session["jewellery_completed_at"] if job["operation"] == "capture_jewellery"
@@ -300,7 +312,8 @@ class LOSBridge:
                 self.update(phase="uploading", message="Sending evidence to EMBSYS LOS.", **assignment)
             elif self._state["job_id"] != job_id or self._state["phase"] != "uploading":
                 self._result_source = None
-                self.update(phase="capturing", message=f"Loan {job['loan_id']} assigned by EMBSYS LOS.", **assignment)
+                display_id = los_loan_id or job["loan_id"]
+                self.update(phase="capturing", message=f"Loan {display_id} assigned by EMBSYS LOS.", **assignment)
         self._upload_ready.set()
 
     def _run_uploads(self):
@@ -402,10 +415,13 @@ class LOSBridge:
                 return
             # Record receipt before removing the immutable replay files.
             self._marker("accepted", job_id).mkdir(exist_ok=True)
-            if self._state["job_id"] == job_id:
-                self._idle(f"Loan {job['loan_id']} evidence received by EMBSYS LOS.", last_uploaded=job["loan_id"])
+            active = self._state["job_id"] == job_id
+            los_loan_id = self._los_loan_id(job) or (self._state["los_loan_id"] if active else None)
+            uploaded = {"last_uploaded": job["loan_id"], "last_uploaded_los_loan_id": los_loan_id}
+            if active:
+                self._idle(f"Loan {los_loan_id or job['loan_id']} evidence received by EMBSYS LOS.", **uploaded)
             else:
-                self.update(last_uploaded=job["loan_id"])
+                self.update(**uploaded)
         shutil.rmtree(folder, ignore_errors=True)
 
 

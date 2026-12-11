@@ -5,6 +5,7 @@ export type TareMode = "pledge" | "release";
 export type SessionRow = {
   id: number;
   session_id: string;
+  los_loan_id?: string | null;
   initiated_at: string;
   declared_piece_count?: number | null;
   jewellery_completed_at: string | null;
@@ -103,8 +104,9 @@ export function PdfActions({ url }: { url: string }) {
 
 const PAGE_SIZE = 12;
 
-export function SessionHistory({ mode, refresh = 0, disabled = false, onSelect }: {
+export function SessionHistory({ mode, loanId, refresh = 0, disabled = false, onSelect }: {
   mode: "reports" | TareMode;
+  loanId?: string;
   refresh?: number;
   disabled?: boolean;
   onSelect?: (session: SessionRow) => void;
@@ -117,15 +119,17 @@ export function SessionHistory({ mode, refresh = 0, disabled = false, onSelect }
   const [error, setError] = useState("");
   const [retry, setRetry] = useState(0);
   const reporting = mode === "reports";
-  const historical = reporting && previous;
+  const browsing = reporting && !loanId;
+  const historical = browsing && previous;
   const eligible = mode === "pledge" || mode === "release" ? mode : null;
 
   useEffect(() => {
     const controller = new AbortController();
     const params = new URLSearchParams({
-      offset: String(page * PAGE_SIZE), limit: String(PAGE_SIZE + 1),
+      offset: String(page * PAGE_SIZE), limit: loanId ? "1" : String(PAGE_SIZE + 1),
     });
-    if (reporting) params.set("q", query.trim());
+    if (loanId) params.set("loan_id", loanId);
+    if (browsing) params.set("q", query.trim());
     if (eligible) params.set("eligible", eligible);
     setLoading(true);
     setError("");
@@ -139,25 +143,27 @@ export function SessionHistory({ mode, refresh = 0, disabled = false, onSelect }
       if (!controller.signal.aborted) setLoading(false);
     });
     return () => controller.abort();
-  }, [historical, query, page, eligible, reporting, refresh, retry]);
+  }, [historical, query, page, eligible, browsing, loanId, refresh, retry]);
 
   return (
     <section className="sessionHistory" aria-busy={loading}>
-      {reporting && (
+      {browsing && (
         <div className="tareModeButtons" role="group" aria-label="Report type">
           <button className={!previous ? "selected" : ""} onClick={() => { setPrevious(false); setQuery(""); setPage(0); }}>Recent sessions</button>
           <button className={previous ? "selected" : ""} onClick={() => { setPrevious(true); setQuery(""); setPage(0); }}>Previous reports</button>
         </div>
       )}
-      {reporting && <label className="sessionField">
-        <span>{historical ? "Search by capture ID or jewel type" : "Search by Session ID or packet number"}</span>
+      {browsing && <label className="sessionField">
+        <span>{historical ? "Search by capture ID or jewel type" : "Search by loan ID, session ID or packet number"}</span>
         <input type="search" value={query} maxLength={100} onChange={event => { setQuery(event.target.value); setPage(0); }} />
       </label>}
       {loading ? <p role="status">Loading…</p> : error ? (
         <div role="alert"><p>{error}</p><button className="secondary" onClick={() => setRetry(retry + 1)}>Retry</button></div>
       ) : (
         <>
-          {records.length === 0 && <p>{eligible && !query ? `No sessions are eligible for ${eligible} tare.` : "No matching records."}</p>}
+          {records.length === 0 && <p role="status">{loanId ? `No report found for loan ${loanId}.` : (
+            eligible && !query ? `No sessions are eligible for ${eligible} tare.` : "No matching records."
+          )}</p>}
           {records.length > 0 && (
             <ul className="sessionRows">
               {records.slice(0, PAGE_SIZE).map(record => (
@@ -165,7 +171,7 @@ export function SessionHistory({ mode, refresh = 0, disabled = false, onSelect }
                   {"session_id" in record ? (
                     <>
                       <div>
-                        <strong>{record.session_id}</strong>
+                        <strong>{record.los_loan_id ?? record.session_id}</strong>
                         <span>Started <CaptureTime value={record.initiated_at} /></span>
                         {record.last_capture_at && <span className="latestCapture">Latest capture <CaptureTime value={record.last_capture_at} /></span>}
                         <span>Jewellery {record.jewellery_completed_at ? "complete" : "in progress"} · Pledge {record.pledge_at ? "saved" : "pending"} · Release {record.release_at ? "saved" : "pending"}</span>
@@ -328,6 +334,8 @@ export function SessionResults({ session }: { session: SessionDetail }) {
 }
 
 export function ReportsPage() {
+  const params = new URLSearchParams(window.location.search);
+  const loanId = params.get("los_loan_id")?.trim() || params.get("loan_id")?.trim() || params.get("loanId")?.trim();
   return (
     <div className="appShell">
       <header className="topbar">
@@ -341,7 +349,8 @@ export function ReportsPage() {
       <main className="workspace reportsWorkspace">
         <div className="controlCard">
           <div className="stepBody">
-            <SessionHistory mode="reports" />
+            {loanId && <a className="secondary linkButton" href="/reports">All reports</a>}
+            <SessionHistory mode="reports" loanId={loanId} />
           </div>
         </div>
       </main>

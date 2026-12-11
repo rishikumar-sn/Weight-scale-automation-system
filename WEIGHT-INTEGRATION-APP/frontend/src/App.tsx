@@ -107,7 +107,8 @@ export default function App() {
   const [settings, setSettings] = useState<any>(null);
   const los = live.los;
   const standalone = los?.enabled === false;
-  const losLoanId: string | null = los?.enabled ? los.loan_id : null;
+  const losLoanId: string | null = los?.enabled ? (los.los_loan_id ?? los.loan_id) : null;
+  const lastUploadedLoanId = los?.last_uploaded_los_loan_id ?? los?.last_uploaded;
   const assignedSessionId: number | null = los?.phase === "capturing" ? los.session_ref : null;
   const assignedTareMode: TareMode | null =
     assignedSessionId !== null && (los?.operation === "pledge" || los?.operation === "release")
@@ -1273,10 +1274,10 @@ export default function App() {
               </div>
             </div>
           </section>}
-          {!setupOpen && !showWorkflow && (losLoanId || (los?.phase === "idle" && los.last_uploaded)) && (
+          {!setupOpen && !showWorkflow && (losLoanId || (los?.phase === "idle" && lastUploadedLoanId)) && (
             <div className="stepBody captureWorkflow">
               <CaptureSummary
-                identity={losLoanId ? `Loan ${losLoanId}` : `Last uploaded loan ${los.last_uploaded}`}
+                identity={losLoanId ? `Loan ${losLoanId}` : `Last uploaded loan ${lastUploadedLoanId}`}
                 assignment={losLoanId ? losAssignment : "Evidence received by LOS"}
                 status={losLoanId ? losCaptureStatus : "Capture complete"}
                 statusTone={los?.phase === "uploading" || !losLoanId ? "success" : undefined}
@@ -1582,7 +1583,7 @@ export default function App() {
           {los?.phase === "capturing" && showWorkflow && los.message.startsWith("EMBSYS LOS") && (
             <div className="errorBar" role="status">{los.message}</div>
           )}
-          {error && <div className="errorBar">{error}</div>}
+          {error && <div className="errorBar" role="alert">{error}</div>}
         </aside>
       </main>
       <footer>Live date &amp; time: {liveDate} · {liveTime} · One operator station</footer>

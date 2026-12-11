@@ -34,7 +34,7 @@ from .services.compression_service import ArtifactCompressionService
 from .services.report_service import GroupPhotoSummary, ReportService
 from .services.session_report import generate_session_report
 from .services.los_bridge import LOSBridge, inspection_checks, stage_result
-from .storage.repository import CaptureRepository
+from .storage.repository import CaptureRepository, TarePacketConflict
 
 
 settings_store = SettingsStore()
@@ -447,6 +447,7 @@ def _open_los_session(job: dict[str, Any]) -> dict[str, Any]:
                     repository.revoke_los_jewellery(previous_job_id, _timestamp())
             return repository.open_los_loan(
                 job["loan_id"], _timestamp(), job["declared_piece_count"], job["job_id"],
+                los_loan_id=job.get("los_loan_id"),
             )
         session = repository.find_loan(job["loan_id"])
         if (
@@ -455,6 +456,10 @@ def _open_los_session(job: dict[str, Any]) -> dict[str, Any]:
             or session["declared_piece_count"] != job["declared_piece_count"]
         ):
             raise ValueError(f"{job['operation'].title()} tare requires the original completed jewellery session on this machine.")
+        los_loan_id = job.get("los_loan_id")
+        if los_loan_id and los_loan_id != session["los_loan_id"]:
+            repository.set_los_loan_id(session["id"], los_loan_id)
+            session["los_loan_id"] = los_loan_id
         capture = _current_los_tare_capture(session["id"], job["operation"], job["job_id"])
         if capture and capture.get("loan_packet"):
             session["confirmed_tare_capture"] = capture
@@ -539,8 +544,9 @@ def open_session(payload: OpenSessionRequest):
 
 @app.get("/api/sessions")
 def list_sessions(q: str = "", eligible: Literal["pledge", "release"] | None = None,
-                  limit: int = Query(20, ge=1, le=100), offset: int = Query(0, ge=0)):
-    return [_public_session(row) for row in repository.list_loans(q.strip(), eligible, limit, offset)]
+                  limit: int = Query(20, ge=1, le=100), offset: int = Query(0, ge=0),
+                  loan_id: str | None = Query(None, min_length=1, max_length=100)):
+    return [_public_session(row) for row in repository.list_loans(q.strip(), eligible, limit, offset, loan_id=loan_id)]
 
 
 @app.get("/api/sessions/{session_ref}/report.pdf")
@@ -666,7 +672,10 @@ def confirm_los_tare_capture(mode: Literal["pledge", "release"], capture_id: str
             raise HTTPException(status_code=422, detail="Recapture the packet with a valid weight in grams.")
         capture["loan_packet"] = numbers[0]
         capture["updated_at"] = _timestamp()
-        repository.save(capture)
+        try:
+            repository.save(capture)
+        except TarePacketConflict as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
         los_bridge.notify_finished(status["job_id"])
         return {"confirmed": True}
 
@@ -716,6 +725,8 @@ def create_tare_capture(payload: TareCaptureRequest, reading_id: int | None = No
                 payload.mode, reading_id=reading_id, loan_id=loan["id"],
                 expected_packet=accepted.get("pledge") if payload.mode == "release" else None,
             ))
+    except TarePacketConflict as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
     except RuntimeError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
 

@@ -104,9 +104,11 @@ class TestLOS:
         self.server.server_close()
         self.thread.join()
 
-    def assign(self, operation, loan=FICTIONAL_LOANS[0]):
+    def assign(self, operation, loan=FICTIONAL_LOANS[0], *, los_loan_id=None):
         self.job = dict(job_id=str(uuid4()), loan_id=loan, station_id="TEST-STATION",
                         operation=operation, declared_piece_count=1, status="queued")
+        if los_loan_id is not None:
+            self.job["los_loan_id"] = los_loan_id
         if operation == "release":
             self.job["expected_packet_number"] = PACKET
         return self.job.copy()
@@ -200,11 +202,11 @@ def verify(backend, los, root, physical):
     def confirm(job, capture_id):
         return client.post(f"/api/los/{job['operation']}-capture/{capture_id}/confirm")
 
-    def read_capture(job):
+    def read_capture(job, expected_packet=PACKET):
         response = capture(job)
         assert response.status_code == 200, response.text
         data = response.json()
-        assert data["packet_number"] == PACKET, data.get("packet_verification")
+        assert data["packet_number"] == expected_packet, data.get("packet_verification")
         return data
 
     def assert_report(content, evidence_count, *expected_text):
@@ -343,7 +345,9 @@ def verify(backend, los, root, physical):
         wait_for(lambda: status()["job_id"] == retry["job_id"])
         los.release_result.set()
         assert capture(job).status_code == 409
-        result = read_capture(retry)
+        distinct_packet = "90000102"
+        with patch.object(backend.captures.packet_scanner, "scan", return_value=verified_packet(distinct_packet)):
+            result = read_capture(retry, distinct_packet)
         assert confirm(retry, result["id"]).status_code == 200
         wait_for(lambda: retry["job_id"] in los.accepted and status()["phase"] == "idle")
         assert job["job_id"] not in los.accepted
@@ -406,6 +410,27 @@ def verify(backend, los, root, physical):
         station.stop()
 
     backend.los_bridge = station = bridge()
+    other_loan_id = "90000104"
+    other_loan = backend.repository.open_los_loan(other_loan_id, STAMP, 1, str(uuid4()))
+    backend.repository.finish_loan(other_loan["id"], STAMP)
+    duplicate = los.assign("pledge", other_loan_id)
+    station._poll()
+    response = capture(duplicate)
+    assert response.status_code == 409
+    assert response.json()["detail"] == "This packet already assigned, use different packet."
+    assert backend.repository.loan_captures(other_loan["id"]) == []
+    los.revoke()
+    station._poll()
+
+    second_pledge = los.assign("pledge")
+    station._poll()
+    with patch.object(backend.captures.packet_scanner, "scan", return_value=verified_packet("90000105")):
+        response = capture(second_pledge)
+    assert response.status_code == 409
+    assert response.json()["detail"] == "This loan already has a confirmed pledge tare."
+    los.revoke()
+    station._poll()
+
     release = los.assign("release")
     station._poll()
     with patch.object(backend.captures.packet_scanner, "scan", return_value={
@@ -426,13 +451,23 @@ def verify(backend, los, root, physical):
 
     # Verify multipart retains real group files, timestamps, weight and the station PDF.
     backend.los_bridge = station = bridge()
-    job = los.assign("capture_jewellery", "LOS-Branch/000103")
+    job = los.assign("capture_jewellery", "90000103", los_loan_id="LOS-Branch/000103")
     station._poll()
     assignment = status()
     assert assignment["loan_id"] == job["loan_id"]
+    assert assignment["los_loan_id"] == job["los_loan_id"]
+    assert job["los_loan_id"] in assignment["message"]
     session = client.get(f"/api/sessions/{assignment['session_ref']}").json()
     assert session["session_id"] == job["loan_id"]
+    assert session["los_loan_id"] == job["los_loan_id"]
     assert session["declared_piece_count"] == job["declared_piece_count"]
+    for loan_id in (job["los_loan_id"], job["loan_id"], FICTIONAL_LOANS[0]):
+        matches = client.get("/api/sessions", params={"loan_id": loan_id}).json()
+        assert len(matches) == 1
+        assert loan_id in (matches[0]["session_id"], matches[0]["los_loan_id"])
+    assert client.get("/api/sessions", params={"loan_id": "000103"}).json() == []
+    assert client.get("/api/sessions", params={"q": "000103"}).json()[0]["id"] == session["id"]
+    report(job["loan_id"], 0, job["los_loan_id"])
     manifest = {"items": [{"photo": "item_1"}],
                 "group_photos": [{"photo": "group_1", "captured_at": STAMP, "combined_weight_g": 6.25}],
                 "station_pdf": "station_report"}
@@ -445,6 +480,8 @@ def verify(backend, los, root, physical):
     assert fields["group_1"].startswith(b"\xff\xd8") and fields["station_report"] == pdf
     assert json.loads(fields["manifest"]) == manifest
     assert status()["last_uploaded"] == job["loan_id"]
+    assert status()["last_uploaded_los_loan_id"] == job["los_loan_id"]
+    assert status()["los_loan_id"] is None
 
     # A replacement job for the same loan gets its own capture session.
     revoked = los.assign("capture_jewellery", "Reassigned-001")
@@ -521,12 +558,25 @@ def verify(backend, los, root, physical):
             wait_for(lambda: status()["inspection_reported_at"] is not None)
         finally:
             station.stop()
+
+    with patch.object(station, "url", ""):
+        manual = backend.repository.open_loan("MANUAL-TARE", STAMP)
+        tare_payload = {"session_ref": manual["id"], "mode": "pledge"}
+        response = client.post("/api/tare-captures", json=tare_payload)
+        assert response.status_code == 409
+        assert response.json()["detail"] == "This packet already assigned, use different packet."
+        with patch.object(backend.captures.packet_scanner, "scan", return_value=verified_packet("MANUAL-PACKET")):
+            assert client.post("/api/tare-captures", json=tare_payload).json()["packet_number"] == "MANUAL-PACKET"
+            assert client.post("/api/tare-captures", json=tare_payload).status_code == 409
+            tare_payload["mode"] = "release"
+            assert client.post("/api/tare-captures", json=tare_payload).json()["packet_number"] == "MANUAL-PACKET"
     print("LOS loan IDs, cancellation, retries, evidence uploads, reports and station inspection passed.")
 
 
-def verified_packet():
-    return {"status": "MATCH", "packet_number": PACKET, "barcode": PACKET,
-            "printed_packet_number": PACKET, "message": "Verified fictional packet"}
+def verified_packet(number=None):
+    number = PACKET if number is None else number
+    return {"status": "MATCH", "packet_number": number, "barcode": number,
+            "printed_packet_number": number, "message": "Verified fictional packet"}
 
 
 def main():

@@ -150,7 +150,7 @@ def generate_session_report(reports: ReportService, session: dict, records: list
     gross_decimals = max((captured_weight_decimals(state) for state in weighed), default=2)
     different_first_image = first_image != first_accepted
     summary = [
-        pair("Session ID", session["session_id"]),
+        pair("Loan ID", session["los_loan_id"]) if session.get("los_loan_id") else pair("Session ID", session["session_id"]),
         *([pair("Declared jewel count", session["declared_piece_count"])] if session.get("declared_piece_count") is not None else []),
         pair("Individual jewels captured", len(individual)),
         pair("Individual weight total", format_grams(gross, gross_decimals) if individual else "Pending"),

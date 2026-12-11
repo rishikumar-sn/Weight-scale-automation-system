@@ -373,9 +373,6 @@ class CaptureService:
             packet = self.packet_scanner.scan(frame)
         capture_id = f"tare_{mode}_{now.strftime('%Y%m%d_%H%M%S')}_{uuid.uuid4().hex[:8]}"
         source_dir = self.repository.session_dir(capture_id) / "capture"
-        paths = {
-            "original": self._save(source_dir / "original.png", frame),
-        }
         state: dict[str, Any] = {
             "id": capture_id,
             "capture_type": "tare",
@@ -386,7 +383,7 @@ class CaptureService:
             "weight_g": float(weight),
             "weight": scale_snapshot,
             "camera": camera_snapshot,
-            "paths": paths,
+            "paths": {},
             "classification": {},
             "route": {},
             "result": {"tare_mode": mode, "packet": packet},
@@ -408,7 +405,9 @@ class CaptureService:
                 number = None
             elif packet["status"] != "MATCH":
                 verification = packet["message"]
+                number = None
             else:
+                self.repository.check_tare_packet(loan_id, mode, number)
                 verification = f"Packet {number} verified for this session."
             state.update(loan_id=loan_id, loan_kind=mode, loan_packet=number, loan_verification=verification)
             if los_tare_job_id is not None:
@@ -417,16 +416,14 @@ class CaptureService:
                     los_verified_packet=number if packet["status"] == "MATCH" else None,
                     loan_packet=None,
                 )
+        state["paths"]["original"] = self._save(source_dir / "original.png", frame)
         evidence_path = source_dir / "evidence.png"
         self.reports.generate_tare_result_image(state).save(evidence_path)
         state["paths"]["evidence"] = str(evidence_path)
-        if save_capture is None:
-            self.repository.save(state)
-        else:
-            try:
-                save_capture(state)
-            except Exception:
-                if not self.repository.manifest_path(capture_id).exists():
-                    shutil.rmtree(source_dir.parent, ignore_errors=True)
-                raise
+        try:
+            (save_capture or self.repository.save)(state)
+        except Exception:
+            if not self.repository.manifest_path(capture_id).exists():
+                shutil.rmtree(source_dir.parent, ignore_errors=True)
+            raise
         return state
