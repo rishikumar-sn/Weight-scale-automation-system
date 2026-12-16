@@ -168,14 +168,23 @@ def main():
             assert client.post("/api/captures", params={"session_ref": session_ref}).status_code == 409
 
             instant = "2026-12-01T15:21:01.500+05:30"
-            packet.update(packet_number="PKT-000002")
+            packet.update(packet_number="PKT-000001", status="MISMATCH", barcode="PKT-000001",
+                          printed_packet_number="PKT-000002")
+            conflicting = take_tare("release", session_ref)
+            assert not conflicting["packet_number"] and "differ" in conflicting["packet_verification"]
+            packet.update(packet_number="PKT-000002", status="OCR_ONLY", barcode=None,
+                          printed_packet_number="PKT-000002")
             assert not take_tare("release", session_ref)["packet_number"]
             assert select("release") == ["000123-A"]
             packet.update(packet_number=None, status="NOT_FOUND", message="Recapture the packet.")
             unreadable = take_tare("release", session_ref)
             assert not unreadable["packet_number"] and "Recapture" in unreadable["packet_verification"]
-            packet.update(packet_number="PKT-000001", status="OCR_ONLY", message="Used the printed packet number.")
-            assert take_tare("release", session_ref)["packet_number"] == "PKT-000001"
+            packet.update(packet_number="PKT-000001", status="OCR_ONLY", barcode=None,
+                          printed_packet_number="PKT-000001", message="Used the printed packet number.")
+            accepted = take_tare("release", session_ref)
+            assert accepted["packet_number"] == "PKT-000001"
+            assert accepted["result"]["packet"]["status"] == "OCR_ONLY"
+            assert accepted["packet_verification"] == "Used the printed packet number."
             assert not select("release")
 
             download = client.get(f"/api/sessions/{session_ref}/report.pdf?download=true")

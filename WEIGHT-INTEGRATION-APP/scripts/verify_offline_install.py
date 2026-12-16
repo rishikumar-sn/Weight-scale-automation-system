@@ -33,6 +33,7 @@ def main():
         "models/packet/barcodescanner.onnx",
         "models/packet/IIFL_Packetscanner.onnx",
         "models/packet/manapuram_packet.onnx",
+        "models/packet/FEDbank_packet_scanner.onnx",
         "Classification/siglip2-base-patch32-256_vision_encoder.sim.onnx",
     ]
     for relative in paths:
@@ -52,7 +53,7 @@ def main():
         ("segmentation/testbed", TestbedSegmenter, 640),
         ("segmentation/essaetestbed", TestbedSegmenter, 960),
         ("segmentation/anomalies", ForeignObjectDetector, 960),
-        ("segmentation/thread", ThreadSegmenter, 960),
+        ("segmentation/thread", ThreadSegmenter, 640),
     ]:
         relative = f"models/{name}.xml"
         model = factory(ROOT / relative)

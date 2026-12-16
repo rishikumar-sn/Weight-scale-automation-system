@@ -49,12 +49,10 @@ class OCRReader:
                     if len(line) >= 2 and isinstance(line[1], (list, tuple)):
                         yield str(line[1][0]), float(line[1][1])
 
-    def quick_match(self, image, barcode):
-        """Accept the original crop only when it confidently confirms the barcode."""
-        if not barcode:
-            return None
+    def quick_read(self, image, *, region_ratio=OCR_REGION_RATIO, minimum_confidence=0.90):
+        """Read the original crop when it contains a confident identifier."""
         h = image.shape[0]
-        crop = image[int(h * OCR_REGION_RATIO[0]):int(h * OCR_REGION_RATIO[1])]
+        crop = image[int(h * region_ratio[0]):int(h * region_ratio[1])]
         if crop.size == 0:
             return None
         try:
@@ -67,7 +65,14 @@ class OCRReader:
             logging.exception("Quick OCR check failed")
             return None
         confidence, identifier = max(readings, default=(0.0, ""))
-        return (identifier, confidence, crop, crop, "original") if identifier == barcode and confidence >= 0.90 else None
+        return (identifier, confidence, crop, crop, "original") if identifier and confidence >= minimum_confidence else None
+
+    def quick_match(self, image, barcode):
+        """Accept the original crop only when it confidently confirms the barcode."""
+        if not barcode:
+            return None
+        reading = self.quick_read(image)
+        return reading if reading is not None and reading[0] == barcode else None
 
     def read(self, image, *, check_active=None):
         h = image.shape[0]

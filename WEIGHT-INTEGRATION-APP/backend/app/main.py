@@ -34,6 +34,7 @@ from .services.compression_service import ArtifactCompressionService
 from .services.report_service import GroupPhotoSummary, ReportService
 from .services.session_report import generate_session_report
 from .services.los_bridge import LOSBridge, inspection_checks, stage_result
+from .services.packet_scan_service import ACCEPTED_TARE_SCAN_STATUSES
 from .storage.repository import CaptureRepository, TarePacketConflict
 
 
@@ -482,8 +483,8 @@ def _prepare_los_result(job: dict[str, Any], session: dict[str, Any]) -> Path:
             "weight_g": capture["weight_g"],
             "captured_at": capture["captured_at"],
             "packet_id": capture["loan_packet"],
-            "barcode": packet["barcode"],
-            "printed_packet_number": packet["printed_packet_number"],
+            "barcode": packet.get("barcode"),
+            "printed_packet_number": packet.get("printed_packet_number"),
             "photo": photo,
             "station_pdf": "station_report",
         }
@@ -661,16 +662,17 @@ def confirm_los_tare_capture(mode: Literal["pledge", "release"], capture_id: str
         if capture is None or capture["id"] != capture_id:
             raise HTTPException(status_code=409, detail=f"Confirm the latest {mode} capture for this loan.")
         packet = capture["result"]["packet"]
-        numbers = (capture.get("los_verified_packet"), packet.get("barcode"), packet.get("printed_packet_number"))
+        number = capture.get("los_verified_packet")
         weight = capture["weight_g"]
         expected_packet = status.get("expected_packet_number")
-        if mode == "release" and (not expected_packet or numbers[0] != expected_packet):
+        if mode == "release" and (not expected_packet or number != expected_packet):
             raise HTTPException(status_code=422, detail="Release tare must match the original pledge packet.")
-        if packet["status"] != "MATCH" or any(not isinstance(number, str) or not number.strip() or len(number) > 160 for number in numbers):
-            raise HTTPException(status_code=422, detail="Recapture the packet until its barcode and printed number are verified.")
+        if (packet["status"] not in ACCEPTED_TARE_SCAN_STATUSES or not isinstance(number, str)
+                or not number.strip() or len(number) > 160 or number != packet.get("packet_number")):
+            raise HTTPException(status_code=422, detail="Recapture the packet to get a readable packet ID.")
         if weight is None or not isfinite(weight) or weight < 0:
             raise HTTPException(status_code=422, detail="Recapture the packet with a valid weight in grams.")
-        capture["loan_packet"] = numbers[0]
+        capture["loan_packet"] = number
         capture["updated_at"] = _timestamp()
         try:
             repository.save(capture)

@@ -24,17 +24,18 @@ def main():
     assert np.array_equal(local[5:, 10:], source[:45, :60])
     assert not np.any(project_thread_mask(source, (10, 10), 150, 100))
     # No detections must be a valid empty mask rather than an inference error.
-    tensor = np.zeros((1, 37, 1), np.float32)
-    proto = np.zeros((1, 32, 240, 240), np.float32)
+    tensor = np.zeros((1, 1, 38), np.float32)
+    proto = np.zeros((1, 32, 160, 160), np.float32)
     with patch.object(detector.session, 'run', return_value=[tensor, proto]):
         empty, _ = detector.detect(np.zeros((70, 120, 3), np.uint8))
         assert empty.shape == (70, 120) and not np.any(empty)
 
     # Duplicate boxes are suppressed while disconnected thread pieces survive.
-    tensor = np.zeros((1, 37, 3), np.float32)
-    tensor[0, :5, :] = np.array([[300, 302, 650], [400, 402, 500],
-                                [180, 180, 150], [120, 120, 150], [.9, .8, .85]])
-    tensor[0, 5, :] = 10
+    tensor = np.zeros((1, 3, 38), np.float32)
+    tensor[0, :, :6] = [[140, 225, 260, 305, .9, 0],
+                        [141, 226, 261, 306, .8, 0],
+                        [380, 280, 480, 380, .85, 0]]
+    tensor[0, :, 6] = 10
     proto[:, 0] = 1
     with patch.object(detector.session, 'run', return_value=[tensor, proto]):
         union, metadata = detector.detect(np.zeros((600, 900, 3), np.uint8))

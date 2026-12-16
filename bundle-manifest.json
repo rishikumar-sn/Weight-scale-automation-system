@@ -12,8 +12,8 @@
     "sha256": "802989c52b6298b1a63fa495790333a62c22857d91013637612e7e168736cc07"
   },
   "WEIGHT-INTEGRATION-APP/Classification/jewelry_classifier.py": {
-    "bytes": 40520,
-    "sha256": "db3bfec778834fbafa8fc855a970c6fe6aa237e0cac771f8651f70f8585917ce"
+    "bytes": 45671,
+    "sha256": "94733f015fd971bc6bc35f85d4ba9cd64de2997599a62b835bde4d73e17c2270"
   },
   "WEIGHT-INTEGRATION-APP/Classification/jewelry_correction_gallery.npz": {
     "bytes": 2594614,
@@ -24,12 +24,12 @@
     "sha256": "f042b2a4b1bf10d7d985e58302c5f93706c9605a41d22bc33cf3bb0c79288beb"
   },
   "WEIGHT-INTEGRATION-APP/Classification/jewelry_prompts.json": {
-    "bytes": 8046,
-    "sha256": "3be25a8c8cc0e12c0d30ad1e889d8050f76e817c78b3ee288c0f7d74e8395977"
+    "bytes": 9839,
+    "sha256": "5203f1c2b7d5f0ae4c226199e6a506e3d36ded951e6092023ff2203fc777cba6"
   },
   "WEIGHT-INTEGRATION-APP/Classification/jewelry_text_embeddings_cache.npz": {
-    "bytes": 46362,
-    "sha256": "432ebed256f122233bf18f29805bc1ca73f47ac41325bb216962c7836848084d"
+    "bytes": 62634,
+    "sha256": "186786bc8655ab1102b3ba309e3cb012a8a72d97f787ef9998a6048749a9bf7f"
   },
   "WEIGHT-INTEGRATION-APP/Classification/patch32_classifier.py": {
     "bytes": 607,
@@ -64,8 +64,8 @@
     "sha256": "fa127b58ff94ae5232dd0110863eac66cb500206deb1ffdb44e72c5baa252c82"
   },
   "WEIGHT-INTEGRATION-APP/README.md": {
-    "bytes": 22867,
-    "sha256": "1e161c094ae05c8d6d7217b09b4732cdd772325f1a129e456bb9ad6b67126106"
+    "bytes": 23047,
+    "sha256": "4b00592f1429e83911ffadfbe20fd144e44cd913ffb2b33988a565ae73eac224"
   },
   "WEIGHT-INTEGRATION-APP/README_LINUX.md": {
     "bytes": 12241,
@@ -92,8 +92,8 @@
     "sha256": "654bed91f94c92670c0cfc1e7c578729361afd460a2a2d16525012affdf44424"
   },
   "WEIGHT-INTEGRATION-APP/StoneDetection/median_stone_analysis.py": {
-    "bytes": 4109,
-    "sha256": "493cd1b82edcf3f7eecaa203328a53c8df25195e452a0c13aeec38427692ed7f"
+    "bytes": 4240,
+    "sha256": "75886fde1a22340f62d7b56177c22e7bd44d163eaf89251c51240324601632c4"
   },
   "WEIGHT-INTEGRATION-APP/StoneDetection/stone_analysis_v2.py": {
     "bytes": 88767,
@@ -148,8 +148,8 @@
     "sha256": "bcba4d33842b02b2cb8946370283efb57bf0b22a5af3b9fef29902f4439589ff"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/analysis/annotations.py": {
-    "bytes": 23737,
-    "sha256": "87645ddc2cfae88c952ee387af530b16b4b7b1e540c21b68b932c1f9301a0710"
+    "bytes": 23921,
+    "sha256": "32c38da809a763db9dd54c49efc10d69bbb9ee1e815b4caefc4397e26769b0e5"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/analysis/bangle_orientation.py": {
     "bytes": 3550,
@@ -171,6 +171,10 @@
     "bytes": 13317,
     "sha256": "bda7fbedfd0613ad7379c2b8081157c07c12899e11436cac483afb4c5034ee7d"
   },
+  "WEIGHT-INTEGRATION-APP/backend/app/analysis/idol_verification.py": {
+    "bytes": 2820,
+    "sha256": "144e362486aae64a4b127733f36bb4d5d5ab39f6530f379d8b0b5f663c4c4dcf"
+  },
   "WEIGHT-INTEGRATION-APP/backend/app/analysis/marker_continuity.py": {
     "bytes": 6626,
     "sha256": "db96d7c629bc42178dcd820c9df36897ccd29d25d3fd43a5d52b9efebf3a0f56"
@@ -188,8 +192,8 @@
     "sha256": "f63000b485af0122a961da1f5fa08f9fbe5719f1bd6aac13580ec08cf0c20100"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/analysis/rim_filter.py": {
-    "bytes": 17884,
-    "sha256": "8ac4f2332fad8c81baf1c97ab96de61e5c50d8a2840f7ce075eaaf71bd98e6a5"
+    "bytes": 25782,
+    "sha256": "a3ee900cada122bc171b8d922b4d37cbcfbb2a70e6a8acda5215dd065605a7c0"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/analysis/small_footprint.py": {
     "bytes": 3232,
@@ -200,16 +204,16 @@
     "sha256": "2feda4d3f221508ebfbfd262eb9205900e88adfd9c48e203125fc79f1d37a0e0"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/analysis/thread_classifier.py": {
-    "bytes": 3973,
-    "sha256": "7a0b20dc30a3fc4f104a8ab044b9b7dbbc15bd0dc7bda5813ecbb7ca23d21eba"
+    "bytes": 5186,
+    "sha256": "0688d2004c2d9153293b7ccb09265d96c8c78751bc574c7b084fb6532a42d17b"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/analysis/thread_segmentation.py": {
-    "bytes": 3125,
-    "sha256": "89faeb6d6a74417d9daca49766eb5d886e2288f0a8948ad856050431998d4ee4"
+    "bytes": 3039,
+    "sha256": "3ad6a1c22eede1e36ea21165a4c01653ea3109684226fffcd21b2041a9487c01"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/analysis/vision.py": {
-    "bytes": 19422,
-    "sha256": "9b05b901f569cbfb0dbb00f404f46bb9d2ec0344d9ee434222800e7b93395c7a"
+    "bytes": 21731,
+    "sha256": "61eb7fd932a8cc0b58fe33a708a6a6b9d458aea7207b3b2b173b239a200aded1"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/core/__init__.py": {
     "bytes": 48,
@@ -232,8 +236,8 @@
     "sha256": "628f2f1c210028e8873146d41476a31d9ce77d5606252058c949665c7923c91d"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/domain/schemas.py": {
-    "bytes": 3024,
-    "sha256": "fb40fff25c5f2a3d48df5a70f4f62f49d0c05f0de67454a9edbbbc9fcc18c124"
+    "bytes": 3035,
+    "sha256": "c8903d1f3ae3600b682ea6de4fd27ef074180247038886cfd4fef103244989c7"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/domain/weights.py": {
     "bytes": 5676,
@@ -272,20 +276,20 @@
     "sha256": "498e181c7376c71b57e21df7249a953ee7479438f3a8592f586f901d5feed920"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/main.py": {
-    "bytes": 42953,
-    "sha256": "51b166d6df5a3241f76613e86ba81f5091eef4f4237cfa19a4d22abed82b289c"
+    "bytes": 44766,
+    "sha256": "d2b26e6521048b0c1a8a27278f79bdfd285c3447cfd7482f4eff33e0a14eb237"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/packet_scanner/__init__.py": {
     "bytes": 40,
     "sha256": "e9381b97edc5f1ff7792d6965390c113fa4b45b0d0cca8a6bdc518bbba594b85"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/packet_scanner/barcode_reader.py": {
-    "bytes": 2610,
-    "sha256": "463597a4f4f6d31a57b589e5bf0a8468f33461a6ca6be955dc36732a5ebc4886"
+    "bytes": 5166,
+    "sha256": "079d78cdd4b4fe0cc32b1d8867d3b5278719eddba8e2bc62c4b131158deb8144"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/packet_scanner/config.py": {
-    "bytes": 608,
-    "sha256": "e1a91ed6b9e7f1b410185181121987a058ce0d1abd1965060ff95da73e473c2b"
+    "bytes": 769,
+    "sha256": "b8bae6b494343c7714abf6469f67a09cccca44ef8cf8533acc92d7f5c86f36d7"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/packet_scanner/detector.py": {
     "bytes": 3178,
@@ -304,16 +308,16 @@
     "sha256": "575cc28d857f56f8d5fd10fb09003efe1c9c4d048b0cf78d9f68984e00447980"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/packet_scanner/ocr_reader.py": {
-    "bytes": 4844,
-    "sha256": "8510eccfab5b3b4655ef54cce229897bf245fdb93d283fe13c6c8ec5763afbcb"
+    "bytes": 5133,
+    "sha256": "42ee29299beb9b908da30ed99280ad10583ee74841a5d415ee9d19a92a456f6e"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/packet_scanner/perspective.py": {
     "bytes": 817,
     "sha256": "89a5846967e84a83ff31c18d714361e4ad7cde1a8cdc106baf22f85c1de6dab7"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/packet_scanner/scanner.py": {
-    "bytes": 7886,
-    "sha256": "36e861125ee1dcd29d6a4bed54b039ec124193901fb540ea906ea4a56c8796c3"
+    "bytes": 10078,
+    "sha256": "50052c4b6b8bf54184dd427959fd585826aad998001d05572095c6241c4b3a3f"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/packet_scanner/validator.py": {
     "bytes": 368,
@@ -324,12 +328,12 @@
     "sha256": "ac74225afed0c30c874dafb9fa708dfeab2d64ebe9b488a345e7e3119a6092fa"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/services/analysis_service.py": {
-    "bytes": 91863,
-    "sha256": "77c8e5a2c7ddfbc6cb72656a6b626f7503a781ba2897e6d8796eac65cb55295f"
+    "bytes": 97662,
+    "sha256": "d22c27e0970d2c234637d3973a550058675bb9dd5d2c0f0d00884f37f0954788"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/services/capture_service.py": {
     "bytes": 19671,
-    "sha256": "18ff73d666f69f838fcf7646e01e031999db0a641497586ba78e4e3f57637226"
+    "sha256": "4a092e37624d59fe8064ad3a785c9ce82ffcf30d0d1ac1a16d4d0502c3b1c186"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/services/compression_service.py": {
     "bytes": 10528,
@@ -344,12 +348,12 @@
     "sha256": "706f950c4449cb898dab47c2e5e6baf3276f100e7df7e67dcc98db7198ae1702"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/services/packet_scan_service.py": {
-    "bytes": 3237,
-    "sha256": "2dcd95046a72973588a27d6ecabc3926e571d20fe41108c983d4223f7b9bae55"
+    "bytes": 3406,
+    "sha256": "4483aec422ab7c52d7c707daa16b60f87c5a4052e75394f651e3d6089c55cb99"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/services/report_service.py": {
-    "bytes": 38836,
-    "sha256": "9d41cc0b6602e10ec33bb295d2bae2a650dd383a263e3abe5cb6d3ff5766b06d"
+    "bytes": 38850,
+    "sha256": "eaf249daa0f33d5a8f49e892637814bcccb83744b99c98a24077e76244872ec1"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/services/session_report.py": {
     "bytes": 13807,
@@ -367,17 +371,17 @@
     "bytes": 2742,
     "sha256": "743450c50d5adee280d2a730b69beee34fdc2f840f4724da58232555deb5590d"
   },
-  "WEIGHT-INTEGRATION-APP/frontend/dist/assets/index-DBKRoWYn.js": {
-    "bytes": 251696,
-    "sha256": "2e5d3e72d0c53a7f958d7d4b8e47348a6787ec87e66b3c08b8eb731414478608"
+  "WEIGHT-INTEGRATION-APP/frontend/dist/assets/index-CO5gWegP.js": {
+    "bytes": 254133,
+    "sha256": "9ee54aa9cdeb3125e3d21f31f6b8b7284a9ed2467e2064d2adc901767830d889"
   },
-  "WEIGHT-INTEGRATION-APP/frontend/dist/assets/index-Db1gwqWH.css": {
-    "bytes": 29868,
-    "sha256": "1c48ed9b4a8b58d01b47e6b224b26469a01e6aa08042a235b008b784fc2f1579"
+  "WEIGHT-INTEGRATION-APP/frontend/dist/assets/index-DQ7djUSt.css": {
+    "bytes": 31734,
+    "sha256": "13047ab543804bfdd88a41b78fca93b227e6baebe7689d3baab438388bf4cfec"
   },
   "WEIGHT-INTEGRATION-APP/frontend/dist/index.html": {
     "bytes": 453,
-    "sha256": "580819c4d5f01a22d25c1e8bfa12cb0e658d04780be1bfa54371b24b4fdad8a6"
+    "sha256": "e362750c9a707340133730d21e1464b47a279727349c656d0ef5975ebb12c031"
   },
   "WEIGHT-INTEGRATION-APP/frontend/index.html": {
     "bytes": 355,
@@ -392,8 +396,8 @@
     "sha256": "5914b9f7d83b76e77b834bef85cbb960d2d34e118b5a03a88cee5e860d1adda5"
   },
   "WEIGHT-INTEGRATION-APP/frontend/src/App.tsx": {
-    "bytes": 83877,
-    "sha256": "44eaa05831beef4ded57252b67cede2061a960796d4d0143d918c5dbfe4cef4d"
+    "bytes": 88297,
+    "sha256": "cdbc82ff0fbe6b2bde2dd0210cab51b4a99203256ef0a13a26446877d687bb7d"
   },
   "WEIGHT-INTEGRATION-APP/frontend/src/main.tsx": {
     "bytes": 368,
@@ -479,6 +483,10 @@
     "bytes": 585,
     "sha256": "1cf027ca594fb3eeee3567d730d9d1fc7ccb7b3fec47c39ce9c9616b0a91c50e"
   },
+  "WEIGHT-INTEGRATION-APP/models/packet/FEDbank_packet_scanner.onnx": {
+    "bytes": 45834361,
+    "sha256": "59f158f3e83a0ffc614d99f432032fcdc99d20024a5bb14fb9eede95829c3440"
+  },
   "WEIGHT-INTEGRATION-APP/models/packet/IIFL_Packetscanner.onnx": {
     "bytes": 45801483,
     "sha256": "251bf56c7e88770922bb5415c2650fb8fad17b82e8d43df32bd0bbfcd162b812"
@@ -540,20 +548,20 @@
     "sha256": "f5db6d97ae63c63e94afad4071e095686a00ebdcd7a24d466404af4ee1a716c3"
   },
   "WEIGHT-INTEGRATION-APP/models/segmentation/thread.bin": {
-    "bytes": 10409160,
-    "sha256": "20cbd266f42fc6e72392a61488917d9f6bee34293144b075575dee68cf03c930"
+    "bytes": 10595576,
+    "sha256": "02a6f738f4f4521e4952dca929c97fe350eb2e0bac8bbb1f375bc6b5d64eb722"
   },
   "WEIGHT-INTEGRATION-APP/models/segmentation/thread.onnx.infer.json": {
     "bytes": 397,
     "sha256": "521a25a3646b12355c219413cb4797661ab88ab2e7dec3896567d8d37d42c351"
   },
   "WEIGHT-INTEGRATION-APP/models/segmentation/thread.xml": {
-    "bytes": 746104,
-    "sha256": "2f85dd28428e59d551cec08d70f05c447b81124f42563161554771240cece6e3"
+    "bytes": 929165,
+    "sha256": "7ddc50fde90bcad784be57d9d41133a5216128b06c1c32b00ebefe59e35cd4dd"
   },
   "WEIGHT-INTEGRATION-APP/models/segmentation/thread.yaml": {
-    "bytes": 571,
-    "sha256": "bc059277ddbafb1de539cf170a4c2154fc589351481e372a73317149a5b843fb"
+    "bytes": 557,
+    "sha256": "9e9465cb9eb5b8837bebacf3e235eac44a5889d4d86af9ef77b43c809d9442b3"
   },
   "WEIGHT-INTEGRATION-APP/offline/models/paddlex/official_models/PP-OCRv6_medium_det/.gitattributes": {
     "bytes": 1575,
@@ -736,12 +744,12 @@
     "sha256": "a41b634ad00214a9c9dedd7acb8559d05adc47263e30d700e826a0624e5334a0"
   },
   "WEIGHT-INTEGRATION-APP/scripts/verify_los_cancellation.py": {
-    "bytes": 19258,
-    "sha256": "3470fe5b75e2ead7c596627d72fae2d9a7179c1f903cccaa42710e9b5d68e87a"
+    "bytes": 29705,
+    "sha256": "491eb0c8b8910da9184d3fb6853acd6f95fa63f512786dcd81d1f1ce77e518c8"
   },
   "WEIGHT-INTEGRATION-APP/scripts/verify_offline_install.py": {
-    "bytes": 5208,
-    "sha256": "eca58f93a43304bc26bff1dbfd3e9b7043e0a7ec22617800190ba018e7dc59a7"
+    "bytes": 5261,
+    "sha256": "451da855c3309892d2773edbfb816469d7651666e5621a512e04deadd7650524"
   },
   "WEIGHT-INTEGRATION-APP/scripts/verify_open_ring_estimate.py": {
     "bytes": 6633,
@@ -764,8 +772,8 @@
     "sha256": "ac65622b9330b829b3d3bfa978de7e2100f03bec67ab8ca21f20572f34a87465"
   },
   "WEIGHT-INTEGRATION-APP/scripts/verify_session_workflow.py": {
-    "bytes": 13287,
-    "sha256": "0f8b302a7f5c04f43f3c53a0e50c00e45fb0a1762d645e2894fa8a8ba62cfc4b"
+    "bytes": 13970,
+    "sha256": "a512bde46c8c242f181c4e3d544408cf1b63d70b0639a6353cb6686ebbfd3e12"
   },
   "WEIGHT-INTEGRATION-APP/scripts/verify_seven_rings.py": {
     "bytes": 10505,
@@ -792,8 +800,8 @@
     "sha256": "797551de56cbb782c36a51e9bf43aba5ef95c40b2b6e9a8a212df83cee6bcbf1"
   },
   "WEIGHT-INTEGRATION-APP/scripts/verify_thread_segmentation.py": {
-    "bytes": 7726,
-    "sha256": "5647169ef12718d9501029893417e563b500cdedb1f321777e62459ef42eb2ae"
+    "bytes": 7737,
+    "sha256": "948d910c190a4a3042302927b9567ca5fdcb39d92d4f21f3de261b2dbd57c9aa"
   },
   "WEIGHT-INTEGRATION-APP/scripts/verify_weight_cap.py": {
     "bytes": 2908,

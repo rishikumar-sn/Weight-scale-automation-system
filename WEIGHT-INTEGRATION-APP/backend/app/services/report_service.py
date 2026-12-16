@@ -18,6 +18,7 @@ from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
 from reportlab.platypus import Image, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
+from ..packet_scanner.config import FED_BANK_PACKET_MODEL
 from ..analysis.vision import group_photo_outlines
 from ..core.config import PROJECT_ROOT
 from ..domain.weights import format_captured_weight, stone_estimation_enabled, weight_rows, weight_summary
@@ -158,9 +159,13 @@ class ReportService:
 
         top = px(290)
         number = str(packet.get("packet_number") or packet.get("barcode") or "Unavailable")
-        matched = packet.get("status") == "MATCH"
-        top = card(top, px(190) if matched else px(164), "PACKET NO.", number,
-                   note="barcode is matched" if matched else "")
+        code_label = "QR code" if packet.get("model") == FED_BANK_PACKET_MODEL else "Barcode"
+        note = {
+            "MATCH": f"{code_label} and printed ID match",
+            "BARCODE_ONLY": f"{code_label} only",
+            "OCR_ONLY": "Printed ID only",
+        }.get(packet.get("status"), "")
+        top = card(top, px(190) if note else px(164), "PACKET NO.", number, note=note)
         weight_text = format_captured_weight(state)
         top = card(top, px(164), "TARE WEIGHT", weight_text)
         try:

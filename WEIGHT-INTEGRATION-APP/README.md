@@ -223,16 +223,15 @@ instead of cutting off entries after the available space is filled.
 
 Tare captures use the same full-resolution processed camera frame as jewellery
 captures, including the active Windows or Linux exposure, rotation, flicker
-correction and averaging settings. Barcode verification is optional: the result
-image shows the packet number, with a small confirmation only when the barcode
-and printed packet ID match.
+correction and averaging settings. The result image confirms verification when
+the decoded barcode or QR code matches the printed packet ID.
 
 The packet scanner accepts the original 7- or 8-digit numbers and alphanumeric
 IDs of 7 to 32 characters, including separators `-`, `/`, `.`, and `_` (for
-example, `EKM9005L-00001659`). Barcode decoding, OCR and comparison use the same
+example, `EKM9005L-00001659`). Code decoding, OCR and comparison use the same
 validation. Letters, case, separators and leading zeros are preserved; OCR
 spacing and typographic dashes are normalized. A match requires independent
-barcode and OCR readings of the complete ID. Characters such as `O` and `0`
+code and OCR readings of the complete ID. Characters such as `O` and `0`
 are never substituted to force a match.
 
 Replay saved captures through the production detector and readers:
@@ -262,16 +261,19 @@ single jewel to run the detailed area, risk, and weight analysis.
 
 The **Tare Weight** tab supports pledge and release captures for eligible sessions. Each capture uses the
 camera frame and current scale reading, detects the packet label, reads the printed
-packet number with PaddleOCR, and decodes its Code128 barcode with ZXing.
-The barcode supplies the packet number whenever it can be read. The printed
-number is the fallback. If both readings fail, recapture the packet. Release
-tare still requires the selected packet number to match the saved pledge.
+packet number with PaddleOCR, and decodes its Code128 barcode or QR code.
+Pledge and release accept a packet ID from either reader. The result shows
+which reader supplied the ID and marks a match when both readings agree.
+Conflicting IDs require a new scan. Release also requires the packet ID to match
+the saved pledge. For LOS uploads, the server must accept the single-read
+result and a missing value for the unread field.
 
-In **Settings > Packet scanner**, choose **Embsys packet**, **IIFL packet**, or
-**Manapuram Packet**, then select **Apply packet model**. The next tare capture
+In **Settings > Packet scanner**, choose **Embsys packet**, **IIFL packet**,
+**Manapuram Packet**, or **FED Bank packet**, then select **Apply packet model**.
+FED Bank uses a QR code and compares its packet ID with the printed ID read by PaddleOCR. The next tare capture
 uses the applied model, and the backend loads that model again at startup.
 Existing installations default to Embsys. All models use the bundled PaddleOCR
-and barcode readers.
+and code readers.
 
 Packet OCR is limited to four CPU threads by default so a tare scan leaves
 capacity for the live camera. Set `PADDLE_PDX_CPU_NUM_THREADS` before starting

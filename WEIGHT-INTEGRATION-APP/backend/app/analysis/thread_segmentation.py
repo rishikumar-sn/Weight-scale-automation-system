@@ -7,11 +7,11 @@ from .testbed_segmentation import TestbedSegmenter
 
 
 class ThreadSegmenter(TestbedSegmenter):
-    """YOLO11s-seg on the raw full capture; retain all thread instances."""
+    """Thread segmentation on the raw full capture; retain all thread instances."""
 
     def __init__(self, model_path: str | Path) -> None:
         super().__init__(model_path, confidence_threshold=0.25, exclude_circle=False)
-        if self.names != {0: "Thread"} or (self.input_height, self.input_width) != (960, 960):
+        if self.names != {0: "Thread"} or self.input_height != self.input_width:
             raise RuntimeError(f"Unexpected thread model: {self.names}, {self.input_height}x{self.input_width}")
 
     def detect(self, image: np.ndarray) -> tuple[np.ndarray, dict]:
@@ -19,9 +19,7 @@ class ThreadSegmenter(TestbedSegmenter):
             raise ValueError("Thread detection requires the original full-frame BGR capture")
         tensor, transform = self._preprocess(image)
         outputs = self.session.run(None, {self.input_name: tensor})
-        if len(outputs) != 2:
-            raise RuntimeError("Thread model must return predictions and mask prototypes")
-        prediction, prototypes = outputs
+        prediction, prototypes = self._segmentation_outputs(outputs)
         if (prototypes.ndim != 4 or prediction.ndim != 3 or prediction.shape[0] != 1
                 or prediction.shape[1] != 5 + prototypes.shape[1]):
             raise RuntimeError(f"Unsupported thread outputs: {prediction.shape}, {prototypes.shape}")
@@ -44,7 +42,7 @@ class ThreadSegmenter(TestbedSegmenter):
                     union |= mask
                     confidences.append(float(row[4]))
         return union, {"model": self.model_path.name, "input_source": "raw_full_frame",
-                       "input_shape": list(image.shape), "imgsz": 960,
+                       "input_shape": list(image.shape), "imgsz": self.input_width,
                        "confidence_threshold": self.confidence_threshold,
                        "mask_threshold": self.mask_threshold, "confidences": confidences}
 

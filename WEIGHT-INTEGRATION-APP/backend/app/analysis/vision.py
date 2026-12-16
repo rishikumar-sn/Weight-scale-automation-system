@@ -323,6 +323,7 @@ def separate_jewellery_items(
     min_area_ratio: float = 0.00045,
     padding_px: int = 18,
     valid_area_mask: np.ndarray | None = None,
+    keep_boundary_strips_separate: bool = False,
 ) -> list[dict[str, Any]]:
     """Return spatially separated jewels from the shared Otsu foreground mask.
 
@@ -375,6 +376,7 @@ def separate_jewellery_items(
                 samples[index] = (y, x)
                 groups.setdefault(int(continuity_labels[y, x]), []).append(index)
         near_edge = cv2.dilate(band.astype(np.uint8), np.ones((25, 25), np.uint8))
+        _, _, tray_width, tray_height = cv2.boundingRect(valid)
         strand_labels = None
         for members in groups.values():
             # An ambiguous connection between several pieces can be the tray
@@ -388,6 +390,14 @@ def separate_jewellery_items(
                                   and area * 100 <= stats[large, cv2.CC_STAT_AREA]
                                   and np.count_nonzero(fragment & (near_edge > 0)) >= area * 0.5)
             if not tiny_edge_fragment:
+                if keep_boundary_strips_separate:
+                    _, _, fragment_width, fragment_height = stats[small, :4]
+                    at_edge = np.count_nonzero(fragment & (near_edge > 0)) >= area * 0.5
+                    if at_edge and (
+                        (fragment_width >= tray_width * 0.30 and fragment_width >= 8 * fragment_height)
+                        or (fragment_height >= tray_height * 0.30 and fragment_height >= 8 * fragment_width)
+                    ):
+                        continue
                 if strand_labels is None:
                     # The tray outline can connect large pieces in the general
                     # mask. Require continuous, locally dark gold-coloured

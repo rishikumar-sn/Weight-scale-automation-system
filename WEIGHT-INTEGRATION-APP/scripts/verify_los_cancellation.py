@@ -394,12 +394,20 @@ def verify(backend, los, root, physical):
     backend.los_bridge = station = bridge()
     job = los.assign("pledge")
     station._poll()
-    tare = read_capture(job)
+    with patch.object(backend.captures.packet_scanner, "scan", return_value={
+        **verified_packet(), "status": "BARCODE_ONLY", "printed_packet_number": None,
+        "message": "Used the QR code. The printed packet number could not be read.",
+    }):
+        tare = read_capture(job)
+    assert tare["result"]["packet"]["status"] == "BARCODE_ONLY"
     assert confirm(job, tare["id"]).status_code == 200
     station.start()
     try:
         wait_for(lambda: job["job_id"] in los.accepted and status()["phase"] == "idle")
         uploaded_tare_report(job, f"Pledge tare | {PACKET}")
+        manifest = json.loads(los.accepted[job["job_id"]][1]["manifest"])
+        assert manifest["packet_id"] == manifest["barcode"] == PACKET
+        assert manifest["verification_result"] == "BARCODE_ONLY" and manifest["printed_packet_number"] is None
         los.cancellation = {"job_id": job["job_id"]}
         checks = los.check_ins
         wait_for(lambda: los.check_ins > checks)
@@ -438,7 +446,12 @@ def verify(backend, los, root, physical):
     }):
         assert not capture(release).json()["packet_number"]
     report(release["loan_id"], 1, "Release tare captured\n\nPending")
-    release_capture = read_capture(release)
+    with patch.object(backend.captures.packet_scanner, "scan", return_value={
+        **verified_packet(), "status": "OCR_ONLY", "barcode": None,
+        "message": "Used the printed packet number. The QR code could not be read.",
+    }):
+        release_capture = read_capture(release)
+    assert release_capture["result"]["packet"]["status"] == "OCR_ONLY"
     report(release["loan_id"], 2, f"Pledge tare | {PACKET}", f"Release tare | {PACKET}",
            "Awaiting upload confirmation", "Release tare captured\n\n8 Dec 2026 · 12:00:31 PM",
            "Pledge tare to release tare\n\n00:00:31.000")
@@ -448,6 +461,9 @@ def verify(backend, los, root, physical):
     station._upload(backend._prepare_los_result(*station._result_source))
     report(release["loan_id"], 2, f"Pledge tare | {PACKET}", f"Release tare | {PACKET}")
     uploaded_tare_report(release, f"Pledge tare | {PACKET}", f"Release tare | {PACKET}")
+    manifest = json.loads(los.accepted[release["job_id"]][1]["manifest"])
+    assert manifest["packet_id"] == manifest["printed_packet_number"] == PACKET
+    assert manifest["verification_result"] == "OCR_ONLY" and manifest["barcode"] is None
 
     # Verify multipart retains real group files, timestamps, weight and the station PDF.
     backend.los_bridge = station = bridge()

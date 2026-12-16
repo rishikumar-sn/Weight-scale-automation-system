@@ -321,6 +321,9 @@ def render_capture_review(image: np.ndarray, state: dict, items: list[dict], *,
     labels, occupied = [], []
     for position, item in enumerate(items, 1):
         label = str((item.get("confirmed_label") if confirmed else item.get("predicted_label")) or "Unavailable")
+        subclass_name = (item.get("jewellery_subclass") or {}).get("display_name")
+        if label == "Other Gold Jewellery" and subclass_name:
+            label = f"{label} ({subclass_name})"
         index = item.get("index", position)
         labels.append((index, label))
         bbox = item.get("bbox") or {}

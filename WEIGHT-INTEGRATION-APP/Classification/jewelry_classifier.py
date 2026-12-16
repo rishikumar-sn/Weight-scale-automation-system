@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -35,6 +36,14 @@ SIMILARITY_SCALE = 100.0
 PROMPT_EXPANSION_VERSION = "compact-test-bed-v2"
 COMBINED_NECK_LABEL = "Chain / Necklace"
 OTHER_GOLD_LABEL = "Other Gold Jewellery"
+GOD_IDOL_SUBCLASS = "god_idol"
+OTHER_GOLD_PROMPT_GROUPS = ("other_gold_god_idol", "other_gold_nameplate_pendant")
+OTHER_GOLD_CONTROL_GROUPS = ("other_gold_ear_control", "other_gold_chain_control", "other_gold_coin_control")
+OTHER_GOLD_MIN_MARGIN = 0.04
+ROTATED_IDOL_MIN_MARGIN = 0.05
+ROTATED_IDOL_ENTRY_SIMILARITY = 0.065
+ROTATED_IDOL_MAX_CLASS_GAP = 0.06
+IDOL_PROMPT_GROUP = OTHER_GOLD_PROMPT_GROUPS[0]
 NOT_GOLD_LABEL = "Not Gold Jewelry"
 GALLERY_CLASS_THRESHOLDS = {
     "Bangle": 0.90,
@@ -114,6 +123,7 @@ class PredictionResult:
     model_label: str = ""
     model_confidence: float = 0.0
     decision_source: str = "siglip"
+    jewellery_subclass: dict[str, str] | None = None
 
 
 def _normalize_vector(vector: np.ndarray) -> np.ndarray:
@@ -315,6 +325,19 @@ class JewelryZeroShotClassifier:
             self.group_labels,
             self.group_embeddings,
         ) = self._load_or_build_text_embeddings()
+        self.other_gold_embeddings = {
+            label: embedding
+            for label, embedding in zip(self.group_labels, self.group_embeddings, strict=True)
+            if label in OTHER_GOLD_PROMPT_GROUPS + OTHER_GOLD_CONTROL_GROUPS
+        }
+        if self.other_gold_embeddings:
+            # Keep the existing category softmax and gold checks in their original prompt space.
+            legacy_indices = [
+                index for index, label in enumerate(self.group_labels)
+                if label not in self.other_gold_embeddings
+            ]
+            self.group_embeddings = self.group_embeddings[legacy_indices]
+            self.group_labels = [self.group_labels[index] for index in legacy_indices]
         self.group_index_by_label = {
             label: index for index, label in enumerate(self.group_labels)
         }
@@ -713,6 +736,70 @@ class JewelryZeroShotClassifier:
         similarity = image_embedding.flatten() @ self.group_embeddings[group_index].T
         return float(similarity)
 
+    def _idol_orientation_views(self, cropped: Image.Image) -> Iterator[Image.Image]:
+        """Align the silhouette's long axis vertically and try both ends up."""
+        y, x = np.nonzero(np.any(np.asarray(cropped) < 230, axis=2))
+        if len(x) < 15:
+            return
+        variance, axes = np.linalg.eigh(np.cov(np.stack((x, y))))
+        if variance[1] < 1.26 * variance[0]:
+            return
+        angle = float(np.degrees(np.arctan2(axes[1, 1], axes[0, 1])) - 90)
+        angle = (angle + 90) % 180 - 90
+        for offset in ((angle, angle + 180) if abs(angle) > 7 else (angle + 180,)):
+            rotated = cropped.rotate(offset, resample=Image.Resampling.BICUBIC,
+                                     expand=True, fillcolor="white")
+            yield self._crop_foreground(rotated)
+
+    def _other_gold_similarities(
+        self, image_embedding: np.ndarray, best_class_similarity: float,
+    ) -> tuple[dict[str, float], float]:
+        similarities = {
+            group: float(image_embedding @ embedding)
+            for group, embedding in self.other_gold_embeddings.items()
+        }
+        reference = max(
+            best_class_similarity,
+            max(self._group_similarity(image_embedding, group) for group in self.group_to_class_indices),
+            max(similarities[group] for group in OTHER_GOLD_CONTROL_GROUPS),
+        )
+        return similarities, reference
+
+    def _match_other_gold(
+        self, image_embedding: np.ndarray, best_class_similarity: float, cropped: Image.Image,
+    ) -> tuple[ScoreEntry, dict[str, str] | None] | None:
+        if len(self.other_gold_embeddings) != len(OTHER_GOLD_PROMPT_GROUPS + OTHER_GOLD_CONTROL_GROUPS):
+            return None
+        similarities, reference = self._other_gold_similarities(image_embedding, best_class_similarity)
+        candidate = max(OTHER_GOLD_PROMPT_GROUPS, key=similarities.__getitem__)
+        similarity = similarities[candidate]
+        margin = similarities[candidate] - reference
+        if margin < OTHER_GOLD_MIN_MARGIN:
+            original_idol_similarity = similarities[IDOL_PROMPT_GROUP]
+            if (original_idol_similarity < ROTATED_IDOL_ENTRY_SIMILARITY
+                    or original_idol_similarity < best_class_similarity - ROTATED_IDOL_MAX_CLASS_GAP):
+                return None
+            candidate = IDOL_PROMPT_GROUP
+            margin = ROTATED_IDOL_MIN_MARGIN
+            similarity = None
+            for rotated in self._idol_orientation_views(cropped):
+                embedding = self._embed_image(rotated)
+                best_class = float((embedding @ self.text_embeddings.T).max())
+                rotated_scores, rotated_reference = self._other_gold_similarities(embedding, best_class)
+                idol_score = rotated_scores[IDOL_PROMPT_GROUP]
+                rotated_reference = max(rotated_reference, rotated_scores["other_gold_nameplate_pendant"])
+                if idol_score - rotated_reference >= margin:
+                    margin = idol_score - rotated_reference
+                    similarity = idol_score
+            if similarity is None:
+                return None
+        confidence = float(torch.sigmoid(torch.tensor(margin * SIMILARITY_SCALE)))
+        subclass = (
+            {"id": GOD_IDOL_SUBCLASS, "display_name": "God Idol"}
+            if candidate == IDOL_PROMPT_GROUP else None
+        )
+        return ScoreEntry(OTHER_GOLD_LABEL, similarity, confidence), subclass
+
     def _gold_verification_scores(
         self,
         image_embedding: np.ndarray,
@@ -827,6 +914,7 @@ class JewelryZeroShotClassifier:
         ]
         scores.sort(key=lambda item: item.confidence, reverse=True)
         model_score = scores[0]
+        jewellery_subclass = None
 
         # 1. Always produce the standalone SigLIP category prediction first.
         # The broad gold/non-gold prompts are diagnostic only: saved history
@@ -856,6 +944,12 @@ class JewelryZeroShotClassifier:
             decision_source = "strong_non_jewelry"
             gold_reason = rejection_reason
         else:
+            other_gold = self._match_other_gold(merged_embedding, float(similarities.max()), cropped)
+            if other_gold is not None:
+                model_score, jewellery_subclass = other_gold
+                for score in scores:
+                    score.confidence *= 1.0 - model_score.confidence
+                scores.insert(0, model_score)
             base_label = model_score.label
             base_confidence = model_score.confidence
             decision_source = "siglip"
@@ -910,6 +1004,7 @@ class JewelryZeroShotClassifier:
             model_label=model_score.label,
             model_confidence=model_score.confidence,
             decision_source=decision_source,
+            jewellery_subclass=jewellery_subclass if final_label == OTHER_GOLD_LABEL else None,
         )
 
     def _compute_class_probabilities(

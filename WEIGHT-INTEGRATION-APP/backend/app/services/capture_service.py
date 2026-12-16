@@ -27,7 +27,7 @@ from ..analysis.testbed_segmentation import TestbedSegmenter
 from ..core.config import TESTBED_MODEL_PATHS
 from ..domain.weights import format_captured_weight
 from .compression_service import prioritize_capture
-from .packet_scan_service import PacketScanService
+from .packet_scan_service import ACCEPTED_TARE_SCAN_STATUSES, PacketScanService
 from .report_service import ReportService
 
 
@@ -403,17 +403,17 @@ class CaptureService:
             elif expected_packet is not None and number != expected_packet:
                 verification = f"Packet {number} differs from pledge packet {expected_packet}. Scan the pledge packet."
                 number = None
-            elif packet["status"] != "MATCH":
-                verification = packet["message"]
+            elif packet["status"] not in ACCEPTED_TARE_SCAN_STATUSES:
+                verification = "The scanned code and printed packet ID differ. Recapture the packet."
                 number = None
             else:
                 self.repository.check_tare_packet(loan_id, mode, number)
-                verification = f"Packet {number} verified for this session."
+                verification = packet["message"]
             state.update(loan_id=loan_id, loan_kind=mode, loan_packet=number, loan_verification=verification)
             if los_tare_job_id is not None:
                 state.update(
                     los_tare_job_id=los_tare_job_id,
-                    los_verified_packet=number if packet["status"] == "MATCH" else None,
+                    los_verified_packet=number,
                     loan_packet=None,
                 )
         state["paths"]["original"] = self._save(source_dir / "original.png", frame)

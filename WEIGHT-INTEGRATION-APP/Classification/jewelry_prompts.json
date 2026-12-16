@@ -1,5 +1,35 @@
 {
   "groups": {
+    "other_gold_god_idol": [
+      "a small freestanding gold statue of a Hindu deity on a rectangular pedestal",
+      "a golden god idol, a religious figurine standing or seated on a solid base",
+      "a miniature gold deity figurine, devotional sculpture on a plinth",
+      "a small cast yellow gold temple idol with a sculpted figure and a flat pedestal",
+      "a gold statuette of a Hindu god or goddess placed upright on a tabletop",
+      "a freestanding religious idol made of yellow gold with a sculpted figure on a stand"
+    ],
+    "other_gold_nameplate_pendant": [
+      "a single gold nameplate pendant with cursive letters and a small attachment loop",
+      "a loose gold name necklace charm spelling a name in script without an attached chain",
+      "a personalized gold nameplate pendant with a short row of connected lettering and end loops",
+      "a gold lettering pendant with a word in cursive and a small ring for attaching a necklace"
+    ],
+    "other_gold_ear_control": [
+      "a single gold earring with a curved ear wire or a post",
+      "a pair of gold dangling earrings or stud earrings on a white background",
+      "a gold jhumka earring with a bell dome and a hook or post",
+      "a single tiny gold nose pin or a gold nose ring"
+    ],
+    "other_gold_chain_control": [
+      "a complete gold necklace with a pendant attached to a long gold chain",
+      "a gold necklace with its continuous flexible chain loosely coiled on white",
+      "a gold chain necklace with a clasp and an attached gold charm"
+    ],
+    "other_gold_coin_control": [
+      "a round gold coin by itself with a stamped pattern and a solid rim",
+      "a flat circular gold coin without a hanging loop",
+      "a small rectangular gold bullion bar with stamped lettering"
+    ],
     "gold_verification": [
       "a piece of real gold jewelry on a white background, yellow gold color",
       "a gold ornament made of yellow gold metal, clearly gold colored",

@@ -17,6 +17,7 @@ MAX_STRIP_THICKNESS_MM = 3.0
 MAX_REGISTERED_STRIP_THICKNESS_MM = 4.0
 MIN_STRIP_ASPECT = 3.0
 SIGLIP_JEWELLERY_VETO_CONFIDENCE = 0.70
+MIN_RAIL_GRADIENT = 2.5
 
 
 def _tray_rail_trace(edges, bounds, xs, ys, scale):
@@ -67,6 +68,129 @@ def _tray_rail_trace(edges, bounds, xs, ys, scale):
     return {"matched": close_share >= 0.90 and maximum <= 4.5,
             "close_share": close_share,
             "maximum_distance_mm": maximum if np.isfinite(maximum) else None}
+
+
+def _tray_side_profiles(gray, bounds, scale):
+    """Register each side from two long edges before tracing its rounded ends."""
+    x, y, width, height = bounds
+    tolerance = 1.1 / scale
+    for axis, (image, start, cross, length, depth) in enumerate((
+        (gray, x, y, width, height), (gray.T, y, x, height, width),
+    )):
+        if length < 30:
+            continue
+        columns = np.arange(length)
+        centers = np.array([length // 4, 3 * length // 4])
+        half_window = length // 6
+        straight = slice(length // 10, 9 * length // 10)
+        corner = np.minimum(columns, length - 1 - columns) * scale < 10
+        values = image[:, start:start + length]
+        for side, sign in ((cross, 1), (cross + depth - 1, -1)):
+            radius = int(min(np.ceil(12 / scale), image.shape[0]))
+            offsets = np.arange(-radius, radius + 1)
+            rows = side + sign * offsets
+            in_frame = (rows >= 2) & (rows < image.shape[0] - 2)
+            offsets, rows = offsets[in_frame], rows[in_frame]
+            if not np.any(offsets >= 0):
+                continue
+            gradients = (values[rows + 2 * sign] - values[rows - 2 * sign]) / 4
+            # Positive gradients point from the shadow toward the bright tray.
+            medians = np.stack([np.median(gradients[:, c - half_window:c + half_window], axis=1)
+                                for c in centers])
+            inner_profile = np.where(offsets >= 0, medians, -np.inf)
+            inner = offsets[np.argmax(inner_profile, axis=1)]
+            gap_mm = (inner[:, None] - offsets) * scale
+            outer_profile = np.where((gap_mm >= 2.2) & (gap_mm <= 8.4), medians, -np.inf)
+            outer = offsets[np.argmax(outer_profile, axis=1)]
+            if min(inner_profile.max(axis=1).min(), outer_profile.max(axis=1).min()) < MIN_RAIL_GRADIENT:
+                continue
+            slope, outer_slope = ((edge[1] - edge[0]) / (centers[1] - centers[0]) for edge in (inner, outer))
+            if abs(slope) > 0.10 or abs(slope - outer_slope) > 0.023:
+                continue
+            inner_gap = offsets[:, None] - (inner[0] + slope * (columns - centers[0]))
+            outer_gap = offsets[:, None] - (outer[0] + outer_slope * (columns - centers[0]))
+            visible = gradients >= MIN_RAIL_GRADIENT
+            paired = (np.any(visible & (np.abs(inner_gap) <= tolerance), axis=0)
+                      & np.any(visible & (np.abs(outer_gap) <= tolerance), axis=0))
+            if np.mean(paired[straight]) < 0.65:
+                continue
+            search = (inner_gap >= -tolerance) & (inner_gap <= np.where(corner, 3.5 / scale, tolerance))
+            local_gradient = np.where(search, gradients, -np.inf)
+            edge = np.argmax(local_gradient, axis=0)
+            strength = local_gradient[edge, columns]
+            reference = np.median(inner_profile.max(axis=1))
+            # A dark object can create a much sharper edge over the rail.
+            maximum = reference * np.where(corner, 5, 2.5)
+            visible_edge = (strength >= MIN_RAIL_GRADIENT) & (strength <= maximum)
+            yield axis, start, side, sign, offsets[edge], visible_edge
+
+
+def _shadow_profile_match(image, start, side, sign, edge, visible, columns, offsets, scale):
+    """Compare the rim cross-section with visible rail just beyond the fragment."""
+    radius = int(3 / scale)
+    gap = int(1 / scale)
+    first, last = int(columns.min()), int(columns.max())
+    if gap >= radius or radius < 5:
+        return None
+    depth = np.arange(-radius, radius + 1)
+    run = np.arange(max(0, first - radius), min(len(edge), last + radius + 1))
+    rows = side + sign * (edge[run] + depth[:, None])
+    if rows.min() < 0 or rows.max() >= image.shape[0]:
+        return None
+    pixels = image[rows, start + run].astype(np.float32)
+    # Use the bright floor to compensate for lighting, retaining colour differences.
+    profiles = pixels - pixels[-5:].mean(axis=(0, 2), keepdims=True)
+    inside = (run >= first) & (run <= last)
+    for outside in (run < first - gap, run > last + gap):
+        if outside.sum() < radius - gap or np.mean(visible[run[outside]]) < 0.95:
+            continue
+        reference = np.median(profiles[:, outside], axis=1)
+        if np.ptp(reference.mean(axis=1)) < 40:
+            continue
+        errors = np.abs(profiles - reference[:, None]).mean(axis=(0, 2))
+        profile_share = float(np.mean(errors[inside] <= 12))
+        observed = pixels[radius + offsets, columns - run[0]]
+        expected = reference[radius + offsets]
+        delta = observed - expected
+        chroma_error = float(np.percentile(np.abs(delta - delta.mean(axis=1, keepdims=True)).max(axis=1), 99))
+        if profile_share >= 0.97 and chroma_error <= 11:
+            return {"profile_matching_share": profile_share, "chroma_error_p99": chroma_error}
+    return None
+
+
+def _rim_edge_trace(profiles, xs, ys, scale, frame=None):
+    """Require fragments to follow the observed inner edge along their length."""
+    for axis, start, side, sign, edge, visible in profiles:
+        along, across = (xs, ys) if axis == 0 else (ys, xs)
+        columns = along - start
+        first, last = int(columns.min()), int(columns.max())
+        if first < 0 or last >= len(edge) or (last - first) * scale < 4:
+            continue
+        # The rail must stay visible across the fragment, including gaps in its mask.
+        visibility = float(np.mean(visible[first:last + 1]))
+        if visibility < 0.95:
+            continue
+        offsets = sign * (across - side) - edge[columns]
+        distance = offsets * scale
+        evidence = {"axis": "horizontal" if axis == 0 else "vertical", "visible_share": visibility,
+                    "inward_extent_mm": float(distance.max())}
+        if frame is not None:
+            close_share = float(np.mean((distance >= -2.2) & (distance <= 1.1)))
+            if (close_share < 0.98 or np.mean(distance >= 0) < 0.05
+                    or distance.min() < -2.4 or distance.max() > 1.5):
+                continue
+            image = frame if axis == 0 else frame.transpose(1, 0, 2)
+            match = _shadow_profile_match(image, start, side, sign, edge, visible, columns, offsets, scale)
+            if match is not None:
+                return {**evidence, "close_share": close_share, **match}
+            continue
+        close_share = float(np.mean((distance >= -1.5) & (distance <= 1.1)))
+        # Require the fragment to reach the lighting transition, including
+        # when an unrelated strip runs parallel just outside that edge.
+        if (close_share >= 0.95 and np.mean(distance >= 0) >= 0.05
+                and distance.min() >= -2 and distance.max() <= 2.3):
+            return {**evidence, "close_share": close_share}
+    return None
 
 
 def _continuing_rim(item, outer, distance, scales, frame, origin, record, *, registered=False):
@@ -170,7 +294,8 @@ def _continuing_rim(item, outer, distance, scales, frame, origin, record, *, reg
 
 def rim_candidates(items: list[dict], check: dict, testbed_mask: np.ndarray | None,
                    calibration: dict | None, testbed: dict | None,
-                   original_frame: np.ndarray | None = None, origin: tuple = (0, 0)) -> dict:
+                   original_frame: np.ndarray | None = None, origin: tuple = (0, 0),
+                   *, trace_coloured_rail: bool = False) -> dict:
     """Find unsupported outer strips using neutral geometry or a visible rail.
 
     Use foreground pixels, not padded crop boxes. Fill internal mask holes so
@@ -229,6 +354,7 @@ def rim_candidates(items: list[dict], check: dict, testbed_mask: np.ndarray | No
                       and 0 <= fy < fy + fh <= original_frame.shape[0]
                       and (testbed.get("selection_validation") or {}).get("anchor") == "apriltag_and_circle")
     rail_edges = None
+    rail_profiles = None
     scale = float(scales.max())
     for index, (item, support) in enumerate(zip(items, presence["items"]), 1):
         record = {"source_component_index": index, "bbox": dict(item["bbox"]),
@@ -258,6 +384,20 @@ def rim_candidates(items: list[dict], check: dict, testbed_mask: np.ndarray | No
             record.update(candidate=True, reason="registered_outer_rim_profile")
             result["candidate_indices"].append(index)
             continue
+        if trace_coloured_rail and rail_available and values.min() > 0 and values.max() * scale <= 10:
+            _, hierarchy = cv2.findContours(mask, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_SIMPLE)
+            if hierarchy is None or not np.any(hierarchy[0, :, 3] >= 0):
+                if rail_profiles is None:
+                    gray = cv2.cvtColor(original_frame, cv2.COLOR_BGR2GRAY)
+                    gray = cv2.GaussianBlur(gray, (5, 5), 0).astype(np.float32)
+                    rail_profiles = list(_tray_side_profiles(gray, rail_bounds, scale))
+                ys, xs = np.nonzero(mask)
+                trace = _rim_edge_trace(rail_profiles, xs + x + origin[0], ys + y + origin[1],
+                                        scale, original_frame)
+                if trace is not None:
+                    record.update(candidate=True, reason="unsupported_tray_rail_shadow", rim_edge_trace=trace)
+                    result["candidate_indices"].append(index)
+                    continue
         if np.any(outer[y:y+h, x:x+w][mask > 0] == 0) or values.max() > band_px:
             # A coarse testbed polygon can span both edges of the physical lip.
             # A matched physical rail explains broad, neutral Otsu fragments.

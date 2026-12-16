@@ -18,6 +18,7 @@ from ..analysis.openvino_session import OpenVinoSession
 from ..analysis.annotations import (identify_result_image, jewel_reference,
                                     render_bead_evidence, render_capture_review)
 from ..analysis.small_footprint import small_footprint_fallback
+from ..analysis.idol_verification import pedestal_component, verify_idol_instance
 from ..analysis.bangle_orientation import detect_bangle_orientation
 from ..analysis.bangle_placement import check_bangle_placement, PLACEMENT_MESSAGE
 from ..analysis.beads import analyze_bead_detections, onnx_image_size, prepare_onnx_input
@@ -32,7 +33,9 @@ from ..analysis.component_presence import (
     component_presence_check, blocks_jewellery_labels, empty_classification, PRESENCE_MESSAGE,
 )
 from ..analysis.thread_segmentation import ThreadSegmenter, project_thread_mask
-from ..analysis.thread_classifier import JewelThreadClassifier, THREAD_ONLY_MESSAGE, EMPTY_TESTBED_MESSAGE
+from ..analysis.thread_classifier import (
+    EMPTY_TESTBED_MESSAGE, THREAD_ONLY_MESSAGE, JewelThreadClassifier, strong_jewellery_support,
+)
 from ..analysis.real_print import (RealPrintClassifier, blocks_real_print, PRINT_MESSAGE,
                                    PRINT_REVIEW_MESSAGE, PRINT_UNAVAILABLE_MESSAGE)
 from .compression_service import prioritize_capture
@@ -56,7 +59,7 @@ for module_path in (
         sys.path.insert(0, str(module_path))
 
 from Classification.jewelry_classifier import (  # noqa: E402
-    JewelryZeroShotClassifier, NOT_GOLD_LABEL, PredictionResult,
+    GOD_IDOL_SUBCLASS, JewelryZeroShotClassifier, NOT_GOLD_LABEL, PredictionResult,
 )
 from Classification.patch32_classifier import Patch32Classifier  # noqa: E402
 from Dimension.bangle_detector import detect_bangle, gold_bangle_mask  # noqa: E402
@@ -544,6 +547,54 @@ class AnalysisService:
                 item.update(passed=True, reason="supported_by_group_crop")
         presence["passed"] = bool(presence["items"]) and all(item["passed"] for item in presence["items"])
 
+    def _verify_idol_component(self, state: dict, component: dict) -> dict | None:
+        if not self._model_enabled(state, "real_print") or not self._model_enabled(state, "thread_only"):
+            return None
+        try:
+            classifier = self._get_classifier()
+            rgb = cv2.cvtColor(component["crop_bgr"], cv2.COLOR_BGR2RGB)
+            prediction = classifier.classify_image(Image.fromarray(rgb))
+            if (prediction.jewellery_subclass or {}).get("id") != GOD_IDOL_SUBCLASS:
+                return None
+            paths = state["paths"]
+            raw = cv2.imread(paths["original"])
+            testbed = cv2.imread(paths["testbed_source_mask"], cv2.IMREAD_GRAYSCALE)
+            if raw is None or testbed is None:
+                return None
+            rotation = int((state.get("settings_snapshot", {}).get("camera") or {}).get("rotation", 0))
+            return verify_idol_instance(
+                self._get_foreign_objects(), raw, testbed, source_bbox(state, component["bbox"]),
+                component["mask"], camera_rotation=rotation,
+            )
+        except Exception:
+            return None
+
+    def _disambiguate_idol_pedestals(self, state: dict, separated: list[dict], check: dict) -> None:
+        # Successful bar assignments use the existing bar review path.
+        retained, pedestals = [], []
+        for detection in check.get("recognized_objects", []):
+            index = pedestal_component(detection, check.get("jewellery_instances", []))
+            evidence = (self._verify_idol_component(state, separated[index - 1])
+                        if index is not None and 1 <= index <= len(separated) else None)
+            if evidence:
+                pedestals.append({"detection": detection, "verification": evidence})
+            else:
+                retained.append(detection)
+        if pedestals:
+            check["recognized_objects"] = retained
+            check["idol_pedestal_detections"] = pedestals
+
+    def _verify_unmatched_idols(self, state: dict, separated: list[dict], presence: dict) -> None:
+        if not any(item["passed"] for item in presence["items"]):
+            return
+        for item in presence["items"]:
+            if item["passed"]:
+                continue
+            evidence = self._verify_idol_component(state, separated[item["source_component_index"] - 1])
+            if evidence:
+                item.update(evidence, passed=True, reason="supported_by_idol_crop")
+        presence["passed"] = all(item["passed"] for item in presence["items"])
+
     def _check_bangle_placement(self, item: dict[str, Any], label: str) -> dict[str, Any]:
         if label_key(label) != "bangle":
             item.pop("placement_check", None)
@@ -587,15 +638,38 @@ class AnalysisService:
         item["bangle_orientation"] = evidence
         return route_for_label(label, bangle_orientation=evidence["orientation"])
 
+    def _idol_group_near_tray_edge(self, state: dict, separated: list[dict],
+                                  check: dict, valid_area_mask: np.ndarray | None) -> bool:
+        if valid_area_mask is None or len(separated) < 2 or not self._model_enabled(state, "rim_filter"):
+            return False
+        if not np.any(valid_area_mask):
+            return False
+        left, top, width, height = cv2.boundingRect(valid_area_mask)
+        edge_items = set()
+        for index, item in enumerate(separated, 1):
+            x, y, w, h = (item["bbox"][key] for key in ("x", "y", "w", "h"))
+            horizontal = w >= 0.30 * width and min(y - top, top + height - y - h) <= 0.04 * height
+            vertical = h >= 0.30 * height and min(x - left, left + width - x - w) <= 0.04 * width
+            if horizontal or vertical:
+                edge_items.add(index)
+        if not edge_items:
+            return False
+        supported = component_presence_check(check, len(separated))["items"]
+        return any(item["passed"] and item["source_component_index"] not in edge_items
+                   and self._verify_idol_component(state, separated[item["source_component_index"] - 1])
+                   for item in supported)
+
     def _exclude_verified_rim_strips(self, state: dict, separated: list[dict],
-                                    check: dict, testbed_mask: np.ndarray | None) -> tuple[list[dict], dict]:
+                                    check: dict, testbed_mask: np.ndarray | None, *,
+                                    trace_coloured_rail: bool = False) -> tuple[list[dict], dict]:
         original_path = (state.get("paths") or {}).get("original")
         original_frame = cv2.imread(str(original_path)) if original_path else None
         roi = (state.get("rois") or {}).get("processing") or {}
         # Read actual pixels beyond the white-backed working testbed crop.
         evidence = rim_candidates(separated, check, testbed_mask,
                                   state.get("calibration"), state.get("testbed"),
-                                  original_frame, (roi.get("x", 0), roi.get("y", 0)))
+                                  original_frame, (roi.get("x", 0), roi.get("y", 0)),
+                                  trace_coloured_rail=trace_coloured_rail)
         state["rim_edge_check"] = evidence
         ignored = set()
         for record in evidence["items"]:
@@ -641,27 +715,6 @@ class AnalysisService:
         retained = [index for index in range(1, len(separated) + 1) if index not in ignored]
         return ([separated[index - 1] for index in retained],
                 remap_component_check(check, retained))
-
-    def _recheck_ring_thread(self, image: np.ndarray, original: dict) -> dict:
-        # The model is sensitive to the orientation of a closed ring. Require
-        # agreement on both quarter turns before accepting an ambiguous crop.
-        model = self._get_jewel_thread()
-        rotated = [
-            model.classify(cv2.rotate(image, rotation))
-            for rotation in (cv2.ROTATE_90_CLOCKWISE, cv2.ROTATE_90_COUNTERCLOCKWISE)
-        ]
-        if all(check["label"] == "jewel_without_thread" and check["confidence"] >= 0.70
-               for check in rotated):
-            return {
-                **min(rotated, key=lambda check: check["confidence"]),
-                "input_source": "rotated_raw_item_crop",
-                "rotation_check": {
-                    "original": original,
-                    "clockwise": rotated[0],
-                    "counterclockwise": rotated[1],
-                },
-            }
-        return original
 
     @prioritize_capture
     def classify(self, capture_id: str, *, count_multiple_only: bool = False) -> dict[str, Any]:
@@ -760,6 +813,43 @@ class AnalysisService:
         # Explicit anomalies/placement remain authoritative and return above.
         # Exclude proven rim strips before thread/type classification. The
         # supported jewellery crops/masks are returned byte-for-byte unchanged.
+        trace_idol_rail = self._idol_group_near_tray_edge(state, separated, check, valid_area_mask)
+        if trace_idol_rail:
+            alternative = separate_jewellery_items(
+                image, mask,
+                min_area_px=int(settings.get("min_area_px", 350)),
+                min_area_ratio=float(settings.get("min_area_ratio", 0.00045)),
+                padding_px=int(settings.get("padding_px", 18)),
+                valid_area_mask=valid_area_mask, keep_boundary_strips_separate=True,
+            )
+            alternative, alternative_marker = resolve_marker_fragments(
+                image, alternative, original=cv2.imread(original_path) if original_path else None,
+                processing_roi=(state.get("rois") or {}).get("processing"),
+                tag_roi=(state.get("rois") or {}).get("working_apriltag"),
+                corners=(state.get("calibration") or {}).get("corners"),
+                valid_area_mask=valid_area_mask,
+            )
+            same_count_refined = (
+                len(alternative) == len(separated)
+                and any(new["bbox"] != old["bbox"] for new, old in zip(alternative, separated))
+                and all(0.95 * old["area_px"] <= new["area_px"] <= old["area_px"]
+                        for new, old in zip(alternative, separated))
+            )
+            if alternative_marker["passed"] and (len(alternative) > len(separated) or same_count_refined):
+                try:
+                    alternative_check = self._check_foreign_objects(state, alternative)
+                except Exception:
+                    alternative_check = {"passed": False}
+                if (alternative_check["passed"] and not blocks_jewellery_labels({"foreign_object_check": alternative_check})
+                        and alternative_check["placement_check"]["passed"]):
+                    separated, check = alternative, alternative_check
+                    state["marker_placement_check"] = alternative_marker
+                    state["foreground_components"] = [
+                        {"source_component_index": index, "bbox": item["bbox"],
+                         "source_bbox": source_bbox(state, item["bbox"])}
+                        for index, item in enumerate(separated, 1)
+                    ]
+        self._disambiguate_idol_pedestals(state, separated, check)
         if not assign_recognized_objects(check, separated):
             state["object_assignment_check"] = {"passed": False}
             return self._reject_unverified_capture(
@@ -767,7 +857,9 @@ class AnalysisService:
                 "A coin or bar could not be matched to one separate object. Keep objects well separated and recapture.",
             )
         if self._model_enabled(state, "rim_filter") and not check.get("skipped"):
-            separated, check = self._exclude_verified_rim_strips(state, separated, check, valid_area_mask)
+            separated, check = self._exclude_verified_rim_strips(
+                state, separated, check, valid_area_mask, trace_coloured_rail=trace_idol_rail,
+            )
         else:
             state["rim_edge_check"] = self._skipped_check()
         state["foreign_object_check"] = check
@@ -803,11 +895,13 @@ class AnalysisService:
             if item.get("recognized_object"):
                 result = self._skipped_check("coin_bar_detected_by_segmentation")
             elif self._model_enabled(state, "thread_only"):
-                result = self._get_jewel_thread().classify(item["raw_crop_bgr"])
+                model = self._get_jewel_thread()
+                result = model.classify(item["raw_crop_bgr"])
                 if (index in supported_indices and result["label"] == "thread_only"
                         and result["confidence"] <= 0.75
-                        and detect_bangle_orientation(item["mask"])["orientation"] == "flat"):
-                    result = self._recheck_ring_thread(item["raw_crop_bgr"], result)
+                        and (strong_jewellery_support(check.get("jewellery_instances", []), index)
+                             or detect_bangle_orientation(item["mask"])["orientation"] == "flat")):
+                    result = model.recheck_quarter_turns(item["raw_crop_bgr"], result)
             else:
                 result = self._skipped_check()
             thread_checks.append({
@@ -848,6 +942,8 @@ class AnalysisService:
             # Use crops for pieces missed alongside full-frame detections in a
             # group. A scene with no verified objects still requires recapture.
             self._verify_missed_group_components(state, separated, presence)
+        if not presence["passed"]:
+            self._verify_unmatched_idols(state, separated, presence)
         if not presence["passed"]:
             # Do not assign a type (or learn a correction) to a shadow/edge simply
             # because the category classifier must choose a jewellery class.
@@ -946,6 +1042,7 @@ class AnalysisService:
                 "thread_check": thread_checks[index - 1],
                 "real_print_check": print_check['items'][index - 1],
                 "model_label": prediction.model_label,
+                "jewellery_subclass": prediction.jewellery_subclass,
                 "model_confidence": float(prediction.model_confidence),
                 "decision_source": decision_source,
                 "classifier_label": prediction.label,

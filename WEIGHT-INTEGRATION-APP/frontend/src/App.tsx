@@ -727,7 +727,7 @@ export default function App() {
       if (captured.packet_number) {
         setHistoryVersion(version => version + 1);
         setMessage(assignedTare
-          ? "Review the verified packet and weight, then confirm upload."
+          ? "Review the packet ID and weight, then confirm upload."
           : `Accepted ${tareMode} tare for ${tareSession.session_id}. ${captured.packet_verification}`);
       } else {
         setMessage("Adjust the packet and try the scan again.");
@@ -886,7 +886,7 @@ export default function App() {
           setLoadedTareJobId(activeTareJobId);
           setError("");
           setMessage(result.capture?.packet_number
-            ? "Review the verified packet and weight, then confirm upload."
+            ? "Review the packet ID and weight, then confirm upload."
             : "Place the packet on the scale with its label visible.");
           return;
         }
@@ -1067,12 +1067,12 @@ export default function App() {
     : canFinish ? "Ready to finish"
     : captureDeviceStatus;
   const tareLabel = tareMode === "release" ? "Release" : "Pledge";
-  const tareVerified = Boolean(tareCapture?.packet_number);
-  const tareStatus = busy ? tareVerified ? "Confirming upload…" : "Checking packet…"
-    : tareVerified ? `${tareLabel} tare captured`
+  const tareAccepted = Boolean(tareCapture?.packet_number);
+  const tareStatus = busy ? tareAccepted ? "Confirming upload…" : "Checking packet…"
+    : tareAccepted ? `${tareLabel} tare captured`
     : tareCapture ? "Scan failed · retake required"
     : captureDeviceStatus;
-  const tareWeight = tareVerified ? tareCapture?.weight_g : weight;
+  const tareWeight = tareAccepted ? tareCapture?.weight_g : weight;
   const losAssignment = los?.phase === "uploading" ? "Uploading to LOS"
     : los?.phase === "cancelling" ? "Cancelling assignment" : "Assigned by LOS";
   const losTareLabel = los?.operation === "pledge" ? "Pledge tare" : los?.operation === "release" ? "Release tare" : null;
@@ -1231,6 +1231,7 @@ export default function App() {
                     <option value="embsys">Embsys packet</option>
                     <option value="iifl">IIFL packet</option>
                     <option value="manapuram">Manapuram Packet</option>
+                    <option value="fedbank">FED Bank packet</option>
                   </select>
                   <button className="primary" disabled={settingsSaving || busy} onClick={savePacketModel}>{settingsSaving ? "Applying…" : "Apply packet model"}</button>
                 </> : settingsSection === "stones" ? <>
@@ -1501,7 +1502,7 @@ export default function App() {
                       identity={losLoanId ? `Loan ${losLoanId}` : `Session ${tareSession.session_id}`}
                       assignment={assignedTare ? losAssignment : undefined}
                       status={tareStatus}
-                      statusTone={busy ? undefined : tareVerified ? "success" : tareCapture ? "warning" : undefined}
+                      statusTone={busy ? undefined : tareAccepted ? "success" : tareCapture ? "warning" : undefined}
                       action={standalone && (
                         <button className="secondary sessionBackButton" disabled={busy} onClick={() => {
                           setTareSession(null); setTareCapture(null); setError(""); setMessage("");
@@ -1511,30 +1512,30 @@ export default function App() {
                     <section ref={tareCaptureCardRef} className="stationCaptureCard tareCaptureCard">
                       <div className="stationCaptureLead">
                         <div>
-                          <h2>{tareVerified ? `${tareLabel} tare details` : `Capture ${tareMode} tare`}</h2>
-                          {tareVerified ? (
-                            <p>Verified packet <strong>{tareCapture?.packet_number}</strong></p>
+                          <h2>{tareAccepted ? `${tareLabel} tare details` : `Capture ${tareMode} tare`}</h2>
+                          {tareAccepted ? (
+                            <p>Packet ID <strong>{tareCapture?.packet_number}</strong></p>
                           ) : (
                             <p>{tareCapture ? "Adjust the packet so the label is clear, then retake the photo." : "Place the packet on the scale with the label visible."}</p>
                           )}
-                          {!tareVerified && tareSession.packet_number && <p>Pledge packet <strong>{tareSession.packet_number}</strong></p>}
+                          {!tareAccepted && tareSession.packet_number && <p>Pledge packet <strong>{tareSession.packet_number}</strong></p>}
                         </div>
                         <div className="stationCaptureWeight">
-                          <span>{tareVerified ? "Captured weight" : "Live weight"}</span>
-                          <strong>{typeof tareWeight === "number" ? `${tareWeight.toFixed(weightPrecision)} ${tareVerified ? "g" : weightUnit}` : tareVerified ? "Unavailable" : "Waiting…"}</strong>
+                          <span>{tareAccepted ? "Captured weight" : "Live weight"}</span>
+                          <strong>{typeof tareWeight === "number" ? `${tareWeight.toFixed(weightPrecision)} ${tareAccepted ? "g" : weightUnit}` : tareAccepted ? "Unavailable" : "Waiting…"}</strong>
                         </div>
                       </div>
-                      {tareCapture && !tareVerified && tareCapture.packet_verification && (
+                      {tareCapture && !tareAccepted && tareCapture.packet_verification && (
                         <p className="itemWarning tareScanWarning" role="alert">{tareCapture.packet_verification}</p>
                       )}
-                      {!tareVerified && (
+                      {!tareAccepted && (
                         <div className="stationCaptureActions">
                           <button className="primary" onClick={() => captureTare()} disabled={scaleButtonCapture || busy || !cameraReady || !live.scale?.connected}>
                             {busy ? "Checking packet…" : scaleButtonCapture ? "Press the scale button" : tareCapture ? "Retake photo" : `Capture ${tareMode} tare`}
                           </button>
                         </div>
                       )}
-                      {assignedTare && tareVerified && (
+                      {assignedTare && tareAccepted && (
                         <div className="stationCaptureActions">
                           <button type="button" className="primary" disabled={busy} onClick={confirmTareUpload}>{busy ? "Confirming upload…" : "Confirm upload"}</button>
                           <button type="button" className="secondary" disabled={busy} onClick={() => {
@@ -1549,22 +1550,22 @@ export default function App() {
                       <section className="tareEvidence" aria-label="Tare capture evidence">
                         <ResultImage src={tareCapture.media?.evidence} alt={`${tareMode} tare packet`} label="Captured packet" />
                         <div className="tarePacketDetails">
-                          {!tareVerified && <span>Packet <strong>{tareCapture.result?.packet?.packet_number || "Not read"}</strong></span>}
+                          {!tareAccepted && <span>Packet <strong>{tareCapture.result?.packet?.packet_number || "Not read"}</strong></span>}
                           {tareCapture.result?.packet?.printed_packet_number !== undefined && (
                             <span>Printed packet <strong>{tareCapture.result?.packet?.printed_packet_number || "Not read"}</strong></span>
                           )}
-                          <span>Barcode <strong>{tareCapture.result?.packet?.barcode || "Not read"}</strong></span>
+                          <span>{tareCapture.result?.packet?.model === "fedbank" ? "QR code" : "Barcode"} <strong>{tareCapture.result?.packet?.barcode || "Not read"}</strong></span>
                           <span>Captured <CaptureTime value={tareCapture.captured_at} />
-                            {!tareVerified && typeof tareCapture.weight_g === "number" && ` · ${tareCapture.weight_g.toFixed(weightPrecision)} g`}
+                            {!tareAccepted && typeof tareCapture.weight_g === "number" && ` · ${tareCapture.weight_g.toFixed(weightPrecision)} g`}
                           </span>
-                          {tareVerified && <span>{tareCapture.packet_verification}</span>}
-                          {(tareCapture.media?.result_image || tareVerified) && (
+                          {tareAccepted && <span>{tareCapture.packet_verification}</span>}
+                          {(tareCapture.media?.result_image || tareAccepted) && (
                             <details className="tareExports">
                               <summary>Capture files</summary>
                               {tareCapture.media?.result_image && (
                                 <a className="secondary linkButton" href={`${tareCapture.media.result_image}?download=true`}>Download image</a>
                               )}
-                              {tareVerified && <PdfActions url={`/api/sessions/${tareSession.id}/report.pdf`} />}
+                              {tareAccepted && <PdfActions url={`/api/sessions/${tareSession.id}/report.pdf`} />}
                             </details>
                           )}
                         </div>

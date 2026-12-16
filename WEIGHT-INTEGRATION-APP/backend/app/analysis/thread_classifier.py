@@ -22,6 +22,16 @@ EMPTY_TESTBED_MESSAGE = (
 )
 
 
+def strong_jewellery_support(instances: list[dict], item_index: int) -> bool:
+    return any(
+        instance["confidence"] >= 0.90 and any(
+            match["component_index"] == item_index and match["component_share"] >= 0.90
+            for match in instance["component_overlaps"]
+        )
+        for instance in instances
+    )
+
+
 class JewelThreadClassifier:
     def __init__(self, model_path: Path) -> None:
         self.model_path = model_path
@@ -74,3 +84,22 @@ class JewelThreadClassifier:
                 "label": self.names[index], "confidence": float(scores[index]),
                 "passed": self.names[index] in {"jewel_with_thread", "jewel_without_thread"},
                 "scores": {self.names[i]: float(score) for i, score in enumerate(scores)}}
+
+    def recheck_quarter_turns(self, image: np.ndarray, original: dict) -> dict:
+        # Require both rotated views to independently agree before accepting the crop.
+        rotated = [
+            self.classify(cv2.rotate(image, rotation))
+            for rotation in (cv2.ROTATE_90_CLOCKWISE, cv2.ROTATE_90_COUNTERCLOCKWISE)
+        ]
+        if all(check["label"] == "jewel_without_thread" and check["confidence"] >= 0.70
+               for check in rotated):
+            return {
+                **min(rotated, key=lambda check: check["confidence"]),
+                "input_source": "rotated_raw_item_crop",
+                "rotation_check": {
+                    "original": original,
+                    "clockwise": rotated[0],
+                    "counterclockwise": rotated[1],
+                },
+            }
+        return original

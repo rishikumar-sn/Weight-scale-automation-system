@@ -3,7 +3,12 @@ from __future__ import annotations
 import os
 from threading import Lock
 
-from ..packet_scanner.config import BLUR_THRESHOLD, DETECTION_CONFIDENCE, NMS_IOU_THRESHOLD, PACKET_MODEL_PATHS
+from ..packet_scanner.config import (
+    BLUR_THRESHOLD, DETECTION_CONFIDENCE, FED_BANK_PACKET_MODEL, NMS_IOU_THRESHOLD, PACKET_MODEL_PATHS,
+)
+
+
+ACCEPTED_TARE_SCAN_STATUSES = frozenset({"MATCH", "BARCODE_ONLY", "OCR_ONLY"})
 
 
 class PacketScanService:
@@ -57,7 +62,8 @@ class PacketScanService:
             model = self._settings_store.get()["packet_scanner"]["model"]
             self._load(model)
             result = self._scanner.scan(
-                frame, DETECTION_CONFIDENCE, NMS_IOU_THRESHOLD, BLUR_THRESHOLD, check_active=check_active,
+                frame, DETECTION_CONFIDENCE, NMS_IOU_THRESHOLD, BLUR_THRESHOLD,
+                qr_code=model == FED_BANK_PACKET_MODEL, check_active=check_active,
             )
             return {
                 "status": result.status,

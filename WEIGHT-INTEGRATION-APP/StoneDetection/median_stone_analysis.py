@@ -18,9 +18,11 @@ def analyze_median_colors(original, jewel_mask, exclusion=None):
     size = (max(1, round(scale * width)), max(1, round(scale * height)))
     working = cv2.resize(original, size, interpolation=cv2.INTER_AREA) if scale < 1 else original
     allowed = jewel_mask.astype(bool)
+    display_mask = cv2.resize(allowed.astype(np.uint8), size, interpolation=cv2.INTER_NEAREST)
+    mask = display_mask
     if exclusion is not None:
         allowed &= exclusion == 0
-    mask = cv2.resize(allowed.astype(np.uint8), size, interpolation=cv2.INTER_NEAREST)
+        mask = cv2.resize(allowed.astype(np.uint8), size, interpolation=cv2.INTER_NEAREST)
     hsv = cv2.cvtColor(working, cv2.COLOR_BGR2HSV)
     gold = build_gold_mask(hsv, mask) > 0
     interior = cv2.erode(mask, KERNEL, borderType=cv2.BORDER_CONSTANT, borderValue=0) > 0
@@ -38,7 +40,7 @@ def analyze_median_colors(original, jewel_mask, exclusion=None):
     regions = []
     uncertain = np.count_nonzero(gold) < minimum and np.count_nonzero(mask) >= minimum
     overlay = working.copy()
-    overlay[mask == 0] = 255
+    overlay[display_mask == 0] = 255
     region_ids = sorted(range(1, len(stats)), key=lambda i: -stats[i, cv2.CC_STAT_AREA])
     for index in [i for i in region_ids if stats[i, cv2.CC_STAT_AREA] >= minimum][:MAX_REGIONS]:
         x, y, w, h, area = map(int, stats[index])
