@@ -45,11 +45,17 @@ class ScaleService:
         self._discarded = 0
         self._reading_id = 0
         self._capture_event_id = 0
+        self._connection_id = 0
+        self._zero_reading_id = None
+        self._weight_mode = None
+        self._stable = None
         self.on_reading = None
 
     def _invalidate(self, status: str, error: str = "") -> None:
         with self._lock:
             self._port_open = False
+            self._connection_id += 1
+            self._zero_reading_id = self._weight_mode = self._stable = None
             self._weight = None
             self._unit = None
             self._reading_time = None
@@ -185,6 +191,7 @@ class ScaleService:
                     raw = bytes(pending)
                     pending.clear()
                     unit = "g"
+                    mode = stable = None
                     if model == "essae_jx500":
                         match = ESSAE_WEIGHT_LINE.search(raw)
                         value = float(match.group(1)) if match else None
@@ -195,6 +202,9 @@ class ScaleService:
                         match = ACCET_WEIGHT_LINE.fullmatch(raw)
                         value = float(match.group(3) + match.group(4)) if match else None
                         unit = match.group(5).decode("ascii").lower() if match else ""
+                        if match:
+                            stable = match.group(1).upper() == b"ST"
+                            mode = "net" if match.group(2).upper() == b"NT" else "gross"
                         if value is not None and not math.isfinite(value):
                             value = None
                     else:
@@ -209,6 +219,9 @@ class ScaleService:
                         if self._reconnect.is_set() or self._stop.is_set():
                             return
                         self._reading_id += 1
+                        if unit == "g" and value == 0 and stable is not False:
+                            self._zero_reading_id = self._reading_id
+                        self._weight_mode, self._stable = mode, stable
                         self._weight = value
                         self._unit = unit
                         self._reading_time = now
@@ -216,10 +229,11 @@ class ScaleService:
                         self._raw = raw.decode("ascii", errors="ignore").strip()
                         self._status = "Scale connected"
                         self._error = ""
-                    if model == "accet_cg1003l" and self.on_reading:
+                    if self.on_reading:
                         self.on_reading(self.snapshot())
-                        with self._lock:
-                            self._capture_event_id = self._reading_id
+                        if model == "accet_cg1003l":
+                            with self._lock:
+                                self._capture_event_id = self._reading_id
                     if not remembered:
                         remembered = True
                         self._failed_ports.clear()
@@ -373,6 +387,10 @@ class ScaleService:
             return {
                 "connected": self._port_open if self._model == "accet_cg1003l" else fresh,
                 "reading_id": self._reading_id,
+                "connection_id": self._connection_id,
+                "zero_reading_id": self._zero_reading_id,
+                "weight_mode": self._weight_mode if fresh else None,
+                "stable": self._stable if fresh else None,
                 "capture_event_id": self._capture_event_id,
                 "capture_trigger": "scale_button" if self._model == "accet_cg1003l" else "software",
                 "status": status,

@@ -1,6 +1,6 @@
 {
   "platform": "windows",
-  "packages": 111,
+  "packages": 123,
   "errors": [],
   "scope": "Static wheel dependency closure; Linux execution still requires Ubuntu testing."
 }

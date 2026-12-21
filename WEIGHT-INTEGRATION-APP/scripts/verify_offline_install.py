@@ -90,6 +90,27 @@ def main():
     results = list(reader._items(image))
     print("Bundled OCR inference:", results, flush=True)
     assert results, "OCR produced no text on smoke-test image"
+    from contextlib import ExitStack
+    from backend.app.analysis.live_models import HandModel
+
+    with ExitStack() as resources:
+        hand_model = HandModel(resources)
+        assert hand_model.predict(np.zeros((480, 640, 3), dtype=np.uint8), 1) == []
+    print("Bundled hand-tracking model loaded and ran on CPU.", flush=True)
+    from tempfile import TemporaryDirectory
+    from backend.app.hardware.video_compression import MAX_VIDEO_BYTES, encode_video
+
+    with TemporaryDirectory() as temporary:
+        raw = Path(temporary) / "video.raw.avi"
+        final = Path(temporary) / "video.webm"
+        writer = cv2.VideoWriter(str(raw), cv2.VideoWriter_fourcc(*"MJPG"), 10, (320, 240))
+        assert writer.isOpened(), "Could not open the capture video writer"
+        for _ in range(10):
+            writer.write(np.zeros((240, 320, 3), dtype=np.uint8))
+        writer.release()
+        encode_video(raw, final)
+        assert 0 < final.stat().st_size < MAX_VIDEO_BYTES
+    print("Bundled AV1 encoder and decoder verified under the 200 KB limit.", flush=True)
     # Verify the entire backend import graph, without acquiring camera/scale.
     from backend.app.main import app
     assert app is not None
@@ -98,7 +119,7 @@ def main():
               "runtime_cache": os.environ["XDG_CACHE_HOME"],
               "ocr_model_paths": [str(OCR_MODEL_ROOT / name) for name in OCR_MODELS],
               "external_connections": BLOCKED_CONNECTIONS, "ocr": results, "onnx_models_loaded": paths,
-              "openvino_models_inferred": ir_paths,
+              "openvino_models_inferred": ir_paths, "hand_tracking_inferred": True, "av1_video_verified": True,
               "limits": "Camera, serial scale, complete captures and Linux system libraries require target-device testing."}
     if args.report:
         args.report.parent.mkdir(parents=True, exist_ok=True)

@@ -21,3 +21,10 @@ PyQt5>=5.15,<6
 # DirectShow power-line control for selectable camera anti-flicker methods.
 comtypes>=1.4,<2; sys_platform == "win32"
 pygrabber>=0.2,<1; sys_platform == "win32"
+
+# Hand-triggered jewellery capture sessions.
+mediapipe==1.2.3
+
+# Offline FFmpeg binaries for AV1 video compression and playback.
+imageio-ffmpeg==0.7.0; sys_platform != "win32"
+imageio-ffmpeg==0.8.2; sys_platform == "win32"

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import shutil
 import uuid
 import time
@@ -26,18 +27,26 @@ from ..analysis.vision import (
 from ..analysis.testbed_segmentation import TestbedSegmenter
 from ..core.config import TESTBED_MODEL_PATHS
 from ..domain.weights import format_captured_weight
+from .capture_session import CaptureSession
 from .compression_service import prioritize_capture
 from .packet_scan_service import ACCEPTED_TARE_SCAN_STATUSES, PacketScanService
 from .report_service import ReportService
 
 
+logger = logging.getLogger(__name__)
+
+
 class CaptureService:
-    def __init__(self, camera, scale, settings_store, repository, artifact_finalizer=None) -> None:
+    def __init__(self, camera, scale, settings_store, repository, artifact_finalizer=None, *, baseline_detector_factory=None) -> None:
         self.camera = camera
         self.scale = scale
         self.settings_store = settings_store
         self.repository = repository
         self.artifact_finalizer = artifact_finalizer
+        self.session = CaptureSession(camera, scale, repository, artifact_finalizer,
+                                      self._essae_video_platform_mask,
+                                      baseline_detector_factory=baseline_detector_factory)
+        self.review_lock = RLock()
         self.packet_scanner = PacketScanService(settings_store)
         self.reports = ReportService()
         self._testbed_segmenter: TestbedSegmenter | None = None
@@ -48,6 +57,9 @@ class CaptureService:
         self.scale.on_reading = self.record_scale_reading
 
     def record_scale_reading(self, reading: dict[str, Any]) -> None:
+        if reading.get("model") != "accet_cg1003l":
+            self.session.on_weight_reading(reading)
+            return
         # Freeze pixels in the serial reader, before UI polling or model inference.
         try:
             if reading.get("unit") != "g":
@@ -61,6 +73,9 @@ class CaptureService:
             self._scale_events[reading["reading_id"]] = event
             while len(self._scale_events) > 4:
                 self._scale_events.popitem(last=False)
+        # ACZET does not stream weight continuously, but an automatic session
+        # can react immediately to a new transmitted gram reading.
+        self.session.on_weight_reading(reading)
 
     def _capture_inputs(self, reading_id: int | None):
         settings = self.settings_store.get()
@@ -101,6 +116,25 @@ class CaptureService:
                 )
             self._testbed_model = model
             return self._testbed_segmenter
+
+    def _essae_video_platform_mask(self, frame: np.ndarray) -> np.ndarray:
+        settings = self.settings_store.get()
+        height, width = frame.shape[:2]
+        rois = settings["rois"]
+        tag = settings["apriltag"]
+        detected = detect_apriltag(
+            frame, roi_to_pixels(rois.get("apriltag"), width, height), int(tag["id"]),
+            float(tag["width_mm"]), float(tag["height_mm"]),
+        )
+        with self._testbed_lock:
+            testbed = self._get_testbed_segmenter("essae_jx500").segment(
+                frame, apriltag=detected,
+                guide=roi_to_pixels(rois.get("testbed_guide"), width, height),
+            )
+        mask = testbed.source_mask.copy()
+        tag_roi = apriltag_roi_from_detection(frame.shape, detected)
+        mask[marker_ignore_mask(frame.shape, tag_roi) > 0] = 0
+        return mask
 
     @prioritize_capture
     def apply_scale(self, model: str) -> dict[str, Any]:
@@ -199,11 +233,165 @@ class CaptureService:
         )
         return result
 
+    def recording_enabled(self) -> bool:
+        return self.settings_store.get().get("capture", {}).get("record_video", True)
+
+    def apply_recording(self, enabled: bool) -> dict[str, Any]:
+        with self.review_lock, self.session.lock:
+            if not enabled:
+                session = self.session.status()
+                if session and session.get("capture_id"):
+                    state = self.repository.get(session["capture_id"])
+                    if state and self.finish_review_recording(state):
+                        self.repository.save(state)
+                self.session.cancel()
+            return self.settings_store.update({"capture": {"record_video": enabled}})
+
+    def arm_for_loan(self, loan_id: int, *, operation="capture_jewellery", job_id=None):
+        """Automatically capture the session-start evidence when a loan is assigned."""
+        if not self.recording_enabled():
+            return None
+        with self.review_lock, self.session.lock:
+            current = self.session.status()
+            if (current and current.get("scope") == loan_id and current.get("operation") == operation
+                    and current.get("job_id") == job_id):
+                return current
+            if current:
+                self.close_recording()
+            try:
+                return self.session.start(scope=loan_id, automatic=True, operation=operation, job_id=job_id)
+            except Exception:
+                # The camera may still be starting. The next assignment poll retries;
+                # normal still-photo capture remains available.
+                logger.debug("Could not arm recording for loan %s", loan_id, exc_info=True)
+                return None
+
+    @prioritize_capture
+    def capture_without_baseline(self, reading_id=None, *, inputs=None, **capture_options):
+        """Start a recording from the actual photo if assignment-time arming was unavailable."""
+        with self.review_lock, self.session.lock:
+            inputs = inputs if inputs is not None else self._capture_inputs(reading_id)
+            self._jewellery_weight(inputs[2])
+            try:
+                session = self.session.resume_review(None, inputs[2])
+                session["scope"] = capture_options.get("loan_id")
+                self.session.ensure_recording(session, inputs[0], inputs[2])
+            except Exception:
+                logger.exception("Could not start optional capture video")
+                self.session.cancel()
+                return self.capture(inputs=inputs, **capture_options)
+            try:
+                state = self.capture(inputs=inputs, session=session, **capture_options)
+            except Exception:
+                self.session.cancel(session["id"], finished=True)
+                raise
+            self.session.remember_capture(session, state["id"])
+            return state
+
+    @prioritize_capture
+    def capture_in_session(self, session_id: str, reading_id: int | None = None, **capture_options) -> dict[str, Any]:
+        with self.review_lock:
+            with self.session.lock:
+                inputs = self._capture_inputs(reading_id)
+                self._jewellery_weight(inputs[2])
+                current = self.session.status()
+                automatic = current and current["id"] == session_id and current.get("automatic")
+                try:
+                    session = self.session.claim(session_id, inputs[1], inputs[2])
+                except RuntimeError:
+                    if not automatic:
+                        raise
+                    self.session.cancel(session_id, finished=True)
+                    return self.capture_without_baseline(inputs=inputs, **capture_options)
+            try:
+                self.session.ensure_recording(session, inputs[0], inputs[2])
+                state = self.capture(inputs=inputs, session=session, **capture_options)
+            except Exception:
+                self.session.cancel(session_id, finished=True)
+                raise
+            self.session.remember_capture(session, state["id"])
+            return state
+
+    @prioritize_capture
+    def recapture_for_review(self, capture_id: str, reading_id: int | None = None, **capture_options) -> dict[str, Any]:
+        with self.review_lock:
+            previous = (self.repository.get(capture_id) if capture_options.get("loan_id") is not None
+                        else self.repository.latest_in_run())
+            if not previous or previous["id"] != capture_id or previous["status"] not in ("captured", "awaiting_confirmation", "rejected"):
+                raise RuntimeError("Open the latest capture review before recapturing.")
+            inputs = self._capture_inputs(reading_id)
+            frame, _, reading = inputs
+            if self._jewellery_weight(reading) == 0:
+                raise RuntimeError("Place the jewellery on the scale before capturing.")
+            if not self.recording_enabled():
+                return self.capture(inputs=inputs, **capture_options)
+            session = self.session.resume_review(capture_id, reading)
+            session["scope"] = capture_options.get("loan_id")
+            try:
+                self.session.ensure_recording(session, frame, reading)
+                state = self.capture(inputs=inputs, session=session, **capture_options)
+            except Exception:
+                if not session.get("capture_id"):
+                    self.session.cancel(session["id"])
+                raise
+            self.session.remember_capture(session, state["id"])
+            return state
+
+    def finish_review_recording(self, state: dict[str, Any]) -> bool:
+        with self.session.lock:
+            session = self.session.review_for(state["id"])
+            if session is None:
+                return False
+            try:
+                if ("frame" in session and "pre_placement_check" not in state
+                        and state.get("weight") and state.get("settings_snapshot")):
+                    try:
+                        self.session.attach_baseline(state, session, None, state["weight"], None,
+                                                     state["settings_snapshot"])
+                    except Exception:
+                        logger.exception("Could not attach pre-placement evidence for %s", state["id"])
+                if "live_detections" not in session:
+                    self.session.finish_recording(session)
+                self.session.attach_recording(state, session)
+                if self.artifact_finalizer and state["paths"].get("video"):
+                    raw = Path(state["paths"]["video"]).with_name("video.raw.avi")
+                    self.artifact_finalizer.schedule_video(raw)
+            except Exception:
+                logger.exception("Could not save optional video evidence for %s", state["id"])
+                state.setdefault("live_detections", {})["recording_error"] = "Video evidence could not be finalized."
+            finally:
+                self.session.cancel(session["id"])
+            return True
+
+    def close_recording(self, scope=None):
+        with self.review_lock, self.session.lock:
+            current = self.session.status()
+            if not current or (scope is not None and current.get("scope") != scope):
+                return
+            if current.get("capture_id"):
+                state = self.repository.get(current["capture_id"])
+                if state and self.finish_review_recording(state):
+                    self.repository.save(state)
+            self.session.cancel(current["id"])
+
+    @staticmethod
+    def _jewellery_weight(scale_snapshot):
+        if scale_snapshot.get("model") != "accet_cg1003l" and scale_snapshot.get("unit") not in (None, "g"):
+            raise RuntimeError("ct capture is not allowed. Switch the scale to grams (g) and try again.")
+        weight = scale_snapshot.get("weight_g")
+        reading_age_ms = scale_snapshot.get("age_ms")
+        if (weight is None or reading_age_ms is None or float(reading_age_ms) > 3000
+                or not scale_snapshot.get("connected")):
+            raise RuntimeError(
+                "A current scale reading is not available. Check the USB scale and try again."
+            )
+        return weight
+
     @prioritize_capture
     def capture(self, reading_id: int | None = None, *, loan_id: int | None = None,
                 loan_kind: str | None = None, replaces: str | None = None,
-                defer_preparation: bool = False) -> dict[str, Any]:
-        frame, camera_snapshot, scale_snapshot = self._capture_inputs(reading_id)
+                defer_preparation: bool = False, inputs=None, session=None) -> dict[str, Any]:
+        frame, camera_snapshot, scale_snapshot = inputs if inputs is not None else self._capture_inputs(reading_id)
         captured_at = scale_snapshot.get("frame_captured_at")
         now = datetime.fromisoformat(captured_at) if captured_at else datetime.now().astimezone()
         if scale_snapshot.get("model") != "accet_cg1003l" and scale_snapshot.get("unit") not in (None, "g"):
@@ -258,7 +446,7 @@ class CaptureService:
             if replaces:
                 state["loan_replaces"] = replaces
         if not defer_preparation:
-            self._prepare(state, frame)
+            self._prepare(state, frame, session=session)
         return self.repository.save(state)
 
     @prioritize_capture
@@ -268,10 +456,11 @@ class CaptureService:
         frame = cv2.imread(state["paths"]["original"])
         if frame is None:
             raise RuntimeError("The captured photo is unavailable. Please recapture.")
-        self._prepare(state, frame)
+        with self.session.lock:
+            self._prepare(state, frame, session=self.session.review_for(state["id"]))
         self.repository.save(state)
 
-    def _prepare(self, state: dict[str, Any], frame: np.ndarray) -> None:
+    def _prepare(self, state: dict[str, Any], frame: np.ndarray, *, session=None) -> None:
         source_dir = Path(state["paths"]["original"]).parent
         settings = state["settings_snapshot"]
         height, width = frame.shape[:2]
@@ -339,17 +528,85 @@ class CaptureService:
             },
             "calibration": calibration,
         })
+        if session is not None and "frame" in session:
+            self.session.attach_baseline(state, session, testbed, state["weight"], effective_apriltag_roi, settings)
+
+    def _begin_tare_recording(self, mode, loan_id, job_id, inputs):
+        if not self.recording_enabled():
+            return None
+        frame, camera, reading = inputs
+        if reading.get("model") is None or reading.get("reading_id") is None:
+            return None
+        with self.review_lock, self.session.lock:
+            current = self.session.status()
+            if current and (current.get("scope"), current.get("operation"), current.get("job_id")) != (
+                loan_id, mode, job_id,
+            ):
+                return None
+            if current and current.get("capture_id"):
+                previous = self.repository.get(current["capture_id"])
+                if previous and self.finish_review_recording(previous):
+                    self.repository.save(previous)
+                current = None
+            try:
+                session = (self.session.claim(current["id"], camera, reading, finishing=False)
+                           if current else None)
+            except RuntimeError:
+                self.session.cancel(current["id"], finished=True)
+                session = None
+            if session is None:
+                session = self.session.resume_review(None, reading)
+                session.update(scope=loan_id, operation=mode, job_id=job_id)
+            try:
+                self.session.ensure_recording(session, frame, reading)
+                return session
+            except Exception:
+                logger.exception("Could not start optional tare video")
+                self.session.cancel(session["id"], finished=True)
+                return None
+
+    def attach_tare_review(self, state, recording, *, finalize=False):
+        if recording is None:
+            return
+        with self.review_lock, self.session.lock:
+            self.session.remember_capture(recording, state["id"])
+            if finalize:
+                self.finish_review_recording(state)
 
     @prioritize_capture
     def capture_tare(self, mode: str, reading_id: int | None = None, *,
                      loan_id: int | None = None, expected_packet: str | None = None,
                      los_tare_job_id: str | None = None, check_active=None,
                      save_capture=None) -> dict[str, Any]:
+        inputs = self._capture_inputs(reading_id)
+        self._jewellery_weight(inputs[2])
+        if check_active:
+            check_active()
+        try:
+            recording = self._begin_tare_recording(mode, loan_id, los_tare_job_id, inputs)
+        except Exception:
+            logger.exception("Could not prepare optional tare recording")
+            recording = None
+        try:
+            return self._capture_tare(
+                mode, inputs, loan_id=loan_id, expected_packet=expected_packet,
+                los_tare_job_id=los_tare_job_id, check_active=check_active,
+                save_capture=save_capture, recording=recording,
+            )
+        except Exception:
+            if recording is not None:
+                self.session.cancel(recording["id"], finished=True)
+            raise
+
+    def _capture_tare(self, mode: str, inputs, *,
+                     loan_id: int | None = None, expected_packet: str | None = None,
+                     los_tare_job_id: str | None = None, check_active=None,
+                     save_capture=None, recording=None) -> dict[str, Any]:
         """Save a packet tare image and scale reading without requiring an AprilTag."""
         if mode not in {"pledge", "release"}:
             raise ValueError("Tare mode must be pledge or release")
 
-        frame, camera_snapshot, scale_snapshot = self._capture_inputs(reading_id)
+        frame, camera_snapshot, scale_snapshot = inputs
         captured_at = scale_snapshot.get("frame_captured_at")
         now = datetime.fromisoformat(captured_at) if captured_at else datetime.now().astimezone()
         if scale_snapshot.get("model") != "accet_cg1003l" and scale_snapshot.get("unit") not in (None, "g"):
@@ -383,6 +640,7 @@ class CaptureService:
             "weight_g": float(weight),
             "weight": scale_snapshot,
             "camera": camera_snapshot,
+            "settings_snapshot": self.settings_store.get(),
             "paths": {},
             "classification": {},
             "route": {},
@@ -421,7 +679,11 @@ class CaptureService:
         self.reports.generate_tare_result_image(state).save(evidence_path)
         state["paths"]["evidence"] = str(evidence_path)
         try:
-            (save_capture or self.repository.save)(state)
+            if save_capture:
+                save_capture(state, recording)
+            else:
+                self.attach_tare_review(state, recording, finalize=True)
+                self.repository.save(state)
         except Exception:
             if not self.repository.manifest_path(capture_id).exists():
                 shutil.rmtree(source_dir.parent, ignore_errors=True)

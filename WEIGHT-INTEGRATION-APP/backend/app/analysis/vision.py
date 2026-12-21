@@ -227,10 +227,12 @@ def _score(mask: np.ndarray) -> float:
     return max(inner) + len(inner) * 250 - (max(border, default=0) * 0.75) - (binary.size * ratio if ratio > 0.45 else 0)
 
 
-def build_jewellery_mask(image: np.ndarray, erase_mask: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray]:
+def build_jewellery_mask(image: np.ndarray, erase_mask: np.ndarray | None = None, *,
+                         adaptive_only: bool = False) -> tuple[np.ndarray, np.ndarray]:
     corners = [image[0, 0], image[0, -1], image[-1, 0], image[-1, -1]]
     preferred_white = float(np.mean([item.mean() for item in corners])) > 180
-    masks = [_threshold(image, preferred_white), _threshold(image, not preferred_white)]
+    masks = ([_threshold(image, False)] if adaptive_only
+             else [_threshold(image, preferred_white), _threshold(image, not preferred_white)])
     padded_erase: np.ndarray | None = None
     if erase_mask is not None:
         padded_erase = cv2.dilate(
@@ -323,7 +325,6 @@ def separate_jewellery_items(
     min_area_ratio: float = 0.00045,
     padding_px: int = 18,
     valid_area_mask: np.ndarray | None = None,
-    keep_boundary_strips_separate: bool = False,
 ) -> list[dict[str, Any]]:
     """Return spatially separated jewels from the shared Otsu foreground mask.
 
@@ -386,18 +387,19 @@ def separate_jewellery_items(
             small, large = sorted(members, key=lambda i: stats[i, cv2.CC_STAT_AREA])
             area = int(stats[small, cv2.CC_STAT_AREA])
             fragment = labels == small
+            at_edge = np.count_nonzero(fragment & (near_edge > 0)) >= area * 0.5
             tiny_edge_fragment = (area <= minimum * 2
                                   and area * 100 <= stats[large, cv2.CC_STAT_AREA]
-                                  and np.count_nonzero(fragment & (near_edge > 0)) >= area * 0.5)
+                                  and at_edge)
             if not tiny_edge_fragment:
-                if keep_boundary_strips_separate:
-                    _, _, fragment_width, fragment_height = stats[small, :4]
-                    at_edge = np.count_nonzero(fragment & (near_edge > 0)) >= area * 0.5
-                    if at_edge and (
-                        (fragment_width >= tray_width * 0.30 and fragment_width >= 8 * fragment_height)
-                        or (fragment_height >= tray_height * 0.30 and fragment_height >= 8 * fragment_width)
-                    ):
-                        continue
+                _, _, fragment_width, fragment_height = stats[small, :4]
+                # A long, thin rail fragment can share the colour of gold in
+                # shadow. Keep it separate so the rim filter can verify it.
+                if at_edge and (
+                    (fragment_width >= tray_width * 0.30 and fragment_width >= 8 * fragment_height)
+                    or (fragment_height >= tray_height * 0.30 and fragment_height >= 8 * fragment_width)
+                ):
+                    continue
                 if strand_labels is None:
                     # The tray outline can connect large pieces in the general
                     # mask. Require continuous, locally dark gold-coloured
@@ -458,6 +460,52 @@ def separate_jewellery_items(
     # Stable reading order makes item numbers repeatable across runs.
     items.sort(key=lambda item: (item["bbox"]["y"], item["bbox"]["x"]))
     return items
+
+
+def reconnect_jewellery_fragments(
+    image: np.ndarray, foreground: np.ndarray, first: dict, second: dict, scale: float,
+) -> dict | None:
+    """Recover a link lost during opening when the original image supports it."""
+    left, right = (item["bbox"] for item in (first, second))
+    x = min(left["x"], right["x"])
+    y = min(left["y"], right["y"])
+    x2 = max(left["x"] + left["w"], right["x"] + right["w"])
+    y2 = max(left["y"] + left["h"], right["y"] + right["h"])
+    source = image[y:y2, x:x2]
+    parts = []
+    for item in (first, second):
+        box = item["bbox"]
+        top, start = box["y"] - y, box["x"] - x
+        part = np.zeros(source.shape[:2], dtype=np.uint8)
+        part[top:top + box["h"], start:start + box["w"]] = item["mask"] > 0
+        parts.append(part > 0)
+    if np.any(parts[0] & parts[1]):
+        return None
+    distance = cv2.distanceTransform((~parts[0]).astype(np.uint8), cv2.DIST_L2, cv2.DIST_MASK_PRECISE)
+    if distance[parts[1]].min() * scale > 2:
+        return None
+
+    # Require both the pre-opening foreground and the warm metal pixels to
+    # connect the parts. A grey shadow in the pre-opening mask cannot join them.
+    warm = cv2.inRange(cv2.cvtColor(source, cv2.COLOR_BGR2HSV), (7, 40, 40), (48, 255, 255))
+    for pixels in (foreground[y:y2, x:x2], warm):
+        count, labels = cv2.connectedComponents((pixels > 0).astype(np.uint8), connectivity=8)
+        signatures = [np.bincount(labels[part], minlength=count)[1:] for part in parts]
+        if not np.any((signatures[0] >= 0.5 * parts[0].sum()) & (signatures[1] >= 0.5 * parts[1].sum())):
+            return None
+
+    # The link is evidence for ownership only. Keep exactly the original item
+    # pixels so the analysis never gains shadow or interpolated foreground.
+    union = parts[0] | parts[1]
+    isolated = np.full_like(source, 255)
+    isolated[union] = source[union]
+    return {
+        "bbox": {"x": x, "y": y, "w": x2 - x, "h": y2 - y},
+        "area_px": int(np.count_nonzero(union)),
+        "raw_crop_bgr": source.copy(),
+        "crop_bgr": isolated,
+        "mask": union.astype(np.uint8),
+    }
 
 
 def group_photo_outlines(image: np.ndarray, roi: dict, valid_mask: np.ndarray,

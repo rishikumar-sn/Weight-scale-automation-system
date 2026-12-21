@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 import re
 from contextlib import asynccontextmanager
@@ -9,10 +10,11 @@ from math import isfinite
 from pathlib import Path
 from threading import Lock, RLock
 from typing import Any, Literal
+from urllib.parse import quote
 
 from fastapi import BackgroundTasks, FastAPI, HTTPException, Query, Request, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.responses import FileResponse, HTMLResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
 from .core.config import (
@@ -22,10 +24,11 @@ from .core.config import (
     SESSIONS_DIR,
     SettingsStore,
 )
-from .domain.schemas import CameraFlickerSettings, CameraRotationSettings, ClassificationConfirmation, RoiSettings, ScaleSettings, PacketScannerSettings, ModelSettings, StoneAnalysisSettings, TareCaptureRequest, OpenSessionRequest
+from .domain.schemas import CameraFlickerSettings, CameraRotationSettings, ClassificationConfirmation, RoiSettings, ScaleSettings, PacketScannerSettings, ModelSettings, StoneAnalysisSettings, TareCaptureRequest, OpenSessionRequest, CaptureSettings
 from .domain.workflow import capture_piece_count, class_labels, group_photo_piece_count, is_group_photo
 from .hardware.camera import CameraService
 from .hardware.scale import ScaleService
+from .hardware.video_compression import playback_frames, playback_webm
 from .services.analysis_service import AnalysisService
 from .analysis.component_presence import blocks_jewellery_labels
 from .analysis.annotations import render_capture_review
@@ -33,7 +36,7 @@ from .services.capture_service import CaptureService
 from .services.compression_service import ArtifactCompressionService
 from .services.report_service import GroupPhotoSummary, ReportService
 from .services.session_report import generate_session_report
-from .services.los_bridge import LOSBridge, inspection_checks, stage_result
+from .services.los_bridge import LOSBridge, inspection_checks, stage_result, stage_video_result
 from .services.packet_scan_service import ACCEPTED_TARE_SCAN_STATUSES
 from .storage.repository import CaptureRepository, TarePacketConflict
 
@@ -91,6 +94,8 @@ def _artifact_urls(state: dict[str, Any]) -> dict[str, Any]:
     return {
         "original": url_for((state.get("paths") or {}).get("original")),
         "evidence": url_for((state.get("paths") or {}).get("evidence")),
+        "before_placement": url_for((state.get("paths") or {}).get("before_placement")),
+        "video": f"/api/captures/{capture_id}/video" if (state.get("paths") or {}).get("video") else None,
         "mask": url_for((state.get("paths") or {}).get("mask")),
         "dimensions": url_for((result.get("dimensions") or {}).get("image")),
         "beads": url_for((result.get("beads") or {}).get("image")),
@@ -143,6 +148,7 @@ def _frontend_entrypoint() -> str | None:
 async def lifespan(application: FastAPI):
     application.state.frontend_entrypoint = _frontend_entrypoint()
     repository.start_run()
+    artifact_compression.recover_videos()
     try:
         analysis.preload_models(settings_store.get())
         try:
@@ -159,6 +165,7 @@ async def lifespan(application: FastAPI):
         # Keep cleanup independent so one failure cannot block the other services.
         for name, cleanup in (
             ("LOS bridge", los_bridge.stop),
+            ("capture session", captures.close_recording),
             ("camera", camera.stop),
             ("scale", scale.stop),
             ("analysis", analysis.shutdown),
@@ -222,6 +229,7 @@ def live_state():
         "run_id": repository.run_id,
         "frontend_entrypoint": getattr(app.state, "frontend_entrypoint", None),
         "los": los_bridge.status(),
+        "capture_session": captures.session.status(),
         "camera": camera.status(),
         "scale": scale.snapshot(),
         "latest": _public_capture(latest) if latest else None,
@@ -233,8 +241,37 @@ def video():
     return StreamingResponse(camera.mjpeg(), media_type="multipart/x-mixed-replace; boundary=frame")
 
 
+@app.post("/api/capture-session", status_code=201)
+def start_capture_session(session_ref: int, automatic: bool = False):
+    with loan_lock:
+        session = _editable_loan(session_ref)
+        if automatic:
+            return _arm_recording_for_loan(session)
+        if _session_detail(session)["pending_capture"]:
+            raise HTTPException(status_code=409, detail="Finish or remove the current capture first.")
+        if not captures.recording_enabled():
+            raise HTTPException(status_code=409, detail="Video recording is disabled.")
+        current = captures.session.status()
+        if current and current["scope"] == session_ref:
+            return current
+        captures.close_recording()
+        try:
+            return captures.session.start(scope=session_ref, job_id=session.get("los_job_id"))
+        except RuntimeError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+
+@app.delete("/api/capture-session/{session_id}", status_code=204)
+def cancel_capture_session(session_id: str):
+    with loan_lock:
+        current = captures.session.status()
+        if current and current["id"] == session_id:
+            captures.close_recording(current["scope"])
+
+
 @app.post("/api/camera/reconnect", status_code=202)
 def reconnect_camera():
+    captures.close_recording()
     return {"ok": True, "camera": camera.request_reconnect()}
 
 
@@ -274,6 +311,12 @@ def set_stone_analysis(payload: StoneAnalysisSettings):
     return {"settings": settings_store.update({"stone_analysis": payload.model_dump()})}
 
 
+@app.put("/api/settings/capture")
+def set_capture_settings(payload: CaptureSettings):
+    with loan_lock:
+        return {"settings": captures.apply_recording(payload.record_video)}
+
+
 @app.put("/api/settings/models")
 def set_models(payload: ModelSettings):
     return {"settings": settings_store.update({"models": payload.model_dump()})}
@@ -281,6 +324,7 @@ def set_models(payload: ModelSettings):
 
 @app.put("/api/settings/scale")
 def save_scale(payload: ScaleSettings):
+    captures.close_recording()
     try:
         saved = captures.apply_scale(payload.model)
     except Exception as exc:
@@ -309,6 +353,7 @@ def save_rois(payload: RoiSettings):
 
 @app.put("/api/settings/camera/rotation")
 def save_camera_rotation(payload: CameraRotationSettings):
+    captures.close_recording()
     saved = settings_store.update_camera_rotation(payload.rotation)
     camera.set_rotation(saved["camera"]["rotation"])
     return {"settings": saved}
@@ -416,7 +461,9 @@ def _session_detail(session: dict[str, Any]) -> dict[str, Any]:
             "jewel_number": individual_count if jewellery and not group_photo else None,
             "label": (state.get("classification") or {}).get("confirmed_label") if jewellery else None,
             "has_warnings": any(item.get("errors") for item in ((state.get("result") or {}).get("items") or [])),
-            "media": _artifact_urls(state) if jewellery and session["jewellery_completed_at"] else None,
+            "pre_placement_check": state.get("pre_placement_check"),
+            "live_detections": state.get("live_detections"),
+            "media": _artifact_urls(state) if (jewellery and session["jewellery_completed_at"]) or not jewellery else None,
         })
     return {
         **_public_session(session), **accepted, "pending_capture": pending,
@@ -436,6 +483,26 @@ def _current_los_tare_capture(session_ref: int, mode: str, job_id: str) -> dict[
     return None
 
 
+def _arm_recording_for_loan(session: dict[str, Any]):
+    if session["jewellery_completed_at"] or session.get("los_revoked_at") or not captures.recording_enabled():
+        return None
+    current = captures.session.status()
+    if (current and current.get("scope") == session["id"] and current.get("operation") == "capture_jewellery"
+            and current.get("job_id") == session.get("los_job_id")):
+        return current
+    detail = _session_detail(session)
+    if detail["pending_capture"]:
+        return None
+    target = session.get("declared_piece_count")
+    if target is not None and detail["confirmed_individual_count"] > target:
+        return None
+    if session.get("los_job_id") and detail["group_capture_ready"] and sum(
+        row["additional_group"] for row in detail["captures"]
+    ) >= 20:
+        return None
+    return captures.arm_for_loan(session["id"], job_id=session.get("los_job_id"))
+
+
 def _open_los_session(job: dict[str, Any]) -> dict[str, Any]:
     with loan_lock:
         if job["operation"] == "capture_jewellery":
@@ -446,10 +513,12 @@ def _open_los_session(job: dict[str, Any]) -> dict[str, Any]:
                         and los_bridge.cancellation_confirmed(previous_job_id)):
                     # Older station builds saved the receipt without revoking the local session.
                     repository.revoke_los_jewellery(previous_job_id, _timestamp())
-            return repository.open_los_loan(
+            session = repository.open_los_loan(
                 job["loan_id"], _timestamp(), job["declared_piece_count"], job["job_id"],
                 los_loan_id=job.get("los_loan_id"),
             )
+            _arm_recording_for_loan(session)
+            return session
         session = repository.find_loan(job["loan_id"])
         if (
             session is None or session["loan_id"] != job["loan_id"]
@@ -464,7 +533,69 @@ def _open_los_session(job: dict[str, Any]) -> dict[str, Any]:
         capture = _current_los_tare_capture(session["id"], job["operation"], job["job_id"])
         if capture and capture.get("loan_packet"):
             session["confirmed_tare_capture"] = capture
+        elif not capture or not capture.get("los_verified_packet"):
+            captures.arm_for_loan(session["id"], operation=job["operation"], job_id=job["job_id"])
         return session
+
+
+def _compressed_capture_video(capture_id: str) -> Path:
+    folder = repository.session_dir(capture_id) / "capture"
+    webm = folder / "video.webm"
+    legacy = folder / "video.avi"
+    return webm if webm.is_file() or not legacy.is_file() else legacy
+
+
+def _los_video_link(job_id: str, field: str) -> str:
+    return f"{los_bridge.url.rstrip('/')}/reports/station-jobs/{job_id}/videos/{field}"
+
+
+def _los_video_references(session: dict, records: list, *, current_job=None, available=None) -> tuple[dict, dict, list]:
+    """Collect the delivered video associations across all jobs of this loan."""
+    outbox = DATABASE_PATH.parent / "los-outbox"
+    receipts = {}
+    references, urls, coverage = {}, {}, []
+    individual = group = 0
+    for row, state in records:
+        kind = row["loan_kind"]
+        if row["loan_removed_at"] or state["status"] != "complete":
+            continue
+        if kind in ("single", "group"):
+            job_id = session.get("los_job_id")
+            if is_group_photo(kind, state):
+                group += 1
+                field = f"group_{group}_video"
+            else:
+                individual += 1
+                field = f"item_{individual}_video"
+        elif kind in ("pledge", "release") and row["loan_packet"]:
+            job_id = state.get("los_tare_job_id", state.get("los_pledge_job_id"))
+            field = f"{kind}_photo_video"
+        else:
+            continue
+        if not job_id or not (state.get("paths") or {}).get("video"):
+            continue
+        if job_id not in receipts:
+            pending = outbox / f".video-pending-{job_id}.json"
+            accepted = (outbox / f".video-accepted-{job_id}").is_dir()
+            delivered = set()
+            try:
+                if pending.is_file():
+                    delivered = set(json.loads(pending.read_text()).get("delivered", []))
+            except (OSError, ValueError):
+                pass
+            if job_id == current_job:
+                delivered.update(available or ())
+            receipts[job_id] = accepted, delivered
+        accepted, delivered = receipts[job_id]
+        final = _compressed_capture_video(state["id"])
+        suffix = final.suffix if final.is_file() else Path(state["paths"]["video"]).suffix
+        references[state["id"]] = (f"Capture video attached in LOS: {field}{suffix}"
+                                  if accepted or field in delivered
+                                  else f"Capture video {field}{suffix} will be delivered separately after compression.")
+        if accepted or field in delivered:
+            urls[state["id"]] = _los_video_link(job_id, field)
+            coverage.append({"job_id": job_id, "video": field})
+    return references, urls, coverage
 
 
 def _prepare_los_result(job: dict[str, Any], session: dict[str, Any]) -> Path:
@@ -492,14 +623,21 @@ def _prepare_los_result(job: dict[str, Any], session: dict[str, Any]) -> Path:
         photos = {photo: Path(paths.get("evidence") or paths["original"])}
         records = list(_loan_records(session["id"]))
         with artifact_compression.activity():
-            pdf = generate_session_report(reports, _public_session(session), records, _timestamp())
-            return stage_result(outbox, job["job_id"], manifest, photos, pdf.getvalue())
+            references, urls, _ = _los_video_references(session, records)
+            pdf = generate_session_report(reports, _public_session(session), records, _timestamp(),
+                                          video_references=references, video_urls=urls)
+            entries = [{"capture_id": capture["id"], "photo": photo, "video": f"{photo}_video"}] if paths.get("video") else []
+            video_job = {"session": _public_session(_loan(session["id"])),
+                         "record_ids": [state["id"] for _, state in records],
+                         "videos": entries} if entries else None
+            return stage_result(outbox, job["job_id"], manifest, photos, pdf.getvalue(), video_job=video_job)
     session_ref = session["id"]
     records = list(_loan_records(session_ref))
     states = {state["id"]: state for _, state in records}
     detail = _session_detail(session)
     manifest = {"synthetic": False, "items": [], "group_photos": [], "station_pdf": "station_report"}
     photos = {}
+    video_entries = []
     with artifact_compression.activity():
         for capture in detail["captures"]:
             state = states[capture["id"]]
@@ -516,13 +654,64 @@ def _prepare_los_result(job: dict[str, Any], session: dict[str, Any]) -> Path:
                 manifest["items"].append(export)
             paths = state["paths"]
             photos[field] = Path(paths["original"] if group else (paths.get("evidence") or paths["original"]))
-        pdf = generate_session_report(reports, _public_session(session), records, session["jewellery_completed_at"])
-        return stage_result(outbox, job["job_id"], manifest, photos, pdf.getvalue())
+            if paths.get("video"):
+                video_entries.append({"capture_id": state["id"], "photo": field, "video": f"{field}_video"})
+        references = {entry["capture_id"]: "Video will be delivered separately after compression."
+                      for entry in video_entries}
+        pdf = generate_session_report(reports, _public_session(session), records, session["jewellery_completed_at"],
+                                      video_references=references)
+        video_job = {"session": _public_session(session), "record_ids": [state["id"] for _, state in records],
+                     "videos": video_entries} if video_entries else None
+        return stage_result(outbox, job["job_id"], manifest, photos, pdf.getvalue(), video_job=video_job)
+
+
+def _prepare_los_video_update(job_id: str, queued: dict) -> Path | None:
+    session = queued["session"]
+    original_records = set(queued["record_ids"])
+    records = [(row, state) for row, state in _loan_records(session["id"])
+               if state["id"] in original_records
+               or (row["loan_kind"] in ("pledge", "release") and row["loan_packet"]
+                   and not row["loan_removed_at"])]
+    report_stage = next((mode for mode in ("release", "pledge")
+                         if any(row["loan_kind"] == mode and row["loan_packet"]
+                                and not row["loan_removed_at"] for row, _ in records)), "jewellery")
+    delivered = set(queued.get("delivered", []))
+    videos, entries = {}, []
+    # Send ready recordings in bounded batches, even if other clips are still compressing.
+    for entry in queued["videos"]:
+        if entry["video"] in delivered:
+            continue
+        final = _compressed_capture_video(entry["capture_id"])
+        if final.is_file():
+            videos[entry["video"]] = final
+            entries.append({**entry, "format": final.suffix.lstrip(".")})
+        if len(entries) == 100:
+            break
+    if not entries:
+        return None
+    available = delivered | set(videos)
+    references, urls, coverage = _los_video_references(
+        _loan(session["id"]), records, current_job=job_id, available=available,
+    )
+    manifest = {"job_id": job_id, "videos": entries, "station_pdf": "station_report",
+                "report_revision": queued.get("report_revision", 1) + 1,
+                "report_stage": report_stage, "report_video_refs": coverage}
+    with artifact_compression.activity():
+        pdf = generate_session_report(reports, session, records, session["jewellery_completed_at"],
+                                      video_references=references, video_urls=urls)
+        return stage_video_result(DATABASE_PATH.parent / "los-outbox", job_id, manifest, videos, pdf.getvalue())
 
 
 def _cancel_los_capture(job_id: str) -> None:
     with loan_lock:
         cancelled_at = _timestamp()
+        current = captures.session.status()
+        if current and current.get("scope") is not None:
+            owner = repository.get_loan(current["scope"])
+            if current.get("job_id") == job_id or (
+                current.get("operation") == "capture_jewellery" and owner and owner.get("los_job_id") == job_id
+            ):
+                captures.close_recording(current["scope"])
         repository.revoke_los_jewellery(job_id, cancelled_at)
         repository.cancel_los_tare(job_id, cancelled_at)
 
@@ -530,6 +719,7 @@ def _cancel_los_capture(job_id: str) -> None:
 los_bridge = LOSBridge(
     DATABASE_PATH.parent / "los-outbox", _open_los_session, _prepare_los_result, _cancel_los_capture,
     sample_checks=lambda: inspection_checks(camera.status(), scale.snapshot()),
+    prepare_video_update=_prepare_los_video_update,
 )
 
 
@@ -540,6 +730,7 @@ def open_session(payload: OpenSessionRequest):
             raise HTTPException(status_code=409, detail="Start jewellery capture from EMBSYS LOS.")
         session = repository.open_loan(payload.session_id, _timestamp(), payload.declared_piece_count)
         _require_capture_access(session["id"], session)
+        _arm_recording_for_loan(session)
         return _session_detail(session)
 
 
@@ -551,11 +742,12 @@ def list_sessions(q: str = "", eligible: Literal["pledge", "release"] | None = N
 
 
 @app.get("/api/sessions/{session_ref}/report.pdf")
-def session_report(session_ref: int, download: bool = False):
+def session_report(session_ref: int, request: Request, download: bool = False):
     session = _loan(session_ref)
     records = list(_loan_records(session_ref))
     with artifact_compression.activity():
-        content = generate_session_report(reports, _public_session(session), records, _timestamp())
+        content = generate_session_report(reports, _public_session(session), records, _timestamp(),
+                                          video_base_url=str(request.base_url))
     disposition = "attachment" if download else "inline"
     return StreamingResponse(content, media_type="application/pdf", headers={
         "Content-Disposition": f'{disposition}; filename="session_{session_ref}.pdf"',
@@ -596,6 +788,7 @@ def finish_session(session_ref: int):
                     continue
                 if weight is None or not isfinite(weight) or weight < 0:
                     raise HTTPException(status_code=409, detail="Replace captures with an invalid recorded weight.")
+        captures.close_recording(session_ref)
         repository.finish_loan(session_ref, _timestamp())
         if session.get("los_job_id"):
             los_bridge.notify_finished(session["los_job_id"])
@@ -606,13 +799,19 @@ def finish_session(session_ref: int):
 def remove_session_capture(session_ref: int, capture_id: str):
     with loan_lock:
         _editable_loan(session_ref)
+        current = captures.session.status()
+        if current and current.get("capture_id") == capture_id:
+            captures.close_recording(session_ref)
         if not repository.remove_loan_capture(session_ref, capture_id, _timestamp()):
             raise HTTPException(status_code=409, detail="This capture cannot be removed.")
-        return _session_detail(_loan(session_ref))
+        session = _loan(session_ref)
+        _arm_recording_for_loan(session)
+        return _session_detail(session)
 
 
 @app.post("/api/captures")
-def create_capture(session_ref: int, reading_id: int | None = None, replaces: str | None = None):
+def create_capture(session_ref: int, reading_id: int | None = None, replaces: str | None = None,
+                   recording_session_id: str | None = None, review_id: str | None = None):
     try:
         with loan_lock:
             detail = _session_detail(_editable_loan(session_ref))
@@ -625,10 +824,31 @@ def create_capture(session_ref: int, reading_id: int | None = None, replaces: st
             kind = "group" if detail["group_capture_ready"] else "single"
             if los_bridge.enabled and kind == "group" and sum(row["additional_group"] for row in detail["captures"]) >= 20:
                 raise HTTPException(status_code=409, detail="The LOS accepts at most 20 group photos.")
-            captured = captures.capture(
-                reading_id=reading_id, loan_id=session_ref, loan_kind=kind,
-                replaces=pending["id"] if pending else None, defer_preparation=True,
-            )
+            options = dict(loan_id=session_ref, loan_kind=kind,
+                           replaces=pending["id"] if pending else None, defer_preparation=True)
+            current = captures.session.status()
+            if recording_session_id:
+                if not current or current["scope"] != session_ref or current["id"] != recording_session_id:
+                    raise HTTPException(status_code=409, detail="The recording session has changed.")
+                captured = captures.capture_in_session(recording_session_id, reading_id, **options)
+            elif (captures.recording_enabled() and current and current["scope"] == session_ref
+                  and current.get("operation") == "capture_jewellery" and not current["capture_id"]):
+                # The assignment already armed recording. The capture button only takes the photo.
+                captured = captures.capture_in_session(current["id"], reading_id, **options)
+            elif captures.recording_enabled() and (review_id or (pending and current and current["scope"] == session_ref)):
+                previous_id = review_id or pending["id"]
+                previous = repository.get(previous_id)
+                if not previous or previous.get("loan_id") != session_ref:
+                    raise HTTPException(status_code=409, detail="This review belongs to another session.")
+                captured = captures.recapture_for_review(previous_id, reading_id, **options)
+            elif captures.recording_enabled() and los_bridge.enabled:
+                # Assignment-time hardware readiness is optional; use the frozen capture
+                # frame as a recording fallback without inventing pre-placement evidence.
+                captures.close_recording()
+                captured = captures.capture_without_baseline(reading_id, **options)
+            else:
+                captures.close_recording()
+                captured = captures.capture(reading_id=reading_id, **options)
             return _public_capture(captured)
     except RuntimeError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
@@ -678,8 +898,26 @@ def confirm_los_tare_capture(mode: Literal["pledge", "release"], capture_id: str
             repository.save(capture)
         except TarePacketConflict as exc:
             raise HTTPException(status_code=409, detail=str(exc)) from exc
+        if captures.finish_review_recording(capture):
+            repository.save(capture)
         los_bridge.notify_finished(status["job_id"])
         return {"confirmed": True}
+
+
+@app.post("/api/tare-recording-session")
+def arm_tare_recording(session_ref: int, mode: Literal["pledge", "release"]):
+    with loan_lock:
+        if los_bridge.enabled:
+            status = _los_tare_assignment(mode)
+            if status["session_ref"] != session_ref:
+                raise HTTPException(status_code=409, detail="The LOS tare assignment has changed.")
+            return captures.arm_for_loan(session_ref, operation=mode, job_id=status["job_id"])
+        session = _loan(session_ref)
+        _require_capture_access(session_ref, session)
+        accepted = {row["loan_kind"] for row in repository.loan_captures(session_ref) if row["loan_packet"]}
+        if mode in accepted or (mode == "release" and "pledge" not in accepted):
+            return None
+        return captures.arm_for_loan(session_ref, operation=mode)
 
 
 @app.post("/api/tare-captures")
@@ -695,10 +933,13 @@ def create_tare_capture(payload: TareCaptureRequest, reading_id: int | None = No
                         raise HTTPException(status_code=409, detail="The LOS tare assignment has changed.")
                     return status
 
-                def save_tare(state):
+                def save_tare(state, recording):
                     with loan_lock:
                         require_assignment()
+                        captures.attach_tare_review(state, recording, finalize=not state.get("los_verified_packet"))
                         repository.save(state)
+                        if not state.get("los_verified_packet"):
+                            captures.arm_for_loan(payload.session_ref, operation=payload.mode, job_id=payload.job_id)
 
                 with loan_lock:
                     status = require_assignment()
@@ -769,7 +1010,12 @@ def check_item_type(capture_id: str):
             if state.get("loan_kind") == "group":
                 return pending
             captures.prepare_for_analysis(state)
-            return _public_capture(analysis.classify(capture_id, count_multiple_only=True))
+            classified = analysis.classify(capture_id, count_multiple_only=True)
+            if classified["status"] == "rejected":
+                if captures.finish_review_recording(classified):
+                    classified = repository.save(classified)
+                _arm_recording_for_loan(_loan(state["loan_id"]))
+            return _public_capture(classified)
     except KeyError as exc:
         raise HTTPException(status_code=404, detail="Capture not found") from exc
     except RuntimeError as exc:
@@ -812,14 +1058,22 @@ def _confirm_item_type(
                 if not pending or pending["id"] != capture_id:
                     raise HTTPException(status_code=409, detail="This capture is no longer awaiting confirmation.")
                 if state.get("loan_kind") == "group":
+                    if captures.session.review_for(state["id"]):
+                        try:
+                            captures.prepare_for_analysis(state)
+                        except Exception:
+                            logger.debug("Group photo baseline could not be verified", exc_info=True)
                     state.update(
                         status="complete", photo_only=True, classification={}, route={}, result={},
                         group_piece_count=session.get("declared_piece_count"),
                         updated_at=_timestamp(),
                         job={"status": "complete", "message": "Group photo saved", "percent": 100},
                     )
+                    captures.finish_review_recording(state)
                     state["paths"]["evidence"] = state["paths"]["original"]
-                    return {**_public_capture(repository.save(state)), "session": _session_detail(session)}
+                    confirmed_group = repository.save(state)
+                    _arm_recording_for_loan(session)
+                    return {**_public_capture(confirmed_group), "session": _session_detail(session)}
                 if pending["status"] != "awaiting_confirmation":
                     raise HTTPException(status_code=409, detail="Check the jewel type before confirming.")
                 if capture_piece_count(state) != 1 or payload.piece_count not in (None, 1):
@@ -842,13 +1096,23 @@ def _confirm_item_type(
                 override_not_gold=payload.override_not_gold,
                 save_only=save_only,
                 piece_count=payload.piece_count,
+                finalize_recording=None if save_only else captures.finish_review_recording,
             ))
             if state.get("loan_id") is not None and not save_only:
+                _arm_recording_for_loan(session)
                 confirmed["session"] = _session_detail(session)
             return confirmed
     except KeyError as exc:
         raise HTTPException(status_code=404, detail="Capture not found") from exc
     except RuntimeError as exc:
+        if not save_only:
+            with loan_lock:
+                rejected = repository.get(capture_id)
+                if rejected and rejected["status"] == "rejected":
+                    if captures.finish_review_recording(rejected):
+                        repository.save(rejected)
+                    if rejected.get("loan_id") is not None:
+                        _arm_recording_for_loan(_loan(rejected["loan_id"]))
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
@@ -879,6 +1143,89 @@ def artifact(capture_id: str, relative_path: str):
     return FileResponse(target)
 
 
+def _capture_videos(capture_id: str) -> tuple[Path, Path]:
+    state = _state(capture_id)
+    if not (state.get("paths") or {}).get("video"):
+        raise HTTPException(status_code=404, detail="No recording was saved for this capture.")
+    folder = repository.session_dir(capture_id) / "capture"
+    return _compressed_capture_video(capture_id), folder / "video.raw.avi"
+
+
+@app.get("/api/captures/{capture_id}/video", response_class=HTMLResponse)
+def capture_video_player(capture_id: str):
+    final, _ = _capture_videos(capture_id)
+    url = f"/api/captures/{quote(capture_id, safe='')}/video"
+    native_player = (f'<video controls preload="metadata" src="{url}/media" style="max-width:100%;max-height:75vh"></video>'
+                     if final.is_file() and final.suffix == ".webm" else "")
+    return HTMLResponse(f"""<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Capture video</title>
+<style>body{{font:1rem system-ui;margin:2rem auto;padding:0 1rem;max-width:60rem;background:#f6f5ef;color:#16212d}}
+img{{display:block;max-width:100%;max-height:75vh;margin:1rem auto}}img[hidden]{{display:none}}button,a{{margin-right:1rem}}</style>
+<h1>Capture video</h1>
+<button id="play" type="button">Play / replay</button>
+<button id="stop" type="button">Stop</button>
+<a href="{url}/download">Download video</a>
+{native_player}
+<img id="clip" alt="Recorded camera frames" hidden>
+<script>
+const clip = document.getElementById("clip");
+document.getElementById("play").onclick = () => {{
+    clip.hidden = false;
+    clip.src = "{url}/frames?" + Date.now();
+}};
+document.getElementById("stop").onclick = () => {{
+    clip.removeAttribute("src");
+    clip.hidden = true;
+}};
+</script></html>""", headers={"Cache-Control": "no-store"})
+
+
+@app.get("/api/captures/{capture_id}/video/frames")
+def capture_video_frames(capture_id: str):
+    import cv2
+
+    paths = _capture_videos(capture_id)
+
+    def frames():
+        with artifact_compression.activity():
+            for path in paths:
+                if path.is_file():
+                    if path.suffix == ".webm":
+                        yield from playback_webm(path)
+                        return
+                    reader = cv2.VideoCapture(str(path))
+                    if reader.isOpened():
+                        yield from playback_frames(reader)
+                        return
+                    reader.release()
+
+    return StreamingResponse(frames(), media_type="multipart/x-mixed-replace; boundary=frame",
+                             headers={"Cache-Control": "no-store"})
+
+
+@app.get("/api/captures/{capture_id}/video/media")
+def capture_video_media(capture_id: str):
+    final, _ = _capture_videos(capture_id)
+    if final.is_file() and final.suffix == ".webm":
+        return FileResponse(final, media_type="video/webm", headers={"Cache-Control": "no-store"})
+    raise HTTPException(status_code=404, detail="Browser video is unavailable.")
+
+
+@app.get("/api/captures/{capture_id}/video/download")
+def capture_video_download(capture_id: str):
+    final, raw = _capture_videos(capture_id)
+    pending = raw.is_file()
+    if final.is_file():
+        mime = "video/webm" if final.suffix == ".webm" else "video/x-msvideo"
+        return FileResponse(final, media_type=mime, filename=f"capture{final.suffix}",
+                            headers={"Cache-Control": "no-store"})
+    if pending:
+        raise HTTPException(status_code=409, detail="Video compression is pending. "
+                                                   "Try downloading again after the app has been idle.")
+    raise HTTPException(status_code=404, detail="The recording is unavailable.")
+
+
 def _capture_group_summary(state: dict[str, Any]) -> GroupPhotoSummary | None:
     if not is_group_photo(state.get("loan_kind"), state):
         return None
@@ -895,12 +1242,14 @@ def _capture_group_summary(state: dict[str, Any]) -> GroupPhotoSummary | None:
 
 
 @app.get("/api/captures/{capture_id}/report.pdf")
-def report(capture_id: str, download: bool = False):
+def report(capture_id: str, request: Request, download: bool = False):
     state = _state(capture_id)
     if blocks_jewellery_labels(state) or state.get("status") != "complete":
         raise HTTPException(status_code=409, detail="Results are not ready")
     with artifact_compression.activity():
-        content = reports.generate(state, group=_capture_group_summary(state))
+        video_url = _artifact_urls(state)["video"]
+        content = reports.generate(state, group=_capture_group_summary(state),
+                                   video_url=str(request.base_url) + video_url.lstrip("/") if video_url else None)
     disposition = "attachment" if download else "inline"
     return StreamingResponse(
         content,

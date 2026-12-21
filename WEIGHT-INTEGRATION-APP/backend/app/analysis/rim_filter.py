@@ -294,8 +294,7 @@ def _continuing_rim(item, outer, distance, scales, frame, origin, record, *, reg
 
 def rim_candidates(items: list[dict], check: dict, testbed_mask: np.ndarray | None,
                    calibration: dict | None, testbed: dict | None,
-                   original_frame: np.ndarray | None = None, origin: tuple = (0, 0),
-                   *, trace_coloured_rail: bool = False) -> dict:
+                   original_frame: np.ndarray | None = None, origin: tuple = (0, 0)) -> dict:
     """Find unsupported outer strips using neutral geometry or a visible rail.
 
     Use foreground pixels, not padded crop boxes. Fill internal mask holes so
@@ -355,6 +354,7 @@ def rim_candidates(items: list[dict], check: dict, testbed_mask: np.ndarray | No
                       and (testbed.get("selection_validation") or {}).get("anchor") == "apriltag_and_circle")
     rail_edges = None
     rail_profiles = None
+    rail_gray = None
     scale = float(scales.max())
     for index, (item, support) in enumerate(zip(items, presence["items"]), 1):
         record = {"source_component_index": index, "bbox": dict(item["bbox"]),
@@ -384,41 +384,43 @@ def rim_candidates(items: list[dict], check: dict, testbed_mask: np.ndarray | No
             record.update(candidate=True, reason="registered_outer_rim_profile")
             result["candidate_indices"].append(index)
             continue
-        if trace_coloured_rail and rail_available and values.min() > 0 and values.max() * scale <= 10:
-            _, hierarchy = cv2.findContours(mask, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_SIMPLE)
-            if hierarchy is None or not np.any(hierarchy[0, :, 3] >= 0):
-                if rail_profiles is None:
-                    gray = cv2.cvtColor(original_frame, cv2.COLOR_BGR2GRAY)
-                    gray = cv2.GaussianBlur(gray, (5, 5), 0).astype(np.float32)
-                    rail_profiles = list(_tray_side_profiles(gray, rail_bounds, scale))
-                ys, xs = np.nonzero(mask)
-                trace = _rim_edge_trace(rail_profiles, xs + x + origin[0], ys + y + origin[1],
-                                        scale, original_frame)
-                if trace is not None:
-                    record.update(candidate=True, reason="unsupported_tray_rail_shadow", rim_edge_trace=trace)
-                    result["candidate_indices"].append(index)
-                    continue
-        if np.any(outer[y:y+h, x:x+w][mask > 0] == 0) or values.max() > band_px:
-            # A coarse testbed polygon can span both edges of the physical lip.
-            # A matched physical rail explains broad, neutral Otsu fragments.
-            record["reason"] = "interior_or_ambiguous_position"
-            if (rail_available and values.min() > 0 and values.max() * scale <= 10
-                    and max(w / outer_w, h / outer_h) >= 0.30):
-                ys, xs = np.nonzero(mask)
-                if max(np.ptp(xs) / outer_w, np.ptp(ys) / outer_h) < 0.30:
-                    continue
+        outside_band = values.min() == 0 or values.max() > band_px
+        if rail_available and values.min() > 0 and values.max() * scale <= 10:
+            ys, xs = np.nonzero(mask)
+            broad = max(np.ptp(xs) / outer_w, np.ptp(ys) / outer_h) >= 0.30
+            if max(np.ptp(xs), np.ptp(ys)) * scale >= 4:
                 xs, ys = xs + x + origin[0], ys + y + origin[1]
-                pixels = original_frame[ys, xs]
-                hsv = cv2.cvtColor(pixels[None], cv2.COLOR_BGR2HSV)[0]
-                if np.mean((hsv[:, 1] >= 60) & (hsv[:, 2] >= 45)) < 0.02:
+                hsv = cv2.cvtColor(original_frame[ys, xs][None], cv2.COLOR_BGR2HSV)[0]
+                neutral = np.mean((hsv[:, 1] >= 60) & (hsv[:, 2] >= 45)) < 0.02
+                if rail_gray is None:
+                    gray = cv2.cvtColor(original_frame, cv2.COLOR_BGR2GRAY)
+                    rail_gray = cv2.GaussianBlur(gray, (5, 5), 0)
+                if neutral and broad and outside_band:
                     if rail_edges is None:
-                        gray = cv2.cvtColor(original_frame, cv2.COLOR_BGR2GRAY)
-                        rail_edges = cv2.Canny(cv2.GaussianBlur(gray, (5, 5), 0), 10, 30)
+                        rail_edges = cv2.Canny(rail_gray, 10, 30)
                     trace = _tray_rail_trace(rail_edges, rail_bounds, xs, ys, scale)
                     record["tray_rail_trace"] = trace
                     if trace["matched"]:
                         record.update(candidate=True, reason="unsupported_tray_rail_shadow")
                         result["candidate_indices"].append(index)
+                        continue
+                # A closed opening is positive object geometry.
+                _, hierarchy = cv2.findContours(mask, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_SIMPLE)
+                if hierarchy is not None and np.any(hierarchy[0, :, 3] >= 0):
+                    record["reason"] = "closed_opening_preserved"
+                    continue
+                if rail_profiles is None:
+                    rail_profiles = list(_tray_side_profiles(rail_gray.astype(np.float32), rail_bounds, scale))
+                trace = _rim_edge_trace(rail_profiles, xs, ys, scale, original_frame)
+                if trace is None and neutral and not broad:
+                    trace = _rim_edge_trace(rail_profiles, xs, ys, scale)
+                if trace is not None:
+                    record["rim_edge_trace"] = trace
+                    record.update(candidate=True, reason="unsupported_tray_rail_shadow")
+                    result["candidate_indices"].append(index)
+                    continue
+        if outside_band:
+            record["reason"] = "interior_or_ambiguous_position"
             continue
         points = cv2.findNonZero(mask)
         _, (a, b), _ = cv2.minAreaRect(points)

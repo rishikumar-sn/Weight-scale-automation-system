@@ -105,6 +105,8 @@ function CaptureSummary({ identity, assignment, status, statusTone, session, gro
 export default function App() {
   const [live, setLive] = useState<any>({ camera: {}, scale: {} });
   const [settings, setSettings] = useState<any>(null);
+  const recordingEnabled = settings?.capture?.record_video ?? true;
+  const [recordVideoDraft, setRecordVideoDraft] = useState(true);
   const los = live.los;
   const standalone = los?.enabled === false;
   const losLoanId: string | null = los?.enabled ? (los.los_loan_id ?? los.loan_id) : null;
@@ -128,7 +130,7 @@ export default function App() {
   const [message, setMessage] = useState("Enter a Session ID to begin.");
   const [error, setError] = useState("");
   const [setupOpen, setSetupOpen] = useState(false);
-  const [settingsSection, setSettingsSection] = useState<"los" | "flicker" | "areas" | "rotation" | "scale" | "packet" | "stones" | "models">("flicker");
+  const [settingsSection, setSettingsSection] = useState<"los" | "flicker" | "areas" | "rotation" | "scale" | "packet" | "stones" | "models" | "recording">("flicker");
   const [flickerMode, setFlickerMode] = useState("driver");
   const [modelDraft, setModelDraft] = useState<Record<string, boolean>>({});
   const [stoneWeightEnabled, setStoneWeightEnabled] = useState(false);
@@ -220,6 +222,7 @@ export default function App() {
   useEffect(() => {
     requestJson("/api/settings").then((data) => {
       setSettings(data.settings);
+      setRecordVideoDraft(data.settings.capture?.record_video ?? true);
       setHardwarePlatform(data.platform);
       setFlickerMode(data.settings.camera.anti_flicker_mode);
       setScaleModel(data.settings.scale.model || "embsys_wm");
@@ -535,6 +538,7 @@ export default function App() {
   }
 
   function changeTab(tab: CaptureTab) {
+    if (tab !== captureTab) void stopRecordingSession();
     setCaptureTab(tab);
     setError("");
     setMessage("");
@@ -592,6 +596,7 @@ export default function App() {
   }
 
   function backToSessions() {
+    void stopRecordingSession();
     setFinishRequested(false);
     setSession(null);
     setSessionInput("");
@@ -645,6 +650,7 @@ export default function App() {
 
   function selectTareMode(mode: TareMode) {
     if (mode === tareMode) return;
+    void stopRecordingSession();
     setTareMode(mode);
     setTareSession(null);
     setTareCapture(null);
@@ -675,6 +681,34 @@ export default function App() {
     setCapturePending(true);
   }
 
+  async function stopRecordingSession() {
+    const current = live.capture_session;
+    if (!current) return;
+    try {
+      const response = await fetch(`/api/capture-session/${encodeURIComponent(current.id)}`, { method: "DELETE" });
+      if (!response.ok) throw new Error("Could not close the recording session.");
+      setLive((previous: any) => ({ ...previous, capture_session: null }));
+    } catch (reason: any) {
+      setError(reason.message);
+    }
+  }
+
+  async function saveRecordingSettings() {
+    setSettingsSaving(true);
+    setSettingsNotice("");
+    try {
+      const data = await requestJson("/api/settings/capture", {
+        method: "PUT", body: JSON.stringify({ record_video: recordVideoDraft }),
+      });
+      setSettings(data.settings);
+      setSettingsNotice("Video recording settings saved.");
+    } catch (reason: any) {
+      setError(reason.message);
+    } finally {
+      setSettingsSaving(false);
+    }
+  }
+
   async function capture(reusePreview = false, readingId?: number, savePreviousCorrections = false) {
     if (!session || session.jewellery_completed_at || finishRequested || !checkCaptureUnit()) return;
     if (!reusePreview) showCapturePreview();
@@ -684,6 +718,9 @@ export default function App() {
     try {
       const params = new URLSearchParams({ session_ref: String(session.id) });
       if (readingId !== undefined) params.set("reading_id", String(readingId));
+      if (recordingEnabled && active && ["captured", "awaiting_confirmation", "rejected"].includes(active.status)) {
+        params.set("review_id", active.id);
+      }
       if (active && ["captured", "awaiting_confirmation"].includes(active.status)) params.set("replaces", active.id);
       const captured = await requestJson(`/api/captures?${params}`, { method: "POST" });
       setActive(captured);
@@ -1013,6 +1050,8 @@ export default function App() {
   const weightUnit = live.scale?.unit || "g";
   const weightPrecision = live.scale?.model !== "embsys_wm" ? 3 : 2;
   const media = active?.media || {};
+  const recordingSession = live.capture_session?.scope === session?.id && live.capture_session?.operation === "capture_jewellery"
+    ? live.capture_session : null;
   const detectedItems = active?.classification?.items || [];
   const predictedNotGoldItems = detectedItems.filter(
     (item: any) => String(item.predicted_label || "").trim().toLowerCase() === "not gold jewelry",
@@ -1055,6 +1094,32 @@ export default function App() {
     && live.camera.frame_age_ms < 2000
     && live.camera?.capture_ready !== false
   );
+  useEffect(() => {
+    // LOS assignments are armed by the backend. Standalone mode may resume an
+    // existing session or return from tare, so arm silently when its camera is ready.
+    if (!standalone || !recordingEnabled || !session || session.jewellery_completed_at ||
+        captureTab !== "jewellery" || stage !== "capture" || busy || setupOpen ||
+        !cameraReady || recordingSession) return;
+    let cancelled = false;
+    requestJson(`/api/capture-session?session_ref=${session.id}&automatic=true`, { method: "POST" })
+      .then(current => {
+        if (current && !cancelled) setLive((previous: any) => ({ ...previous, capture_session: current }));
+      }).catch(() => {});
+    return () => { cancelled = true; };
+  }, [standalone, recordingEnabled, session?.id, session?.jewellery_completed_at,
+      captureTab, stage, busy, setupOpen, cameraReady, recordingSession?.id]);
+  useEffect(() => {
+    if (!standalone || !recordingEnabled || captureTab !== "tare" || !tareSession ||
+        tareCapture?.packet_number || busy || setupOpen || !cameraReady ||
+        (live.capture_session?.scope === tareSession.id && live.capture_session?.operation === tareMode)) return;
+    let cancelled = false;
+    requestJson(`/api/tare-recording-session?session_ref=${tareSession.id}&mode=${tareMode}`, { method: "POST" })
+      .then(current => {
+        if (current && !cancelled) setLive((previous: any) => ({ ...previous, capture_session: current }));
+      }).catch(() => {});
+    return () => { cancelled = true; };
+  }, [standalone, recordingEnabled, captureTab, tareSession?.id, tareMode,
+      tareCapture?.packet_number, busy, setupOpen, cameraReady, live.capture_session?.id]);
   const captureDeviceStatus = !cameraReady ? "Waiting for camera"
     : !live.scale?.connected ? "Waiting for scale"
     : scaleButtonCapture ? "Use scale button" : "Ready to capture";
@@ -1187,6 +1252,7 @@ export default function App() {
                 <button aria-current={settingsSection === "rotation" ? "page" : undefined} onClick={() => { setSettingsSection("rotation"); setDrawingTarget(null); dragRef.current = null; setSettingsNotice(""); }}>Camera rotation</button>
                 <button aria-current={settingsSection === "scale" ? "page" : undefined} onClick={() => { setSettingsSection("scale"); setDrawingTarget(null); dragRef.current = null; setSettingsNotice(""); }}>Weight scale</button>
                 <button aria-current={settingsSection === "packet" ? "page" : undefined} onClick={() => { setSettingsSection("packet"); setDrawingTarget(null); dragRef.current = null; setSettingsNotice(""); }}>Packet scanner</button>
+                <button aria-current={settingsSection === "recording" ? "page" : undefined} onClick={() => { setSettingsSection("recording"); setDrawingTarget(null); setSettingsNotice(""); }}>Capture video</button>
                 <button aria-current={settingsSection === "stones" ? "page" : undefined} onClick={() => { setSettingsSection("stones"); setDrawingTarget(null); dragRef.current = null; setSettingsNotice(""); }}>Stone analysis</button>
                 <button aria-current={settingsSection === "models" ? "page" : undefined} onClick={() => { setSettingsSection("models"); setDrawingTarget(null); dragRef.current = null; setSettingsNotice(""); }}>Models</button>
               </nav>
@@ -1198,6 +1264,7 @@ export default function App() {
                     {los?.branch_code && <span>Configured branch {los.branch_code}</span>}
                     {los?.message && <span>{los.message}</span>}
                   </div>
+                  {Boolean(los?.pending_video_updates) && <p role="status">{los.pending_video_updates} loan video update(s) awaiting compression or LOS delivery.</p>}
                   <p>To connect this device, use the station ID and token issued by your LOS administrator for its assigned branch. Run <code>bash app.sh pair-los</code> on Ubuntu or <code>py -3.10 scripts/setup_los_station.py</code> on Windows, then restart the app.</p>
                 </> : settingsSection === "flicker" ? <>
                   <h3>Flicker removal</h3><p>Choose the method that works best with your lighting. Watch the live camera as it settles.</p>
@@ -1234,6 +1301,11 @@ export default function App() {
                     <option value="fedbank">FED Bank packet</option>
                   </select>
                   <button className="primary" disabled={settingsSaving || busy} onClick={savePacketModel}>{settingsSaving ? "Applying…" : "Apply packet model"}</button>
+                </> : settingsSection === "recording" ? <>
+                  <h3>Capture video</h3>
+                  <label><input type="checkbox" checked={recordVideoDraft} disabled={settingsSaving} onChange={event => setRecordVideoDraft(event.target.checked)} /> Enable video recording</label>
+                  <p>Recording is armed automatically when LOS assigns jewellery capture and for each subsequent jewel or group photo. A hand entry or weight change starts the video. Compressed video and the updated report are uploaded to LOS separately.</p>
+                  <button className="primary" disabled={settingsSaving || busy} onClick={saveRecordingSettings}>{settingsSaving ? "Saving…" : "Save video settings"}</button>
                 </> : settingsSection === "stones" ? <>
                   <h3>Stone analysis</h3>
                   <label><input type="checkbox" checked={stoneWeightEnabled} disabled={settingsSaving} onChange={event => { setStoneWeightEnabled(event.target.checked); setSettingsNotice(""); }} /> Enable stone weight estimation</label>
@@ -1361,6 +1433,9 @@ export default function App() {
                     <button className="primary" disabled={busy} onClick={finishSession}>Finish Jewellery</button>
                   )}
                 </div>
+                {recordingSession?.recording && <p role="status">{recordingSession.recording_trigger === "weight"
+                  ? "Recording video. Started by weight change."
+                  : recordingSession.recording_trigger === "hand" ? "Recording video. Started by hand detection." : "Recording video."}</p>}
                 {!groupReady && !rois.apriltag && <p className="captureTip">Keep the AprilTag visible.</p>}
               </section>
             )}
@@ -1399,6 +1474,7 @@ export default function App() {
                   {canFinish && <button className="secondary" disabled={busy} onClick={finishSession}>Finish Jewellery</button>}
                 </div>
                 <ResultImage src={media.evidence} alt="Capture requiring recapture" label="Captured evidence" />
+                {media.video && <a href={media.video} target="_blank" rel="noreferrer">Watch capture video</a>}
               </div>
             )}
 
@@ -1406,6 +1482,7 @@ export default function App() {
               <div className="confirmationView">
                 <h2>{groupReview ? "Review group photo" : `Review jewel J${nextJewel}`}</h2>
                 <p className="reviewWeight">Captured weight <strong>{active?.weight_g != null ? `${active.weight_g.toFixed(weightPrecision)} g` : "Unavailable"}</strong></p>
+                {recordingSession?.capture_id === active?.id && <p role="status">{recordingSession.recording_error || (recordingSession.recording ? "Video recording in progress" : "Video evidence is ready for confirmation")}</p>}
                 <div className="confirmationContent">
                   <ResultImage src={media.evidence} alt="Captured jewellery" label="Captured evidence" />
                   <div className="confirmationPanel">
@@ -1505,6 +1582,7 @@ export default function App() {
                       statusTone={busy ? undefined : tareAccepted ? "success" : tareCapture ? "warning" : undefined}
                       action={standalone && (
                         <button className="secondary sessionBackButton" disabled={busy} onClick={() => {
+                          void stopRecordingSession();
                           setTareSession(null); setTareCapture(null); setError(""); setMessage("");
                         }}>Change session</button>
                       )}
@@ -1525,6 +1603,8 @@ export default function App() {
                           <strong>{typeof tareWeight === "number" ? `${tareWeight.toFixed(weightPrecision)} ${tareAccepted ? "g" : weightUnit}` : tareAccepted ? "Unavailable" : "Waiting…"}</strong>
                         </div>
                       </div>
+                      {live.capture_session?.scope === tareSession.id && live.capture_session?.operation === tareMode &&
+                        live.capture_session?.recording && <p role="status">Recording tare video.</p>}
                       {tareCapture && !tareAccepted && tareCapture.packet_verification && (
                         <p className="itemWarning tareScanWarning" role="alert">{tareCapture.packet_verification}</p>
                       )}

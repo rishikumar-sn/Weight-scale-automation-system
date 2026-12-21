@@ -546,3 +546,8 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid
 @media (max-width: 540px) {
   .tareEvidence { grid-template-columns: 1fr; }
 }
+
+
+.sessionReview { margin: 12px 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: #fbfaf7; }
+.sessionReview p { margin: 6px 0 10px; }
+.sessionReview a { display: inline-block; margin: 4px 16px 4px 0; }

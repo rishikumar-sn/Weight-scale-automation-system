@@ -7,6 +7,7 @@ import cv2
 import numpy as np
 
 from .testbed_segmentation import TestbedSegmenter
+from .vision import reconnect_jewellery_fragments
 
 
 FOREIGN_OBJECT_THRESHOLDS = {"foreign_obj": 0.45, "plastic_packet": 0.35, "paper": 0.15}
@@ -15,9 +16,6 @@ OBJECT_THRESHOLDS = {"coin": 0.50, "bar": 0.50}
 JEWELLERY_INSTANCE_THRESHOLD = 0.30
 # Lower-confidence support must not create new "objects together" rejections.
 JEWELLERY_PLACEMENT_THRESHOLD = 0.50
-GROUP_COMPONENT_CROP_SCALE = 4.5
-GROUP_COMPONENT_MIN_COVERAGE = 0.50
-GROUP_COMPONENT_MIN_CONFIDENCE = 0.50
 
 
 def object_warning(label: str) -> str:
@@ -54,6 +52,64 @@ def assign_recognized_objects(check: dict, components: list[dict]) -> bool:
     return not failures
 
 
+def merge_supported_fragments(
+    image: np.ndarray, foreground: np.ndarray, components: list[dict], check: dict, scale: float,
+) -> tuple[list[dict], list[list[int]]]:
+    """Use exclusive instance ownership to recover a physically connected pair."""
+    instances = check.get("jewellery_instances", [])
+    owners: dict[int, list[int]] = {}
+    for index, instance in enumerate(instances):
+        for match in instance["component_overlaps"]:
+            if match["component_share"] >= 0.20:
+                owners.setdefault(match["component_index"], []).append(index)
+
+    merges = {}
+    consumed = set()
+    for index, instance in enumerate(instances):
+        if instance["confidence"] < 0.85:
+            continue
+        matches = [match for match in instance["component_overlaps"] if match["component_share"] >= 0.20]
+        if len(matches) != 2 or any(match["component_share"] < 0.70 for match in matches):
+            continue
+        first, second = sorted(match["component_index"] for match in matches)
+        if any(owners[i] != [index] or components[i - 1].get("recognized_object") for i in (first, second)):
+            continue
+        joined = reconnect_jewellery_fragments(image, foreground, components[first - 1], components[second - 1], scale)
+        if joined is not None:
+            merges[first] = (second, joined)
+            consumed.add(second)
+    if not merges:
+        return components, []
+
+    retained = check.get("retained_source_component_indices", list(range(1, len(components) + 1)))
+    output, sources, merged_sources = [], [], []
+    mapping = {}
+    for index, component in enumerate(components, 1):
+        if index in consumed:
+            continue
+        sources.append(retained[index - 1])
+        mapping[index] = len(sources)
+        if index in merges:
+            second, component = merges[index]
+            mapping[second] = len(sources)
+            merged_sources.append([retained[index - 1], retained[second - 1]])
+        output.append(component)
+
+    for detection in instances + check.get("recognized_objects", []):
+        remapped = {}
+        for match in detection["component_overlaps"]:
+            new_index = mapping[match["component_index"]]
+            if new_index not in remapped:
+                remapped[new_index] = {**match, "component_index": new_index, "source_component_index": sources[new_index - 1]}
+            else:
+                remapped[new_index]["pixels"] += match["pixels"]
+        for index, match in remapped.items():
+            match["component_share"] = match["pixels"] / output[index - 1]["area_px"]
+        detection["component_overlaps"] = list(remapped.values())
+    check["retained_source_component_indices"] = sources
+    return output, merged_sources
+
+
 class ForeignObjectDetector(TestbedSegmenter):
     """Run the segmentation model on raw pixels, then filter by the testbed polygon.
 
@@ -76,7 +132,8 @@ class ForeignObjectDetector(TestbedSegmenter):
             raise RuntimeError("Foreign-object model class indices must be contiguous")
 
     def detect(self, image_bgr: np.ndarray, testbed_mask: np.ndarray, *,
-               components: list[dict] | None = None, camera_rotation: int = 0) -> dict:
+               components: list[dict] | None = None, camera_rotation: int = 0,
+               include_jewellery: bool = False) -> dict:
         if image_bgr is None or image_bgr.ndim != 3 or image_bgr.shape[2] != 3:
             raise ValueError("Foreign-object detection requires the raw BGR capture")
         if testbed_mask is None or testbed_mask.shape != image_bgr.shape[:2] or not np.any(testbed_mask):
@@ -104,6 +161,8 @@ class ForeignObjectDetector(TestbedSegmenter):
         for class_id, label in self.names.items():
             if label == "jewellery" and components is not None:
                 threshold = JEWELLERY_INSTANCE_THRESHOLD
+            elif label == "jewellery" and include_jewellery:
+                threshold = JEWELLERY_PLACEMENT_THRESHOLD
             elif label in FOREIGN_OBJECT_THRESHOLDS:
                 threshold = FOREIGN_OBJECT_THRESHOLDS[label]
             elif label in OBJECT_THRESHOLDS:
@@ -135,6 +194,7 @@ class ForeignObjectDetector(TestbedSegmenter):
                 bx, by, bw, bh = cv2.boundingRect(overlap.astype(np.uint8))
                 detection = {"label": label, "confidence": float(confidences[local_index]),
                              "threshold": threshold, "testbed_pixels": int(np.count_nonzero(overlap)),
+                             "mask_pixels": int(np.count_nonzero(mask)),
                              "bbox": {"x": bx, "y": by, "w": bw, "h": bh}}
                 if components is not None:
                     detection["component_overlaps"] = self._component_overlaps(mask, components)
@@ -159,9 +219,10 @@ class ForeignObjectDetector(TestbedSegmenter):
                 "testbed_pixels": int(np.count_nonzero(testbed_mask))}
         result["recognized_objects"] = recognized_objects
         result["object_thresholds"] = dict(OBJECT_THRESHOLDS)
+        if components is not None or include_jewellery:
+            result["jewellery_instances"] = jewellery_instances
         if components is not None:
             result["jewellery_threshold"] = JEWELLERY_INSTANCE_THRESHOLD
-            result["jewellery_instances"] = jewellery_instances
             result["foreign_component_indices"] = sorted({
                 match["component_index"] for detection in detections
                 for match in detection["component_overlaps"]
@@ -169,36 +230,6 @@ class ForeignObjectDetector(TestbedSegmenter):
             })
             result["placement_check"] = self._placement_check(jewellery_instances)
         return result
-
-    def verify_group_component(self, image_bgr: np.ndarray, testbed_mask: np.ndarray,
-                               component: dict, *, camera_rotation: int = 0) -> dict:
-        """Check a missed small component at a higher scale using raw pixels."""
-        box = component["bbox"]
-        x, y, width, height = (int(box[key]) for key in ("x", "y", "w", "h"))
-        side = round(max(width, height) * GROUP_COMPONENT_CROP_SCALE)
-        frame_height, frame_width = image_bgr.shape[:2]
-        if side >= min(frame_height, frame_width):
-            return {"passed": False, "reason": "component_too_large_for_crop"}
-        left = max(0, min(x + (width - side) // 2, frame_width - side))
-        top = max(0, min(y + (height - side) // 2, frame_height - side))
-        region = np.s_[top:top + side, left:left + side]
-        local = {**component, "bbox": {**box, "x": x - left, "y": y - top}}
-        result = self.detect(image_bgr[region], testbed_mask[region],
-                             components=[local], camera_rotation=camera_rotation)
-        evidence = {"crop_bbox": {"x": left, "y": top, "w": side, "h": side}, "passed": False}
-        if not result["passed"] or result["recognized_objects"] or not result["placement_check"]["passed"]:
-            return {**evidence, "reason": "conflicting_crop_detection"}
-        matches = [
-            (match["component_share"], instance["confidence"])
-            for instance in result["jewellery_instances"]
-            for match in instance["component_overlaps"]
-            if instance["confidence"] >= GROUP_COMPONENT_MIN_CONFIDENCE
-            and match["component_share"] >= GROUP_COMPONENT_MIN_COVERAGE
-        ]
-        if not matches:
-            return {**evidence, "reason": "insufficient_crop_support"}
-        share, confidence = max(matches)
-        return {**evidence, "passed": True, "jewellery_mask_share": share, "confidence": confidence}
 
     @staticmethod
     def _component_overlaps(mask: np.ndarray, components: list[dict]) -> list[dict]:

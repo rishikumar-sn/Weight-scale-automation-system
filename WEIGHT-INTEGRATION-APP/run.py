@@ -6,7 +6,7 @@ import webbrowser
 
 import uvicorn
 
-from backend.app.main import app, los_bridge
+from backend.app.main import app, camera, los_bridge
 
 
 class BrowserServer(uvicorn.Server):
@@ -16,6 +16,10 @@ class BrowserServer(uvicorn.Server):
         await super().startup(sockets=sockets)
         if self.started and not self.should_exit:
             threading.Thread(target=self.open_ui, daemon=True).start()
+
+    async def shutdown(self, sockets=None):
+        camera.close_preview()
+        await super().shutdown(sockets=sockets)
 
     def open_ui(self):
         # Existing tabs reconnect their live socket/poll after a backend restart.

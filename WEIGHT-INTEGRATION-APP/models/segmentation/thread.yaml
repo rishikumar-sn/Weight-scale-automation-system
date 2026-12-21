@@ -1,6 +1,6 @@
 description: Ultralytics YOLO26s-seg model trained on /content/yolo_dataset/_training_data_verified.yaml
 author: Ultralytics
-date: '2026-12-16T12:44:00.695851+05:30'
+date: '2026-12-21T11:00:53.448952+05:30'
 version: 8.4.178
 license: AGPL-3.0 License (https://ultralytics.com/license)
 docs: https://docs.ultralytics.com
@@ -14,7 +14,7 @@ imgsz:
 names:
   0: Thread
 args:
-  data: D:\PROJECTS_BY_RISHI\downloads\Thread-segment\data.yaml
+  data: D:\PROJECTS_BY_RISHI\models\last-thread-model-final\data.yaml
   batch: 1
   fraction: 1.0
   quantize: 8

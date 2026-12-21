@@ -9,6 +9,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from backend.app.analysis.rim_filter import _rim_edge_trace
 from backend.app.analysis.testbed_segmentation import TestbedDetectionError, TestbedSegmenter
 from backend.app.analysis.vision import detect_apriltag, separate_jewellery_items
 
@@ -53,6 +54,23 @@ def check_marker_retry():
         raise AssertionError("Covered AprilTag was accepted")
 
 
+def check_coloured_rail_shadow():
+    scale = 0.2
+    frame = np.full((120, 160, 3), (141, 156, 161), dtype=np.uint8)
+    frame[38:50] = (57, 83, 96)
+    edge = np.zeros(frame.shape[1], dtype=int)
+    visible = np.ones_like(edge, dtype=bool)
+    profiles = [(0, 0, 50, 1, edge, visible)]
+    xs, ys = np.meshgrid(np.arange(35, 125), np.arange(44, 51))
+    xs, ys = xs.ravel(), ys.ravel()
+    assert _rim_edge_trace(profiles, xs, ys, scale, frame)
+
+    for object_colour in ((15, 115, 190), (20, 20, 20)):
+        occupied = frame.copy()
+        occupied[ys, xs] = object_colour
+        assert _rim_edge_trace(profiles, xs, ys, scale, occupied) is None
+
+
 def check_tray_retry():
     segmenter = object.__new__(TestbedSegmenter)
     segmenter.fill_platform_holes = True
@@ -76,6 +94,7 @@ def check_tray_retry():
 
 if __name__ == "__main__":
     check_tray_edge_continuity()
+    check_coloured_rail_shadow()
     check_marker_retry()
     check_tray_retry()
     print("PASS: tray-edge continuity and capture detection retries")

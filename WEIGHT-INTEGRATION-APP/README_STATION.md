@@ -114,3 +114,105 @@ For a completed loan that predates this change, download the latest PDF from
 the original station's Reports screen and attach it to the latest completed
 tare result through a LOS backfill. The original result endpoint treats a
 changed submission for a completed job as a conflict.
+
+## Delayed video and report updates
+
+The station automatically arms recording when LOS assigns a jewellery, pledge
+tare or release tare capture. It captures the starting image and available
+scale reading silently. Hand entry or a weight increase greater than 0.010 g
+starts recording on continuous scales. ACZET normally uses hand entry and
+can also trigger on a newly transmitted gram reading. A separate clip is
+recorded for each individual jewel, group photo and confirmed tare. The clip
+stops at confirmation, and the next jewellery capture arms independently.
+
+The existing `POST /api/v1/station/jobs/{job_id}/result` receives the photos,
+weights, manifest and session PDF as soon as the operation is confirmed, even
+if compression is pending or video was unavailable. The station uses AV1 WebM,
+two-pass bitrate control and adaptive spatial/temporal resolution to produce
+new videos smaller than **200,000 bytes**. Previously saved compressed AVI clips
+also remain supported.
+
+As videos finish compression they are queued for a second multipart upload, in
+batches of up to 100. The durable outbox retains each payload until LOS
+acknowledges it, including across restart. Failed compression/delivery retries
+automatically without blocking ordinary captures.
+
+### LOS endpoint to implement
+
+Add `POST /api/v1/station/jobs/{job_id}/video-result` using the same
+`X-Station-ID` and `Authorization: Bearer ...` headers as the original result.
+The job must already be completed and belong to the authenticated station.
+Use its own jewellery, pledge or release job ID, associating all videos with
+the same loan record.
+
+The request is `multipart/form-data` with JSON text field `manifest`, one
+compressed video file part per entry in `videos`, and the updated PDF part
+`station_report`. For example, a jewellery video update:
+
+```json
+{
+  "job_id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+  "report_revision": 2,
+  "report_stage": "jewellery",
+  "station_pdf": "station_report",
+  "videos": [
+    {
+      "capture_id": "20261221_105500_a1b2c3d4",
+      "photo": "item_1",
+      "video": "item_1_video",
+      "format": "webm"
+    }
+  ],
+  "report_video_refs": [
+    {"job_id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", "video": "item_1_video"}
+  ]
+}
+```
+
+For a pledge or release tare job the `photo` reference is `pledge_photo`
+or `release_photo` and its video field is `pledge_photo_video` or
+`release_photo_video`. The multipart video file name is the field value plus
+`.webm`, with MIME type `video/webm` and AV1 video. Older staged recordings may
+use `format: "avi"` (or omit the format), `.avi` filename and
+`video/x-msvideo`. Accept new WebM files below 200,000 bytes and legacy AVI
+files below 500,000 bytes. The PDF is `station_report.pdf`, MIME type
+`application/pdf`. The 32 MiB PDF limit and 256 MiB multipart limit still apply.
+
+Implementation requirements for LOS:
+
+- Resolve the `photo` against the original accepted result of the specified
+  job. Store the video against that individual jewel, group photo or packet
+  tare, using the job ID and video field as its unique identifier. Relate every
+  operation's videos to the same loan. Validate codec/container, size and
+  multipart field references.
+- Preserve the original accepted job, weights and photos. Store new videos
+  and the replacement report together, retaining all previously received clips.
+- Store `report_revision` per job (initial PDF is revision 1). Accept an
+  identical retry of a processed revision and return the same acknowledgement.
+  Reject conflicting content for the same revision and out-of-order revisions.
+- `report_stage` identifies the latest confirmed tare stage included in the
+  PDF, one of `jewellery`, `pledge`, or `release`. `report_video_refs` lists
+  all delivered videos referenced by that report, including videos from other
+  jobs belonging to the loan. Prefer reports covering the latest completed
+  stage and the fullest set of delivered video associations. A delayed retry of
+  an older staged report must preserve newer report content and videos already
+  received. Invalidate cached merged PDFs and regenerate the LOS report/video
+  register from the latest stage and all stored video associations.
+- Provide authenticated playback/download per capture at
+  `GET /reports/station-jobs/{job_id}/videos/{video_field}`. Station PDFs link
+  to this browser route on the paired LOS origin. Verify the logged-in user's
+  loan access. Use native AV1 WebM playback on supported browsers, with a
+  download or compatible playback option for legacy AVI/older browsers.
+- Return HTTP 200 only after durable storage:
+
+```json
+{
+  "job_id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+  "accepted": true,
+  "report_revision": 2
+}
+```
+
+Until this endpoint is deployed on the LOS server, ordinary jewellery and tare
+results continue using the existing API. The station retains compressed video
+updates in its outbox and retries the follow-up endpoint.

@@ -28,6 +28,7 @@ def main():
             (root / name).write_text('test')
         assets = [
             'models/packet/barcodescanner.onnx',
+            'models/detection/hand_landmarker.task',
             'models/classification/jewel-thread-small.onnx',
             'models/classification/real-print-mobilenetv3.onnx',
             'Classification/siglip2-base-patch32-256_vision_encoder.sim.onnx',

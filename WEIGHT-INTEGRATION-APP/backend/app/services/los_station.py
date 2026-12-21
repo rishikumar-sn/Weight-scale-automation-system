@@ -61,7 +61,7 @@ class StationConnection:
             raise ValueError("Enter one valid station token.")
         if not re.fullmatch(r"[A-Za-z0-9_-]+", self.station_id):
             raise ValueError("Enter a valid LOS station ID.")
-        timeout = 12 if route.endswith("/result") else 3
+        timeout = 12 if route.endswith(("/result", "/video-result")) else 3
         for url in self.urls:
             endpoint, port = station_endpoint(url)
             connection_type = HTTPSConnection if endpoint.scheme == "https" else HTTPConnection

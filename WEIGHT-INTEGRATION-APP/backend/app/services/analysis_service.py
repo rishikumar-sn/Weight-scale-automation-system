@@ -27,7 +27,9 @@ from ..analysis.marker_continuity import resolve_marker_fragments, MARKER_PLACEM
 from ..analysis.rim_filter import (
     rim_candidates, remap_component_check, SIGLIP_JEWELLERY_VETO_CONFIDENCE,
 )
-from ..analysis.foreign_objects import ForeignObjectDetector, assign_recognized_objects, object_warning
+from ..analysis.foreign_objects import (
+    ForeignObjectDetector, assign_recognized_objects, merge_supported_fragments, object_warning,
+)
 from ..analysis.rejection_evidence import rejection_regions, rejection_summary, source_bbox
 from ..analysis.component_presence import (
     component_presence_check, blocks_jewellery_labels, empty_classification, PRESENCE_MESSAGE,
@@ -523,30 +525,6 @@ class AnalysisService:
         ]
         return self._get_foreign_objects().detect(raw, testbed_mask, components=components, **orientation)
 
-    def _verify_missed_group_components(self, state: dict, separated: list[dict], presence: dict) -> None:
-        paths = state["paths"]
-        raw = cv2.imread(paths["original"])
-        testbed_mask = cv2.imread(paths["testbed_source_mask"], cv2.IMREAD_GRAYSCALE)
-        if raw is None or testbed_mask is None:
-            return
-        rotation = int((state.get("settings_snapshot", {}).get("camera") or {}).get("rotation", 0))
-        detector = self._get_foreign_objects()
-        for item in presence["items"]:
-            if item["passed"]:
-                continue
-            component = separated[item["source_component_index"] - 1]
-            try:
-                check = detector.verify_group_component(
-                    raw, testbed_mask, {"bbox": item["source_bbox"], "mask": component["mask"]},
-                    camera_rotation=rotation,
-                )
-            except Exception as exc:
-                check = {"passed": False, "reason": "crop_verification_failed", "error": str(exc)}
-            item["group_crop_check"] = check
-            if check["passed"]:
-                item.update(passed=True, reason="supported_by_group_crop")
-        presence["passed"] = bool(presence["items"]) and all(item["passed"] for item in presence["items"])
-
     def _verify_idol_component(self, state: dict, component: dict) -> dict | None:
         if not self._model_enabled(state, "real_print") or not self._model_enabled(state, "thread_only"):
             return None
@@ -638,38 +616,15 @@ class AnalysisService:
         item["bangle_orientation"] = evidence
         return route_for_label(label, bangle_orientation=evidence["orientation"])
 
-    def _idol_group_near_tray_edge(self, state: dict, separated: list[dict],
-                                  check: dict, valid_area_mask: np.ndarray | None) -> bool:
-        if valid_area_mask is None or len(separated) < 2 or not self._model_enabled(state, "rim_filter"):
-            return False
-        if not np.any(valid_area_mask):
-            return False
-        left, top, width, height = cv2.boundingRect(valid_area_mask)
-        edge_items = set()
-        for index, item in enumerate(separated, 1):
-            x, y, w, h = (item["bbox"][key] for key in ("x", "y", "w", "h"))
-            horizontal = w >= 0.30 * width and min(y - top, top + height - y - h) <= 0.04 * height
-            vertical = h >= 0.30 * height and min(x - left, left + width - x - w) <= 0.04 * width
-            if horizontal or vertical:
-                edge_items.add(index)
-        if not edge_items:
-            return False
-        supported = component_presence_check(check, len(separated))["items"]
-        return any(item["passed"] and item["source_component_index"] not in edge_items
-                   and self._verify_idol_component(state, separated[item["source_component_index"] - 1])
-                   for item in supported)
-
     def _exclude_verified_rim_strips(self, state: dict, separated: list[dict],
-                                    check: dict, testbed_mask: np.ndarray | None, *,
-                                    trace_coloured_rail: bool = False) -> tuple[list[dict], dict]:
+                                    check: dict, testbed_mask: np.ndarray | None) -> tuple[list[dict], dict]:
         original_path = (state.get("paths") or {}).get("original")
         original_frame = cv2.imread(str(original_path)) if original_path else None
         roi = (state.get("rois") or {}).get("processing") or {}
         # Read actual pixels beyond the white-backed working testbed crop.
         evidence = rim_candidates(separated, check, testbed_mask,
                                   state.get("calibration"), state.get("testbed"),
-                                  original_frame, (roi.get("x", 0), roi.get("y", 0)),
-                                  trace_coloured_rail=trace_coloured_rail)
+                                  original_frame, (roi.get("x", 0), roi.get("y", 0)))
         state["rim_edge_check"] = evidence
         ignored = set()
         for record in evidence["items"]:
@@ -726,9 +681,13 @@ class AnalysisService:
             # Reclassification and correction cannot restore acceptance.
             return self._reject_unverified_capture(state,state.get('rejection_kind') or 'print_detected',
                 state.get('rejection_reason') or PRINT_MESSAGE)
+        previous_placement = state.get("placement_check") or {}
+        if "weight_g" in previous_placement:
+            state.setdefault("pre_placement_check", previous_placement)
         for key in ("rim_edge_check", "component_presence_check", "thread_only_check",
                     "placement_check", "object_assignment_check", "rejection_regions",
-                    "rejection_kind", "rejection_reason", "real_print_check", "marker_placement_check"):
+                    "rejection_kind", "rejection_reason", "real_print_check", "marker_placement_check",
+                    "fragment_merge_check"):
             state.pop(key, None)
         image = cv2.imread(state["paths"]["working"])
         mask = cv2.imread(state["paths"]["mask"], cv2.IMREAD_GRAYSCALE)
@@ -813,42 +772,6 @@ class AnalysisService:
         # Explicit anomalies/placement remain authoritative and return above.
         # Exclude proven rim strips before thread/type classification. The
         # supported jewellery crops/masks are returned byte-for-byte unchanged.
-        trace_idol_rail = self._idol_group_near_tray_edge(state, separated, check, valid_area_mask)
-        if trace_idol_rail:
-            alternative = separate_jewellery_items(
-                image, mask,
-                min_area_px=int(settings.get("min_area_px", 350)),
-                min_area_ratio=float(settings.get("min_area_ratio", 0.00045)),
-                padding_px=int(settings.get("padding_px", 18)),
-                valid_area_mask=valid_area_mask, keep_boundary_strips_separate=True,
-            )
-            alternative, alternative_marker = resolve_marker_fragments(
-                image, alternative, original=cv2.imread(original_path) if original_path else None,
-                processing_roi=(state.get("rois") or {}).get("processing"),
-                tag_roi=(state.get("rois") or {}).get("working_apriltag"),
-                corners=(state.get("calibration") or {}).get("corners"),
-                valid_area_mask=valid_area_mask,
-            )
-            same_count_refined = (
-                len(alternative) == len(separated)
-                and any(new["bbox"] != old["bbox"] for new, old in zip(alternative, separated))
-                and all(0.95 * old["area_px"] <= new["area_px"] <= old["area_px"]
-                        for new, old in zip(alternative, separated))
-            )
-            if alternative_marker["passed"] and (len(alternative) > len(separated) or same_count_refined):
-                try:
-                    alternative_check = self._check_foreign_objects(state, alternative)
-                except Exception:
-                    alternative_check = {"passed": False}
-                if (alternative_check["passed"] and not blocks_jewellery_labels({"foreign_object_check": alternative_check})
-                        and alternative_check["placement_check"]["passed"]):
-                    separated, check = alternative, alternative_check
-                    state["marker_placement_check"] = alternative_marker
-                    state["foreground_components"] = [
-                        {"source_component_index": index, "bbox": item["bbox"],
-                         "source_bbox": source_bbox(state, item["bbox"])}
-                        for index, item in enumerate(separated, 1)
-                    ]
         self._disambiguate_idol_pedestals(state, separated, check)
         if not assign_recognized_objects(check, separated):
             state["object_assignment_check"] = {"passed": False}
@@ -857,11 +780,18 @@ class AnalysisService:
                 "A coin or bar could not be matched to one separate object. Keep objects well separated and recapture.",
             )
         if self._model_enabled(state, "rim_filter") and not check.get("skipped"):
-            separated, check = self._exclude_verified_rim_strips(
-                state, separated, check, valid_area_mask, trace_coloured_rail=trace_idol_rail,
-            )
+            separated, check = self._exclude_verified_rim_strips(state, separated, check, valid_area_mask)
         else:
             state["rim_edge_check"] = self._skipped_check()
+        if len(separated) > 1 and check.get("jewellery_instances"):
+            try:
+                scale = _apriltag_scale_mm_per_pixel(state.get("calibration"))
+            except RuntimeError:
+                pass
+            else:
+                separated, groups = merge_supported_fragments(image, mask, separated, check, scale)
+                if groups:
+                    state["fragment_merge_check"] = {"merged_source_component_indices": groups}
         state["foreign_object_check"] = check
         if not separated:
             state["component_presence_check"] = component_presence_check(check, 0)
@@ -884,10 +814,6 @@ class AnalysisService:
                 if not cv2.imwrite(paths[key], pixels):
                     raise RuntimeError(f"Could not save separated item {index}: {key}")
             item_paths.append(paths)
-        presence = (component_presence_check(check, len(separated))
-                    if self._model_enabled(state, "component_presence") and not check.get("skipped")
-                    else self._skipped_check("anomaly_model_disabled" if check.get("skipped") else "disabled_in_settings"))
-        supported_indices = {item["source_component_index"] for item in presence["items"] if item["passed"]}
         # Every separated raw item crop uses the crop-trained model, after
         # anomaly/placement checks and before jewellery-type classification.
         thread_checks = []
@@ -897,10 +823,9 @@ class AnalysisService:
             elif self._model_enabled(state, "thread_only"):
                 model = self._get_jewel_thread()
                 result = model.classify(item["raw_crop_bgr"])
-                if (index in supported_indices and result["label"] == "thread_only"
-                        and result["confidence"] <= 0.75
-                        and (strong_jewellery_support(check.get("jewellery_instances", []), index)
-                             or detect_bangle_orientation(item["mask"])["orientation"] == "flat")):
+                if (result["label"] == "thread_only" and result["confidence"] <= 0.75
+                        and self._model_enabled(state, "component_presence")
+                        and strong_jewellery_support(check.get("jewellery_instances", []), index)):
                     result = model.recheck_quarter_turns(item["raw_crop_bgr"], result)
             else:
                 result = self._skipped_check()
@@ -930,6 +855,9 @@ class AnalysisService:
             self._save_rejected_review(state)
             return state
 
+        presence = (component_presence_check(check, len(separated))
+                    if self._model_enabled(state, "component_presence") and not check.get("skipped")
+                    else self._skipped_check("anomaly_model_disabled" if check.get("skipped") else "disabled_in_settings"))
         for item in presence["items"]:
             component = separated[item["source_component_index"] - 1]
             item["source_bbox"] = source_bbox(state, component["bbox"])
@@ -937,11 +865,6 @@ class AnalysisService:
             if retained_sources:
                 item["original_component_index"] = retained_sources[item["source_component_index"] - 1]
         state["component_presence_check"] = presence
-        if (len(separated) > 1 and not presence["passed"]
-                and any(item["passed"] for item in presence["items"])):
-            # Use crops for pieces missed alongside full-frame detections in a
-            # group. A scene with no verified objects still requires recapture.
-            self._verify_missed_group_components(state, separated, presence)
         if not presence["passed"]:
             self._verify_unmatched_idols(state, separated, presence)
         if not presence["passed"]:
@@ -1127,6 +1050,7 @@ class AnalysisService:
         override_not_gold: bool = False,
         save_only: bool = False,
         piece_count: int | None = None,
+        finalize_recording=None,
     ) -> dict[str, Any]:
         state = self.repository.get(capture_id)
         if not state:
@@ -1253,6 +1177,8 @@ class AnalysisService:
             "items": routes,
         }
         annotated_path = self._save_classified_evidence(state, classified_items, confirmed=True)
+        if finalize_recording is not None:
+            finalize_recording(state)
         state["paths"]["evidence"] = annotated_path
         state["status"] = "processing"
         state["job"] = {

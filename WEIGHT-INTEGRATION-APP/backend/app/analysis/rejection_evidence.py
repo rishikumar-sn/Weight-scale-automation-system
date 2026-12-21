@@ -2,9 +2,6 @@
 from __future__ import annotations
 
 
-TESTBED_CLEAN_MESSAGE = "Clean the testbed and capture again."
-
-
 def source_bbox(state: dict, bbox: dict | None) -> dict:
     if not bbox:
         return {}
@@ -50,11 +47,6 @@ def rejection_regions(state: dict) -> list[dict]:
         add(f"A{number}", label, f"{label} detected. Remove it and recapture.",
             detection.get("bbox"), "foreign_objects")
 
-    rim_components = {
-        item["source_component_index"]
-        for item in (state.get("rim_edge_check") or {}).get("items", [])
-        if (item.get("tray_rail_trace") or {}).get("matched") and not item.get("ignored")
-    }
     for item in (state.get("component_presence_check") or {}).get("items", []):
         if item.get("passed") is not False:
             continue
@@ -62,12 +54,8 @@ def rejection_regions(state: dict) -> list[dict]:
         original = item.get("original_component_index", index)
         component = components.get(original, {})
         bbox = item.get("source_bbox") or component.get("source_bbox")
-        if original in rim_components:
-            add(f"U{index}", "Testbed rim", TESTBED_CLEAN_MESSAGE, bbox, "testbed_rim")
-        else:
-            add(f"U{index}", "Unverified object",
-                "Could not verify this object as jewellery, a coin or a bar. Remove or reposition it and recapture.",
-                bbox, "component_presence")
+        add(f"U{index}", "Unverified object", "Could not verify this object as jewellery, a coin or a bar. Remove or reposition it and recapture.",
+            bbox, "component_presence")
 
     for number, item in enumerate((state.get("real_print_check") or {}).get("items", []), 1):
         if item.get("passed") is True or item.get("skipped"):
@@ -122,7 +110,5 @@ def rejection_regions(state: dict) -> list[dict]:
 def rejection_summary(state: dict, regions: list[dict]) -> str:
     if not regions:
         return state.get("rejection_reason") or "Verification failed. Please recapture."
-    if all(region["gate"] == "testbed_rim" for region in regions):
-        return TESTBED_CLEAN_MESSAGE
     prefix = "Other objects detected. " if any(r["gate"] == "foreign_objects" for r in regions) else ""
     return prefix + " ".join(f"{r['tag']} ({r['location']}): {r['label']}. {r['reason']}" for r in regions)

@@ -41,6 +41,39 @@ The PDF shows capture timestamps with their UTC offsets and includes the availab
 dimension, bead, and stone images. **Previous reports** opens earlier standalone
 capture reports.
 
+### Automatic capture video
+
+Video recording is enabled by default in **Settings → Capture video**. When LOS
+assigns a jewellery, pledge tare or release tare capture, the station silently
+captures the session-start image and current scale reading and arms recording.
+The operator uses the normal Capture button or ACZET transmit button.
+
+On EMBSYS and Essae, recording starts on hand entry or a weight increase greater
+than 0.010 g from the trigger reference. Removing a previously confirmed jewel
+lowers the reference for the next placement. ACZET normally uses hand entry,
+and can trigger on a weight increase when a new gram reading is transmitted
+by its button. If a trigger has not fired, capturing the photo
+starts recording. The starting reading is explicitly unavailable if the scale
+has not supplied a fresh gram reading, and the image can still be retained.
+
+Each individual jewel, group photo and tare has its own clip. Jewellery
+recording stops when its review is confirmed, rejected or discarded. The next
+capture arms independently and records only after its trigger, so ordinary
+background analysis does not hold the previous video open. LOS tare recording
+stops on confirmation or a failed scan. Standalone tare stops when its packet
+photo is saved.
+
+The station records raw AVI frames locally and uses bundled FFmpeg to encode
+AV1 WebM in the background, with a two-pass bitrate budget and adaptive
+resolution/frame rate to retain as much detail and duration as the size limit
+permits. Each new compressed clip is less than **200,000 bytes**. Older saved AVI
+clips remain playable. The initial image and weight are stored as session
+evidence and displayed in the completed report, with video playback links.
+The ordinary photos, weights and PDF upload to LOS without waiting for video.
+As each clip completes compression, the station sends it and a newer loan report
+through the separate LOS video-result endpoint. See
+[station integration](README_STATION.md#delayed-video-and-report-updates).
+
 ## ACZET CG1003L
 
 Select **ACZET CG1003L** in **Settings > Scale model** and apply. It uses
@@ -48,8 +81,9 @@ Select **ACZET CG1003L** in **Settings > Scale model** and apply. It uses
 monitored until an ACZET packet identifies the scale, and the detected port and
 USB identity are remembered. The connection remains open between button presses.
 
-Close settings, open a session for jewellery capture or select an eligible session in
-the required pledge/release tare mode, then press the scale's transmit/print button. Each valid packet freezes the
+Close settings and open the assigned jewellery or tare capture. Video recording
+arms automatically. Place the jewellery or packet and press the transmit/print
+button. A clear-testbed reading is preserved if the scale already has one. Each valid packet freezes the
 camera image and its reading together. Software capture is disabled for this
 model. Jewellery capture continues through the usual classification,
 foreign-object rejection, confirmation, and analysis flow. Presses during setup,
@@ -57,7 +91,7 @@ or processing do not replace the current review. During confirmation, another
 button press recaptures directly and saves the previous review corrections.
 A new press can also capture again from rejection, failure, or completed results.
 
-The configured AprilTag must be detected in every jewellery capture. Tare
+The configured AprilTag must be detected for individual jewellery analysis. Group photos may be saved without a detected marker. Tare
 captures do not require an AprilTag on any scale. The ACZET uses `models/segmentation/essaetestbed.xml` for its
 testbed, with the circular-hole class ignored. Other scales retain their existing
 segmentation rules. Signed readings retain their source unit. Capture is allowed only when the scale

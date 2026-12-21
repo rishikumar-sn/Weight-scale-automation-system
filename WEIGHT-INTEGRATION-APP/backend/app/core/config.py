@@ -57,6 +57,7 @@ DEFAULT_SETTINGS: dict[str, Any] = {
         "baud_rate": 9600,
     },
     "packet_scanner": {"model": DEFAULT_PACKET_MODEL},
+    "capture": {"record_video": True},
     "rois": {
         "processing": None,
         "testbed_guide": None,

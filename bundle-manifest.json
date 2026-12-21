@@ -17,7 +17,7 @@
   },
   "WEIGHT-INTEGRATION-APP/Classification/jewelry_correction_gallery.npz": {
     "bytes": 2594614,
-    "sha256": "3701a7406925d081a5a2da50c5356ae40525b54053279229cc37a7e0914182f6"
+    "sha256": "1a5682b81aab98e2b86ff2954bcdc355f93194a011da7de6db92e91159ddf881"
   },
   "WEIGHT-INTEGRATION-APP/Classification/jewelry_gui.py": {
     "bytes": 10121,
@@ -64,8 +64,8 @@
     "sha256": "fa127b58ff94ae5232dd0110863eac66cb500206deb1ffdb44e72c5baa252c82"
   },
   "WEIGHT-INTEGRATION-APP/README.md": {
-    "bytes": 23047,
-    "sha256": "4b00592f1429e83911ffadfbe20fd144e44cd913ffb2b33988a565ae73eac224"
+    "bytes": 25184,
+    "sha256": "7f069254683530830382f75d941929e5209da69a17c236bc58464aa5d7f823e3"
   },
   "WEIGHT-INTEGRATION-APP/README_LINUX.md": {
     "bytes": 12241,
@@ -76,8 +76,8 @@
     "sha256": "87f473ec5ad69881654dfd57d001793b2487f57ffa0babe93e2473710a2c1810"
   },
   "WEIGHT-INTEGRATION-APP/README_STATION.md": {
-    "bytes": 3587,
-    "sha256": "d2ce34481bc13711f8de3e1cebcdf2d3e1f08080f7ea7806e6cf687e8722924a"
+    "bytes": 10754,
+    "sha256": "42ed7e3e29ab46d3871c9e19ec10b6cca539f22735a72ca7ba2d6bd1a977b6f1"
   },
   "WEIGHT-INTEGRATION-APP/StoneDetection/charuco_camera_calibration.py": {
     "bytes": 9128,
@@ -104,8 +104,8 @@
     "sha256": "a1ae802042a74b703b7b503159af62a4964fe2839a733ac8b1983f832291b733"
   },
   "WEIGHT-INTEGRATION-APP/app.sh": {
-    "bytes": 8481,
-    "sha256": "4391779f2b22c28516b115663f716b6cebee6a12da27af7522bf19c28b60c27b"
+    "bytes": 8762,
+    "sha256": "96702e76fb52fce7e5c1cc93d8e555bd7bc4409f83368af442854f3c4dec291a"
   },
   "WEIGHT-INTEGRATION-APP/assets/branding/embsys_logo.png": {
     "bytes": 117411,
@@ -168,12 +168,16 @@
     "sha256": "bfeb0aa2e181cc411dddfeaa8cd4c345179fc19419a079f5a5260ed407c80152"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/analysis/foreign_objects.py": {
-    "bytes": 13317,
-    "sha256": "bda7fbedfd0613ad7379c2b8081157c07c12899e11436cac483afb4c5034ee7d"
+    "bytes": 14400,
+    "sha256": "f99e6685ed3be844214e95b64b3010cff8babea3510e953f75cfc282cc9d8628"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/analysis/idol_verification.py": {
     "bytes": 2820,
     "sha256": "144e362486aae64a4b127733f36bb4d5d5ab39f6530f379d8b0b5f663c4c4dcf"
+  },
+  "WEIGHT-INTEGRATION-APP/backend/app/analysis/live_models.py": {
+    "bytes": 7793,
+    "sha256": "fe4d0800555e772b9d65eb812a4aaa74e8a237bea5a5fb968a133315a20958a3"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/analysis/marker_continuity.py": {
     "bytes": 6626,
@@ -188,20 +192,20 @@
     "sha256": "2af04ae740bf2c4975f7c36b85b870ef11cc1ca10ef167ccc949888617c25e81"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/analysis/rejection_evidence.py": {
-    "bytes": 7189,
-    "sha256": "f63000b485af0122a961da1f5fa08f9fbe5719f1bd6aac13580ec08cf0c20100"
+    "bytes": 6624,
+    "sha256": "2672d7ca10e3169e671a74f169745113fe9fd96f419dbba93fd3c6c649b5600d"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/analysis/rim_filter.py": {
-    "bytes": 25782,
-    "sha256": "a3ee900cada122bc171b8d922b4d37cbcfbb2a70e6a8acda5215dd065605a7c0"
+    "bytes": 25678,
+    "sha256": "db963b27e680672cfa29603aab127340082332cb70235359d5a4d64510b4d3ba"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/analysis/small_footprint.py": {
     "bytes": 3232,
     "sha256": "ea809f54f3bc52c9f396c72affed0645eb4e9d63312e79f40c79ea8d75db6e00"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/analysis/testbed_segmentation.py": {
-    "bytes": 22703,
-    "sha256": "2feda4d3f221508ebfbfd262eb9205900e88adfd9c48e203125fc79f1d37a0e0"
+    "bytes": 23419,
+    "sha256": "e6bf30228ca74b8f3ccd4f316cc70d0e8a15b62f09b0cd57004b87dd288978f0"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/analysis/thread_classifier.py": {
     "bytes": 5186,
@@ -212,16 +216,16 @@
     "sha256": "3ad6a1c22eede1e36ea21165a4c01653ea3109684226fffcd21b2041a9487c01"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/analysis/vision.py": {
-    "bytes": 21731,
-    "sha256": "61eb7fd932a8cc0b58fe33a708a6a6b9d458aea7207b3b2b173b239a200aded1"
+    "bytes": 23958,
+    "sha256": "42975fc4931a0c65ae9f3065959a259072b006551d8b30edc6459cc3a8c13f6b"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/core/__init__.py": {
     "bytes": 48,
     "sha256": "8e8ffe957f3f099e111518b6a44ffabffda8b84e7522cba0b58b610264e7f76c"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/core/config.py": {
-    "bytes": 9249,
-    "sha256": "fe47a3c48436a5db7d7a91730c77d5a2a9bfd40595261abbdbf8496e72ff7b69"
+    "bytes": 9288,
+    "sha256": "1ccee7bd6b0f111ea87fd0ba2eae4c0094ee02c88d9efbb672b09ffe1c11234c"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/domain/__init__.py": {
     "bytes": 41,
@@ -236,12 +240,12 @@
     "sha256": "628f2f1c210028e8873146d41476a31d9ce77d5606252058c949665c7923c91d"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/domain/schemas.py": {
-    "bytes": 3035,
-    "sha256": "c8903d1f3ae3600b682ea6de4fd27ef074180247038886cfd4fef103244989c7"
+    "bytes": 3098,
+    "sha256": "104c4935164b41496b1f37469e5f8443305b544c1a838a90247821cd52a366fd"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/domain/weights.py": {
-    "bytes": 5676,
-    "sha256": "ad6ec810cbdb7fcbd90cb011c5b261423e39dff88e2d0ad2e67122e6e75d4282"
+    "bytes": 6306,
+    "sha256": "30e1e35b69b3a56cdf685835abaa9dfc59d56ac76eede4e29f4131789cf3f2a5"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/domain/workflow.py": {
     "bytes": 3076,
@@ -260,8 +264,8 @@
     "sha256": "ce918f222bc4c808cfdba1f5d4d6ae4d3da519276a753b46bfa0f74a7b84dc7e"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/hardware/camera.py": {
-    "bytes": 29876,
-    "sha256": "4a44851b4fac9784c30c9fc0339a729f99196053084f2ef3d6e13569f9c1c655"
+    "bytes": 30837,
+    "sha256": "a510b0bab922975fdf6469533674b8e4bd1f7ac9fd3063448b7163ef2f014fc0"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/hardware/exposure/__init__.py": {
     "bytes": 78,
@@ -271,13 +275,25 @@
     "bytes": 7953,
     "sha256": "a1af8b3539fdf6f127d520f62216e030343fa8fb3958f422d74547d623ddccfd"
   },
+  "WEIGHT-INTEGRATION-APP/backend/app/hardware/live_detection.py": {
+    "bytes": 24049,
+    "sha256": "fdd43fa3c35e266f73d906a004188aae7885b1cd86eb6ea4677d6ee485d0787d"
+  },
+  "WEIGHT-INTEGRATION-APP/backend/app/hardware/recording.py": {
+    "bytes": 3182,
+    "sha256": "1bea0eccfc24d2bf21ea68fc41b66a35478fc6ed5a597e4941f08be9850ac41d"
+  },
   "WEIGHT-INTEGRATION-APP/backend/app/hardware/scale.py": {
-    "bytes": 18692,
-    "sha256": "498e181c7376c71b57e21df7249a953ee7479438f3a8592f586f901d5feed920"
+    "bytes": 19659,
+    "sha256": "976cec24527e5ff5511016ad97007d08e3b5b08e0fb4a473bc2fbd9856649bae"
+  },
+  "WEIGHT-INTEGRATION-APP/backend/app/hardware/video_compression.py": {
+    "bytes": 6084,
+    "sha256": "8db1ee8c35c6ac253841af8f79d0316ea9e5b63378e7824a8b59f034abb729e3"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/main.py": {
-    "bytes": 44766,
-    "sha256": "d2b26e6521048b0c1a8a27278f79bdfd285c3447cfd7482f4eff33e0a14eb237"
+    "bytes": 63429,
+    "sha256": "ebc1138026e03dd956e5d816a495740b4467cce23455c6516cc1ca7c50c8b507"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/packet_scanner/__init__.py": {
     "bytes": 40,
@@ -328,60 +344,64 @@
     "sha256": "ac74225afed0c30c874dafb9fa708dfeab2d64ebe9b488a345e7e3119a6092fa"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/services/analysis_service.py": {
-    "bytes": 97662,
-    "sha256": "d22c27e0970d2c234637d3973a550058675bb9dd5d2c0f0d00884f37f0954788"
+    "bytes": 92947,
+    "sha256": "2c77a8ad3dbdc36d639c25dd58bc97c22151417f4134aced9f252b2e6aac0c05"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/services/capture_service.py": {
-    "bytes": 19671,
-    "sha256": "4a092e37624d59fe8064ad3a785c9ce82ffcf30d0d1ac1a16d4d0502c3b1c186"
+    "bytes": 33067,
+    "sha256": "732ea34d0b19336a73706a1fa4257a7f95763f411deb548852af070668dfaf01"
+  },
+  "WEIGHT-INTEGRATION-APP/backend/app/services/capture_session.py": {
+    "bytes": 19292,
+    "sha256": "c8a934db3e4b84d0f5c3115a90903004e20bf3cc6ebd01e90172d20d99e34659"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/services/compression_service.py": {
-    "bytes": 10528,
-    "sha256": "0f8f698464120b5611da57af6da860d8182fc5a1f8b32fcf433ccd87d5425521"
+    "bytes": 14119,
+    "sha256": "162c9a93d3bf3c5ec7e36e8df261ec17f4afb11d68bc0d979381205a5c5c7eea"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/services/los_bridge.py": {
-    "bytes": 17806,
-    "sha256": "79c7a7b4cc9718c73041b336a752a0f50e30a5e4db69c52a3fcf6fd5f896c11f"
+    "bytes": 26911,
+    "sha256": "1d0ee055c8afb057497cd0106e3d1f337610027ba8938818072a70de6dfc12cf"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/services/los_station.py": {
-    "bytes": 5311,
-    "sha256": "706f950c4449cb898dab47c2e5e6baf3276f100e7df7e67dcc98db7198ae1702"
+    "bytes": 6403,
+    "sha256": "ba55e5dc99e534d5eb6df83d48df5a9195360dfed8cf82ba7494d303b0e8ee20"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/services/packet_scan_service.py": {
     "bytes": 3406,
     "sha256": "4483aec422ab7c52d7c707daa16b60f87c5a4052e75394f651e3d6089c55cb99"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/services/report_service.py": {
-    "bytes": 38850,
-    "sha256": "eaf249daa0f33d5a8f49e892637814bcccb83744b99c98a24077e76244872ec1"
+    "bytes": 43594,
+    "sha256": "6c36966610dc945a820fc820b7c3d77331aae814b1ec4b2e42d6261f694b3939"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/services/session_report.py": {
-    "bytes": 13807,
-    "sha256": "142e01f673ebe82996387d484766650c1eae1ee2338d4ac86284f519da6f5915"
+    "bytes": 15441,
+    "sha256": "5a58dadc8a1ca4464240430e1ff56987ce36bee58de1c2870f5091b159e85b47"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/storage/__init__.py": {
     "bytes": 76,
     "sha256": "e42da73937c1cdc6260db0dde78c13c19942700aa477031692780832cba3ea41"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/storage/repository.py": {
-    "bytes": 16069,
-    "sha256": "5e7f0accd5c90eef59786c09b321bb8628223352fbcb506ef007cc9f4d3477d2"
+    "bytes": 21460,
+    "sha256": "13047e654f0912c19db137cf923be411f90b507c711b0948153b85f0d74aff57"
   },
   "WEIGHT-INTEGRATION-APP/data/settings/app.json": {
-    "bytes": 2742,
-    "sha256": "743450c50d5adee280d2a730b69beee34fdc2f840f4724da58232555deb5590d"
+    "bytes": 2754,
+    "sha256": "dfa96e2180aa68231fa713f7b6958302cd15d272bc068a3702b322a4dde67613"
   },
-  "WEIGHT-INTEGRATION-APP/frontend/dist/assets/index-CO5gWegP.js": {
-    "bytes": 254133,
-    "sha256": "9ee54aa9cdeb3125e3d21f31f6b8b7284a9ed2467e2064d2adc901767830d889"
+  "WEIGHT-INTEGRATION-APP/frontend/dist/assets/index-CtASqtNv.css": {
+    "bytes": 31943,
+    "sha256": "1417c227b19d103b96bf85e182f54dfaa5e14b6b6a349840ec5d3be867728812"
   },
-  "WEIGHT-INTEGRATION-APP/frontend/dist/assets/index-DQ7djUSt.css": {
-    "bytes": 31734,
-    "sha256": "13047ab543804bfdd88a41b78fca93b227e6baebe7689d3baab438388bf4cfec"
+  "WEIGHT-INTEGRATION-APP/frontend/dist/assets/index-DUX_hSPA.js": {
+    "bytes": 259482,
+    "sha256": "6a205298bce3d88365d43e8980a76da7cd30df601d89b390c5ac891b6f89b459"
   },
   "WEIGHT-INTEGRATION-APP/frontend/dist/index.html": {
     "bytes": 453,
-    "sha256": "e362750c9a707340133730d21e1464b47a279727349c656d0ef5975ebb12c031"
+    "sha256": "321da2f8a376d6144358d3dbf66885eadcd1e17f6e4a653b170006910d3290d4"
   },
   "WEIGHT-INTEGRATION-APP/frontend/index.html": {
     "bytes": 355,
@@ -396,8 +416,8 @@
     "sha256": "5914b9f7d83b76e77b834bef85cbb960d2d34e118b5a03a88cee5e860d1adda5"
   },
   "WEIGHT-INTEGRATION-APP/frontend/src/App.tsx": {
-    "bytes": 88297,
-    "sha256": "cdbc82ff0fbe6b2bde2dd0210cab51b4a99203256ef0a13a26446877d687bb7d"
+    "bytes": 93749,
+    "sha256": "068372cdbdd67364f6a8f994626986fa5f095fdf0ef5bf121982827cd438b0b7"
   },
   "WEIGHT-INTEGRATION-APP/frontend/src/main.tsx": {
     "bytes": 368,
@@ -408,12 +428,12 @@
     "sha256": "059b376010eb5952a2cdde1a5d025b1776d2f51ae9c1d0121bdfe8538247f3eb"
   },
   "WEIGHT-INTEGRATION-APP/frontend/src/sessionHistory.tsx": {
-    "bytes": 14500,
-    "sha256": "d3462a7cfe6a513baecf66118491cc60c493e6bdd7a4ee6519faeecb67b38d65"
+    "bytes": 18174,
+    "sha256": "9a1f1dec2a51985243a7f4972c76bc1d632e5a025119a666a9883fd7e2ae6c1d"
   },
   "WEIGHT-INTEGRATION-APP/frontend/src/styles.css": {
-    "bytes": 34822,
-    "sha256": "2da29c21e6c907f6a15b4ee35111056a065184ddb171a28fa8fa5c566f80b6f0"
+    "bytes": 37292,
+    "sha256": "e5a328011f5e4a8fe3c8a4b64c0c309764393dbc0a6b446861a4fcdb8d5eb568"
   },
   "WEIGHT-INTEGRATION-APP/frontend/src/vite-env.d.ts": {
     "bytes": 38,
@@ -483,6 +503,10 @@
     "bytes": 585,
     "sha256": "1cf027ca594fb3eeee3567d730d9d1fc7ccb7b3fec47c39ce9c9616b0a91c50e"
   },
+  "WEIGHT-INTEGRATION-APP/models/detection/hand_landmarker.task": {
+    "bytes": 7819105,
+    "sha256": "fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1"
+  },
   "WEIGHT-INTEGRATION-APP/models/packet/FEDbank_packet_scanner.onnx": {
     "bytes": 45834361,
     "sha256": "59f158f3e83a0ffc614d99f432032fcdc99d20024a5bb14fb9eede95829c3440"
@@ -548,20 +572,20 @@
     "sha256": "f5db6d97ae63c63e94afad4071e095686a00ebdcd7a24d466404af4ee1a716c3"
   },
   "WEIGHT-INTEGRATION-APP/models/segmentation/thread.bin": {
-    "bytes": 10595576,
-    "sha256": "02a6f738f4f4521e4952dca929c97fe350eb2e0bac8bbb1f375bc6b5d64eb722"
+    "bytes": 10595632,
+    "sha256": "45a000c5f083efac04667d99db4193f4c19bf1c215be5afa838650eb68fc96b8"
   },
   "WEIGHT-INTEGRATION-APP/models/segmentation/thread.onnx.infer.json": {
     "bytes": 397,
     "sha256": "521a25a3646b12355c219413cb4797661ab88ab2e7dec3896567d8d37d42c351"
   },
   "WEIGHT-INTEGRATION-APP/models/segmentation/thread.xml": {
-    "bytes": 929165,
-    "sha256": "7ddc50fde90bcad784be57d9d41133a5216128b06c1c32b00ebefe59e35cd4dd"
+    "bytes": 929241,
+    "sha256": "1e0196d1dcbcf4b2c1d68801a094c21447ddb5db9b0057c4677a76331864db63"
   },
   "WEIGHT-INTEGRATION-APP/models/segmentation/thread.yaml": {
-    "bytes": 557,
-    "sha256": "9e9465cb9eb5b8837bebacf3e235eac44a5889d4d86af9ef77b43c809d9442b3"
+    "bytes": 563,
+    "sha256": "c600e514d0ebbefd7cd2d0392bbe95331dff7992996a3baa66c27163780b4566"
   },
   "WEIGHT-INTEGRATION-APP/offline/models/paddlex/official_models/PP-OCRv6_medium_det/.gitattributes": {
     "bytes": 1575,
@@ -596,12 +620,12 @@
     "sha256": "991b700facf5b50a7de193468207d5f4255b538dde0d312ae3b7c7a9b6873129"
   },
   "WEIGHT-INTEGRATION-APP/requirements.txt": {
-    "bytes": 678,
-    "sha256": "a8942fae45e6482c0e3802e66f7c4ef065e74a4eab9dc1e4285a816202653549"
+    "bytes": 902,
+    "sha256": "512b7493a74927694c036e3e78e259372b339f8bbf3829c6ce2b781c33e2c249"
   },
   "WEIGHT-INTEGRATION-APP/run.py": {
-    "bytes": 1781,
-    "sha256": "650dfe66c6ba9b610ede822982f47c77e5f611600c33703014104cd306bf3812"
+    "bytes": 1913,
+    "sha256": "3d56bd3eeba4ff91c2a961aadff3b81e0afb2f011fe9d7fde00eba4cd46ff208"
   },
   "WEIGHT-INTEGRATION-APP/scripts/audit_mixed_thread.py": {
     "bytes": 4804,
@@ -636,8 +660,8 @@
     "sha256": "61270526a6290d90b886507cf7c26c14a28e29bb058adef7c0f8a873cb9c2285"
   },
   "WEIGHT-INTEGRATION-APP/scripts/offline_runtime.py": {
-    "bytes": 4568,
-    "sha256": "f5e5a19b282d1f604edf1f17a54ed3fba3cc81c347c56977738bc27d7284895d"
+    "bytes": 4577,
+    "sha256": "87af84e0728692b485c734bfad9340305484c80bdb655aeee753e674496a3ff2"
   },
   "WEIGHT-INTEGRATION-APP/scripts/repair_scale_windows.ps1": {
     "bytes": 928,
@@ -648,8 +672,8 @@
     "sha256": "307ce83322c9f2958c33d6b0abfb7e0e0ba66e79dbe41d58cdab38c7d3eca4c7"
   },
   "WEIGHT-INTEGRATION-APP/scripts/setup_los_station.py": {
-    "bytes": 3616,
-    "sha256": "731e36f5aa40f2c7f230119a7ba3d142d87b9bd34dafeaf39524fdc8ba579439"
+    "bytes": 4958,
+    "sha256": "8175ef382eff5204a9a6879c42b973e420c942d64e40ea599d3cc8f803caecdb"
   },
   "WEIGHT-INTEGRATION-APP/scripts/setup_state.py": {
     "bytes": 3647,
@@ -720,8 +744,8 @@
     "sha256": "aee5f7fbe128ace8000cfbf2cff0499a07091e478a705235a758f9bf50f61c83"
   },
   "WEIGHT-INTEGRATION-APP/scripts/verify_capture_improvements.py": {
-    "bytes": 9180,
-    "sha256": "5d7314b404f49a80335f1bb720e91cc696ba58e1e532556e64744a0c287717a7"
+    "bytes": 9126,
+    "sha256": "cd046e3f7247fcb84a69d94eb566660b36fdb357b1c643da63228cf653101ab7"
   },
   "WEIGHT-INTEGRATION-APP/scripts/verify_capture_workflows.py": {
     "bytes": 4023,
@@ -748,8 +772,8 @@
     "sha256": "491eb0c8b8910da9184d3fb6853acd6f95fa63f512786dcd81d1f1ce77e518c8"
   },
   "WEIGHT-INTEGRATION-APP/scripts/verify_offline_install.py": {
-    "bytes": 5261,
-    "sha256": "451da855c3309892d2773edbfb816469d7651666e5621a512e04deadd7650524"
+    "bytes": 6392,
+    "sha256": "8e2432d9df6a82b5953df30ac9394e7fb1003a0e79d08256e92f70863b9f3e72"
   },
   "WEIGHT-INTEGRATION-APP/scripts/verify_open_ring_estimate.py": {
     "bytes": 6633,
@@ -780,8 +804,8 @@
     "sha256": "965fdebe6ed2d85c3559112e970d11095c57309cb9ca5619414bea2e537048b5"
   },
   "WEIGHT-INTEGRATION-APP/scripts/verify_startup_cache.py": {
-    "bytes": 5668,
-    "sha256": "7d795dd1bbae383e7d362c7dcacd21e01a80d06b6a88ffc8fb48dd7e2b2b171c"
+    "bytes": 5721,
+    "sha256": "e0e92cc3160a5b1bd6ed305d5d6233403def170ac1f81d500a042f07cd8998d5"
   },
   "WEIGHT-INTEGRATION-APP/scripts/verify_stone_coverage.py": {
     "bytes": 6734,
@@ -807,9 +831,17 @@
     "bytes": 2908,
     "sha256": "b9951fb76d834392e69fae8ec34b2282793a3f0e62e031518d79d7f688a43fee"
   },
+  "WEIGHT-INTEGRATION-APP/tests/test_capture_session.py": {
+    "bytes": 30093,
+    "sha256": "088f6bcaa13a5dcfa5cedffdf8f912637f705f18d4e7e682d0599fb4e295abdb"
+  },
+  "WEIGHT-INTEGRATION-APP/tests/test_los_video_update.py": {
+    "bytes": 15945,
+    "sha256": "357a4f7a0fc1926cf4782b303051f52af6200c350ded499dbd3afd28175b69e2"
+  },
   "bundle-summary.json": {
-    "bytes": 1760,
-    "sha256": "45cb863ea49be7366c9abd45ab1cd0eb6ca029f020c523d67ce9e01d1df81baf"
+    "bytes": 2235,
+    "sha256": "b00a556e267533dfcb73d6e74a637b0099bb6881236aa82b17d4a0dbb1b8f223"
   },
   "offline/installers/CH341SER.EXE": {
     "bytes": 849872,
@@ -828,12 +860,12 @@
     "sha256": "cc0ff0eb1dc3f5188ae6300faef32bf5beeba4bdd6e8e445a9184072096b713b"
   },
   "offline/linux-cp310/requirements-lock.txt": {
-    "bytes": 2009,
-    "sha256": "4f724bba49a98b0a2674b61f3c309ffaba49bce916007a8a06039d70ee247a2f"
+    "bytes": 2196,
+    "sha256": "ee4bd0b5a3069476c07956782bc222fa4310021645ffa3a4d61e0133fbb95139"
   },
   "offline/linux-cp310/wheel-audit.json": {
-    "bytes": 159,
-    "sha256": "6c49f16f7fe93f92e6f25b79e90a1a34e8bc7fec0b3ad48c005862ac7b9deed8"
+    "bytes": 154,
+    "sha256": "60598366a486ff2ab5f2a8da7066d910cdcb37b72270ec4f25a26bde27337ddf"
   },
   "offline/linux-cp310/wheels/PyQt5-5.15.11-cp38-abi3-manylinux_2_17_x86_64.whl": {
     "bytes": 8188103,
@@ -846,6 +878,10 @@
   "offline/linux-cp310/wheels/PyYAML-6.0.2-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": {
     "bytes": 751239,
     "sha256": "ec031d5d2feb36d1d1a24380e4db6d43695f3748343d99434e6f5f9156aaa2ed"
+  },
+  "offline/linux-cp310/wheels/absl_py-2.5.1-py3-none-any.whl": {
+    "bytes": 137673,
+    "sha256": "721200f2f0e9960f2ca9dc3a2a706b201f5f75d812c158f059cbbe29eeafbdb8"
   },
   "offline/linux-cp310/wheels/aiohappyeyeballs-2.7.1-py3-none-any.whl": {
     "bytes": 15038,
@@ -919,6 +955,10 @@
     "bytes": 12239,
     "sha256": "30d392604e9110045a2c2aeefc27d7a017abbab63f3a8aee594eac0801df784e"
   },
+  "offline/linux-cp310/wheels/contourpy-1.3.2-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": {
+    "bytes": 325027,
+    "sha256": "ad687a04bc802cbe8b9c399c07162a3c35e227e2daccf1668eb1f278cb698631"
+  },
   "offline/linux-cp310/wheels/crc32c-2.9.post0-cp310-cp310-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl": {
     "bytes": 79573,
     "sha256": "a9c54dad573fc6ee1860f75e1cd934dae688be068a4c4a23d405ca0fcec9d880"
@@ -926,6 +966,10 @@
   "offline/linux-cp310/wheels/cryptography-50.0.1-cp39-abi3-manylinux_2_34_x86_64.whl": {
     "bytes": 4772694,
     "sha256": "9dde0a357190eb3b1da1bb9ab750e9c85cba82ca5977aa0836cbb94e92611239"
+  },
+  "offline/linux-cp310/wheels/cycler-0.12.1-py3-none-any.whl": {
+    "bytes": 8321,
+    "sha256": "85cef7cff222d8644161529808465972e51340599459b8ac3ccbac5a854e0d30"
   },
   "offline/linux-cp310/wheels/exceptiongroup-1.3.1-py3-none-any.whl": {
     "bytes": 16740,
@@ -942,6 +986,10 @@
   "offline/linux-cp310/wheels/flatbuffers-25.12.19-py2.py3-none-any.whl": {
     "bytes": 26661,
     "sha256": "7634f50c427838bb021c2d66a3d1168e9d199b0607e6329399f04846d42e20b4"
+  },
+  "offline/linux-cp310/wheels/fonttools-4.65.0-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.whl": {
+    "bytes": 5253649,
+    "sha256": "fb53892b570f7f1f0055e75fc4de32673e32f749c4c8a606b63d5c436650e634"
   },
   "offline/linux-cp310/wheels/frozenlist-1.8.0-cp310-cp310-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl": {
     "bytes": 219464,
@@ -987,6 +1035,10 @@
     "bytes": 68550,
     "sha256": "815e7be7a7806d54abb586dc943addc79e8b2ee16915059658cbeff4b1b43bf4"
   },
+  "offline/linux-cp310/wheels/imageio_ffmpeg-0.7.0-py3-none-manylinux2014_x86_64.whl": {
+    "bytes": 29498414,
+    "sha256": "4e1f36bef7bedd4bc5dc25f60a8345d88f57133fa1e754f09b411ac61b854408"
+  },
   "offline/linux-cp310/wheels/imagesize-2.0.1-py3-none-any.whl": {
     "bytes": 14794,
     "sha256": "ea0c9a0384df69ed86a943a15cde37d0360b82491b3910dc2215e202e62b5b02"
@@ -994,6 +1046,10 @@
   "offline/linux-cp310/wheels/jinja2-3.1.6-py3-none-any.whl": {
     "bytes": 134899,
     "sha256": "85ece4451f492d0c13c5dd7c13a64681a86afae63a5f347908daf103ce6d2f67"
+  },
+  "offline/linux-cp310/wheels/kiwisolver-1.5.1-cp310-cp310-manylinux_2_12_x86_64.manylinux2010_x86_64.whl": {
+    "bytes": 1628782,
+    "sha256": "e05c2f7925f1d88778e53cb44f14e0223204a3bdd09a41664750363acfb1f2ef"
   },
   "offline/linux-cp310/wheels/markdown_it_py-4.2.0-py3-none-any.whl": {
     "bytes": 91687,
@@ -1003,9 +1059,17 @@
     "bytes": 20681,
     "sha256": "f42d0984e947b8adf7dd6dde396e720934d12c506ce84eea8476409563607591"
   },
+  "offline/linux-cp310/wheels/matplotlib-3.10.9-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.whl": {
+    "bytes": 8769389,
+    "sha256": "1aa972116abb4c9d201bf245620b433726cb6856f3bef6a78f776a00f5c92d37"
+  },
   "offline/linux-cp310/wheels/mdurl-0.1.2-py3-none-any.whl": {
     "bytes": 9979,
     "sha256": "84008a41e51615a49fc9966191ff91509e3c40b939176e643fd50a5c2196b8f8"
+  },
+  "offline/linux-cp310/wheels/mediapipe-1.2.3-py3-none-manylinux_2_28_x86_64.whl": {
+    "bytes": 43342798,
+    "sha256": "1fcda646cc7b96f73453acc416ce31d0fba287d0f1fc095865272a7ea6986497"
   },
   "offline/linux-cp310/wheels/modelscope-1.40.1-py3-none-any.whl": {
     "bytes": 6061167,
@@ -1123,6 +1187,10 @@
     "bytes": 1250147,
     "sha256": "2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9"
   },
+  "offline/linux-cp310/wheels/pyparsing-3.3.4-py3-none-any.whl": {
+    "bytes": 124815,
+    "sha256": "908d480b884e4c8418067f47abf4c4a90ac920b2b4e9436d6ca18080337b2dac"
+  },
   "offline/linux-cp310/wheels/pypdfium2-5.13.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": {
     "bytes": 3730077,
     "sha256": "81df25c1ab4c13ff773102d3cbea1967511d079123b067fc077bd0c4d57d91d8"
@@ -1190,6 +1258,10 @@
   "offline/linux-cp310/wheels/six-1.17.0-py2.py3-none-any.whl": {
     "bytes": 11050,
     "sha256": "4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274"
+  },
+  "offline/linux-cp310/wheels/sounddevice-0.5.6-py3-none-any.whl": {
+    "bytes": 32793,
+    "sha256": "de099612311ad81e55d31ccbd83f43ea6bf4d87b48f9b6ea55a1fbcde0eee4e0"
   },
   "offline/linux-cp310/wheels/starlette-1.6.0-py3-none-any.whl": {
     "bytes": 75969,
@@ -2716,12 +2788,12 @@
     "sha256": "10084666f747247550c3e82f9a12cbfd9184c19241a42eb34d8893ecb8e03b35"
   },
   "offline/windows-cp310/requirements-lock.txt": {
-    "bytes": 2063,
-    "sha256": "30793ea834343ea264c6a3b6d6b730e675a7967f59d7a13bb3b7083ac6449394"
+    "bytes": 2250,
+    "sha256": "0f04a435bde6b86550cb79f5633693312a84e68d801e304f0b42ed0b65515524"
   },
   "offline/windows-cp310/wheel-audit.json": {
-    "bytes": 161,
-    "sha256": "0ee406fcee5b5d279e8ef5c5d8af39def5ad885d56abdfe1b02291b0729a1610"
+    "bytes": 156,
+    "sha256": "3568bc20472553885463e7b7e809cebf45f5402df67961f3b20bf1906598ba2d"
   },
   "offline/windows-cp310/wheels/PyQt5-5.15.11-cp38-abi3-win_amd64.whl": {
     "bytes": 6865864,
@@ -2734,6 +2806,10 @@
   "offline/windows-cp310/wheels/PyYAML-6.0.2-cp310-cp310-win_amd64.whl": {
     "bytes": 161774,
     "sha256": "a4d3091415f010369ae4ed1fc6b79def9416358877534caf6a0fdd2146c87a3e"
+  },
+  "offline/windows-cp310/wheels/absl_py-2.5.1-py3-none-any.whl": {
+    "bytes": 137673,
+    "sha256": "721200f2f0e9960f2ca9dc3a2a706b201f5f75d812c158f059cbbe29eeafbdb8"
   },
   "offline/windows-cp310/wheels/aiohappyeyeballs-2.7.1-py3-none-any.whl": {
     "bytes": 15038,
@@ -2811,6 +2887,10 @@
     "bytes": 298743,
     "sha256": "4e0a221dde2c589b82977bed802efd71cd5eb67a380347b732e02735e597f586"
   },
+  "offline/windows-cp310/wheels/contourpy-1.3.2-cp310-cp310-win_amd64.whl": {
+    "bytes": 221188,
+    "sha256": "c440093bbc8fc21c637c03bafcbef95ccd963bc6e0514ad887932c18ca2a759a"
+  },
   "offline/windows-cp310/wheels/crc32c-2.9.post0-cp310-cp310-win_amd64.whl": {
     "bytes": 65897,
     "sha256": "6e8038ab5a9755d10395d2929a6f14b12129b64a64aa70bc29eed9b6f96c1214"
@@ -2818,6 +2898,10 @@
   "offline/windows-cp310/wheels/cryptography-50.0.1-cp39-abi3-win_amd64.whl": {
     "bytes": 3875429,
     "sha256": "55d16b1ef3ee0958d893a977b19777887e546c9954ea81b200c3301a864013f2"
+  },
+  "offline/windows-cp310/wheels/cycler-0.12.1-py3-none-any.whl": {
+    "bytes": 8321,
+    "sha256": "85cef7cff222d8644161529808465972e51340599459b8ac3ccbac5a854e0d30"
   },
   "offline/windows-cp310/wheels/exceptiongroup-1.3.1-py3-none-any.whl": {
     "bytes": 16740,
@@ -2834,6 +2918,10 @@
   "offline/windows-cp310/wheels/flatbuffers-25.12.19-py2.py3-none-any.whl": {
     "bytes": 26661,
     "sha256": "7634f50c427838bb021c2d66a3d1168e9d199b0607e6329399f04846d42e20b4"
+  },
+  "offline/windows-cp310/wheels/fonttools-4.65.0-cp310-cp310-win_amd64.whl": {
+    "bytes": 1633354,
+    "sha256": "5c1700a60e4ff23a0425d5a64abf43d092e6b55071354825781faf255904dcb4"
   },
   "offline/windows-cp310/wheels/frozenlist-1.8.0-cp310-cp310-win_amd64.whl": {
     "bytes": 43837,
@@ -2879,6 +2967,10 @@
     "bytes": 68550,
     "sha256": "815e7be7a7806d54abb586dc943addc79e8b2ee16915059658cbeff4b1b43bf4"
   },
+  "offline/windows-cp310/wheels/imageio_ffmpeg-0.8.2-py3-none-win_amd64.whl": {
+    "bytes": 38893844,
+    "sha256": "c5d528e1daa9c17c71d7a600c31e1a0983ca739a20dd014159b2b7431b0b1ea7"
+  },
   "offline/windows-cp310/wheels/imagesize-2.0.1-py3-none-any.whl": {
     "bytes": 14794,
     "sha256": "ea0c9a0384df69ed86a943a15cde37d0360b82491b3910dc2215e202e62b5b02"
@@ -2886,6 +2978,10 @@
   "offline/windows-cp310/wheels/jinja2-3.1.6-py3-none-any.whl": {
     "bytes": 134899,
     "sha256": "85ece4451f492d0c13c5dd7c13a64681a86afae63a5f347908daf103ce6d2f67"
+  },
+  "offline/windows-cp310/wheels/kiwisolver-1.5.1-cp310-cp310-win_amd64.whl": {
+    "bytes": 70643,
+    "sha256": "96c30002424670b5e1e46495c2b8cbffef39cf77c1d79e76462029d50339785b"
   },
   "offline/windows-cp310/wheels/markdown_it_py-4.2.0-py3-none-any.whl": {
     "bytes": 91687,
@@ -2895,9 +2991,17 @@
     "bytes": 15056,
     "sha256": "c4ffb7ebf07cfe8931028e3e4c85f0357459a3f9f9490886198848f4fa002ec8"
   },
+  "offline/windows-cp310/wheels/matplotlib-3.10.9-cp310-cp310-win_amd64.whl": {
+    "bytes": 8199701,
+    "sha256": "82834c3c292d24d3a8aae77cd2d20019de69d692a34a970e4fdb8d33e2ea3dda"
+  },
   "offline/windows-cp310/wheels/mdurl-0.1.2-py3-none-any.whl": {
     "bytes": 9979,
     "sha256": "84008a41e51615a49fc9966191ff91509e3c40b939176e643fd50a5c2196b8f8"
+  },
+  "offline/windows-cp310/wheels/mediapipe-1.2.3-py3-none-win_amd64.whl": {
+    "bytes": 25678743,
+    "sha256": "2e2ebc8ae2c11ae032753bc3cafad5142ef0b755448509122bc6c1442bd19676"
   },
   "offline/windows-cp310/wheels/modelscope-1.40.1-py3-none-any.whl": {
     "bytes": 6061167,
@@ -3019,6 +3123,10 @@
     "bytes": 24193,
     "sha256": "5ac8bbe5f6a5dfb7c1c9c55d80ca9b9457743abd3ac8efa21cb9e302bdbf03ac"
   },
+  "offline/windows-cp310/wheels/pyparsing-3.3.4-py3-none-any.whl": {
+    "bytes": 124815,
+    "sha256": "908d480b884e4c8418067f47abf4c4a90ac920b2b4e9436d6ca18080337b2dac"
+  },
   "offline/windows-cp310/wheels/pypdfium2-5.13.0-py3-none-win_amd64.whl": {
     "bytes": 3885553,
     "sha256": "47dcca2a8d507b5fd24f94c3c9d48fb379430f097bc20f01beff6c963ffbcedb"
@@ -3090,6 +3198,10 @@
   "offline/windows-cp310/wheels/six-1.17.0-py2.py3-none-any.whl": {
     "bytes": 11050,
     "sha256": "4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274"
+  },
+  "offline/windows-cp310/wheels/sounddevice-0.5.6-py3-none-win_amd64.whl": {
+    "bytes": 1009630,
+    "sha256": "7f4162f514f007b0bf25a3ccfed3f1705bc2ec311888a90232729eec4f57a4f4"
   },
   "offline/windows-cp310/wheels/starlette-1.6.0-py3-none-any.whl": {
     "bytes": 75969,

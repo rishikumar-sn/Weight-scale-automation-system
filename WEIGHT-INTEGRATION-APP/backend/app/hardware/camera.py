@@ -12,6 +12,8 @@ import cv2
 import numpy as np
 
 from .exposure import ExposureController
+from .live_detection import LiveDetection
+from .recording import CaptureRecording
 from .adaptive import AdaptiveCameraPipeline
 from .anti_flicker import AntiFlickerPipeline, ShutterController, LinuxPowerLineController, WindowsPowerLineController
 
@@ -107,9 +109,12 @@ class TemporalFrameAverage:
 class CameraService:
     def __init__(self, settings_provider) -> None:
         self._settings_provider = settings_provider
+        self.recording = CaptureRecording()
+        self.live_detection = LiveDetection(settings_provider)
         self._lock = threading.RLock()
         self._preview_ready = threading.Condition(self._lock)
         self._stop = threading.Event()
+        self._preview_closed = False
         self._reconnect = threading.Event()
         self._thread: threading.Thread | None = None
         self._encoder_thread: threading.Thread | None = None
@@ -149,6 +154,7 @@ class CameraService:
             if self._thread and self._thread.is_alive():
                 return
             self._stop.clear()
+            self._preview_closed = False
             self._reconnect.clear()
             self._preview_pending = None
             self._jpeg = None
@@ -158,6 +164,7 @@ class CameraService:
             self._stream_window_frames = 0
             self._encoder_thread = threading.Thread(target=self._encode_preview, name="camera-preview-encoder", daemon=True)
             self._thread = threading.Thread(target=self._run, name="camera-service", daemon=True)
+            self.live_detection.start()
             self._encoder_thread.start()
             self._thread.start()
 
@@ -175,6 +182,8 @@ class CameraService:
             thread.join(timeout=5)
         if encoder_thread and encoder_thread.is_alive():
             encoder_thread.join(timeout=5)
+        self.live_detection.stop()
+        self.recording.stop(save=False)
         with self._lock:
             if self._thread is thread and (thread is None or not thread.is_alive()):
                 self._thread = None
@@ -412,6 +421,7 @@ class CameraService:
                         raise CameraReconnectRequested("Camera reconnect requested")
                     if not ok or frame is None:
                         raise RuntimeError("Camera stopped returning frames")
+                    sensor_frame = frame
                     if self._method_pipeline is not None:
                         frame = self._method_pipeline.process_frame(frame, time.monotonic())
                     if self._adaptive is not None:
@@ -441,12 +451,15 @@ class CameraService:
                         rotation = self._rotation_override
                         if rotation is None:
                             rotation = int(self._active_config["rotation"])
+                        use_sensor = sensor_frame is not frame and self.live_detection.accepting()
                         frame = self._rotate(frame, rotation)
+                        live_frame = self._rotate(sensor_frame, rotation) if use_sensor else frame
                         self._frame = frame
                         self._frame_time = now
                         self._sequence += 1
                         self._actual_resolution = (frame.shape[1], frame.shape[0])
                         self._preview_pending = (frame, now, self._sequence)
+                        self.live_detection.submit(live_frame, rotation=rotation)
                         self._preview_ready.notify()
                         self._fps_window_frames += 1
                         elapsed = time.monotonic() - self._fps_window_started
@@ -454,6 +467,7 @@ class CameraService:
                             self._processed_fps = round(self._fps_window_frames / elapsed, 1)
                             self._fps_window_started = time.monotonic()
                             self._fps_window_frames = 0
+                    self.recording.append(live_frame, time.monotonic())
             except CameraReconnectRequested:
                 self._reconnect.clear()
                 logger.info("Reopening camera after reconnect request")
@@ -532,12 +546,17 @@ class CameraService:
             age_ms = (datetime.now().astimezone() - self._jpeg_time).total_seconds() * 1000
             return self._jpeg if age_ms < 2000 else None
 
+    def close_preview(self) -> None:
+        with self._preview_ready:
+            self._preview_closed = True
+            self._preview_ready.notify_all()
+
     def mjpeg(self) -> Iterator[bytes]:
         last_sequence = -1
-        while not self._stop.is_set():
+        while True:
             with self._preview_ready:
                 self._preview_ready.wait_for(
-                    lambda: self._stop.is_set()
+                    lambda: self._preview_closed or self._stop.is_set()
                     or (
                         self._jpeg_sequence != last_sequence
                         and self._jpeg is not None
@@ -545,7 +564,7 @@ class CameraService:
                     ),
                     timeout=0.5,
                 )
-                if self._stop.is_set():
+                if self._preview_closed or self._stop.is_set():
                     return
                 sequence = self._jpeg_sequence
                 payload = self._jpeg

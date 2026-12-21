@@ -4,6 +4,7 @@ import os
 import json
 import logging
 import subprocess
+import signal
 import sys
 import threading
 import time
@@ -14,6 +15,8 @@ from pathlib import Path
 from typing import Any
 
 from PIL import Image
+
+from ..hardware.video_compression import clear_passlogs, compressed_path, encode_video, temporary_path
 
 
 def prioritize_capture(operation):
@@ -35,6 +38,7 @@ class ArtifactCompressionService:
         self._max_pending = max_pending
         self._condition = threading.Condition()
         self._pending = OrderedDict()
+        self._videos = {}
         self._active = 0
         self._last_activity = time.monotonic()
         self._generation = 0
@@ -47,12 +51,31 @@ class ArtifactCompressionService:
         # foreground work is claiming priority. A child only touches a temp PNG
         # until its pixel verification has passed and os.replace is atomic.
         if self._process is not None and self._process.poll() is None:
-            self._process.terminate()
+            process = self._process
+            # Video encoding uses a child FFmpeg process. Stop the entire process
+            # tree so foreground capture never competes with an interrupted encode.
+            if os.name == "posix":
+                try:
+                    os.killpg(process.pid, signal.SIGTERM)
+                except ProcessLookupError:
+                    pass
+            else:
+                subtree = subprocess.run(["taskkill", "/PID", str(process.pid), "/T", "/F"],
+                                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                         creationflags=subprocess.CREATE_NO_WINDOW)
+                if subtree.returncode and process.poll() is None:
+                    process.terminate()
             try:
-                self._process.wait(timeout=0.5)
+                process.wait(timeout=0.5)
             except subprocess.TimeoutExpired:
-                self._process.kill()
-                self._process.wait()
+                if os.name == "posix":
+                    try:
+                        os.killpg(process.pid, signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
+                else:
+                    process.kill()
+                process.wait()
 
     @contextmanager
     def activity(self):
@@ -80,10 +103,25 @@ class ArtifactCompressionService:
                 return
             self._pending[state['id']] = (state['id'], state['updated_at'])
             self._last_activity = time.monotonic()
-            if self._worker is None:
-                self._worker = threading.Thread(target=self._work, name='idle-png-compression', daemon=True)
-                self._worker.start()
-            self._condition.notify_all()
+            self._wake_worker()
+
+    def schedule_video(self, raw: Path) -> None:
+        with self._condition:
+            if not self._stopping:
+                self._videos.setdefault(raw, 0.0)
+                self._last_activity = time.monotonic()
+                self._wake_worker()
+
+    def recover_videos(self) -> None:
+        for raw in self.repository.sessions_dir.glob("*/capture/video.raw.avi"):
+            if self.repository.manifest_path(raw.parent.parent.name).is_file():
+                self.schedule_video(raw)
+
+    def _wake_worker(self) -> None:
+        if self._worker is None:
+            self._worker = threading.Thread(target=self._work, name="artifact-compression", daemon=True)
+            self._worker.start()
+        self._condition.notify_all()
 
     def shutdown(self) -> None:
         with self._condition:
@@ -98,51 +136,85 @@ class ArtifactCompressionService:
                     'status': 'deferred', 'lossless': True, 'reason': 'backend_shutdown',
                 })
             self._pending.clear()
+            self._videos.clear()
 
-    def _wait_for_idle(self) -> bool:
+    def _wait_for_idle(self, idle_seconds: float) -> bool:
         with self._condition:
             while not self._stopping:
-                delay = self._idle_seconds - (time.monotonic() - self._last_activity)
+                delay = idle_seconds - (time.monotonic() - self._last_activity)
                 if not self._active and delay <= 0:
                     return True
                 self._condition.wait(timeout=max(0.05, delay) if not self._active else None)
             return False
 
-    def _compress_when_idle(self, path: Path):
-        while self._wait_for_idle():
+    def _compress_when_idle(self, path: Path, *, video: bool = False):
+        idle_seconds = 10.0 if video else self._idle_seconds
+        temporary = temporary_path(path) if video else path.with_name(f"{path.name}.compressed.tmp")
+        args = [str(path), "--video"] if video else [str(path)]
+        while self._wait_for_idle(idle_seconds):
             with self._condition:
-                # Recheck after claiming the lock: activity may have arrived.
                 if (self._active or self._stopping
-                        or time.monotonic() - self._last_activity < self._idle_seconds):
+                        or time.monotonic() - self._last_activity < idle_seconds):
                     continue
                 generation = self._generation
                 process = subprocess.Popen(
-                    [sys.executable, '-m', 'backend.app.services.compression_service', str(path)],
+                    [sys.executable, "-m", "backend.app.services.compression_service", *args],
                     cwd=Path(__file__).resolve().parents[3],
                     stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                    creationflags=subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0,
+                    creationflags=(subprocess.CREATE_NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP) if os.name == "nt" else 0,
+                    start_new_session=os.name == "posix",
                 )
                 self._process = process
             output, error = process.communicate()
-            with self._condition:
-                self._process = None
-                interrupted = self._stopping or generation != self._generation
-            path.with_name(f'{path.name}.compressed.tmp').unlink(missing_ok=True)
-            if interrupted:
-                continue
-            if process.returncode:
-                raise RuntimeError(error.decode(errors='replace')[-1000:])
-            return json.loads(output)
+            try:
+                with self._condition:
+                    self._process = None
+                    if self._stopping or generation != self._generation:
+                        continue
+                    if process.returncode:
+                        raise RuntimeError(error.decode(errors="replace")[-1000:])
+                    if video:
+                        temporary.replace(compressed_path(path))
+                        path.unlink()
+                        return None
+                    return json.loads(output)
+            finally:
+                temporary.unlink(missing_ok=True)
+                if video:
+                    clear_passlogs(path)
         return None
 
     def _work(self):
         while True:
             with self._condition:
-                while not self._pending and not self._stopping:
-                    self._condition.wait()
+                while not self._stopping:
+                    image_job = next(iter(self._pending.values()), None)
+                    now = time.monotonic()
+                    raw_video = next((path for path, retry in self._videos.items() if retry <= now), None)
+                    if image_job is not None or raw_video is not None:
+                        break
+                    retry_at = min(self._videos.values(), default=None)
+                    self._condition.wait(timeout=max(0.05, retry_at - now) if retry_at is not None else None)
                 if self._stopping:
                     return
-                capture_id, version = next(iter(self._pending.values()))
+            if image_job is None and raw_video is not None:
+                retry = False
+                try:
+                    if compressed_path(raw_video).is_file():
+                        raw_video.unlink(missing_ok=True)
+                    elif raw_video.is_file():
+                        self._compress_when_idle(raw_video, video=True)
+                except Exception:
+                    logging.getLogger(__name__).exception("Video compression failed for %s; will retry", raw_video)
+                    retry = True
+                finally:
+                    with self._condition:
+                        if retry and not self._stopping:
+                            self._videos[raw_video] = time.monotonic() + 60
+                        else:
+                            self._videos.pop(raw_video, None)
+                continue
+            capture_id, version = image_job
             try:
                 state = self.repository.get(capture_id)
                 if state and state.get('status') == 'complete' and state.get('updated_at') == version:
@@ -247,4 +319,8 @@ class ArtifactCompressionService:
 if __name__ == '__main__':
     if os.name == 'posix':
         os.nice(19)
-    print(json.dumps(ArtifactCompressionService.compress_png_losslessly(Path(sys.argv[1]))))
+    path = Path(sys.argv[1])
+    if sys.argv[2:] == ["--video"]:
+        encode_video(path, temporary_path(path))
+    else:
+        print(json.dumps(ArtifactCompressionService.compress_png_losslessly(path)))

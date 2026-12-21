@@ -1,5 +1,5 @@
 {
-  "built_at": "2026-11-25T17:25:59+05:30",
+  "built_at": "2026-12-21T12:29:11+05:30",
   "purpose": "Weight Scale SOP Lite offline trial",
   "model_runtime": "OpenVINO 2026.4.1 CPU, single stream, four threads for INT8",
   "int8_models": [
@@ -27,6 +27,8 @@
     "positive_thread_replay": "OpenVINO/ONNX mask IoU 0.9659",
     "classification_replays": "4 saved captures; recorded workflow outcomes retained",
     "known_anomaly_difference": "One direct detector result changed from blocking to passing. Full classification retained the original unverified-foreground rejection in that capture.",
-    "target_hardware": "Ubuntu installation, physical camera and scale, and full accuracy/latency on the Intel i3-9100T still require on-device validation"
-  }
+    "target_hardware": "Ubuntu installation, physical camera and scale, and full accuracy/latency on the Intel i3-9100T still require on-device validation",
+    "december_2026_los_video_update": "Linux offline inference, hand tracking, AV1 encoding/decoding, capture-session tests, LOS workflow, delayed video/PDF retries and wheel dependency audits. Windows runtime and physical station/real LOS follow-up endpoint require target validation."
+  },
+  "capture_session_video": "Automatic LOS jewellery and tare arming, per-capture hand/weight-triggered video, FFmpeg AV1 WebM below 200,000 bytes and delayed LOS video/PDF revisions."
 }

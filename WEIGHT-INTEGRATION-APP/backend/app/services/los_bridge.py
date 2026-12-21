@@ -17,6 +17,7 @@ from uuid import UUID, uuid4
 
 from PIL import Image
 
+from ..hardware.video_compression import LEGACY_VIDEO_BYTES, MAX_VIDEO_BYTES
 from .los_station import INSPECTION_SAMPLES_ROUTE, LOSResponseError, load_station_connection
 
 logger = logging.getLogger(__name__)
@@ -44,7 +45,7 @@ def inspection_checks(camera, scale):
 
 
 class LOSBridge:
-    def __init__(self, outbox, open_session, prepare_result, cancel_capture, *, sample_checks):
+    def __init__(self, outbox, open_session, prepare_result, cancel_capture, *, sample_checks, prepare_video_update=None):
         self.connection = load_station_connection()
         self.url = self.connection.url
         self.station_id = self.connection.station_id
@@ -53,6 +54,7 @@ class LOSBridge:
         self.prepare_result = prepare_result
         self.cancel_capture = cancel_capture
         self.sample_checks = sample_checks
+        self.prepare_video_update = prepare_video_update
         self._inspection_worker = None
         self._lock = RLock()
         self._upload_ready = Event()
@@ -82,7 +84,9 @@ class LOSBridge:
 
     def status(self):
         with self._lock:
-            return self._state.copy()
+            state = self._state.copy()
+        state["pending_video_updates"] = sum(1 for _ in self.outbox.glob(".video-pending-*.json"))
+        return state
 
     def update(self, **changes):
         with self._lock:
@@ -214,6 +218,8 @@ class LOSBridge:
     def _cleanup_cancelled(self, job_id):
         # The cancelled marker survives crashes before cleanup or before LOS receives the acknowledgement.
         self.cancel_capture(job_id)
+        (self.outbox / f".video-pending-{job_id}.json").unlink(missing_ok=True)
+        shutil.rmtree(self.outbox / f".video-ready-{job_id}", ignore_errors=True)
         folder = self.outbox / job_id
         if folder.exists():
             shutil.rmtree(folder)
@@ -318,8 +324,9 @@ class LOSBridge:
 
     def _run_uploads(self):
         failures = {}
+        video_failures = {}
         while not self._stop.is_set():
-            self._upload_ready.wait()
+            self._upload_ready.wait(timeout=3)
             self._upload_ready.clear()
             with self._lock:
                 source = self._result_source
@@ -359,17 +366,108 @@ class LOSBridge:
                         delay = min(delay * 2, 30)
                         failures[job_id] = (delay, monotonic() + delay)
 
+            if self.prepare_video_update is not None:
+                self._upload_ready_videos(video_failures)
+
+    def _upload_ready_videos(self, failures):
+        prefix = ".video-pending-"
+        for pending in self.outbox.glob(f"{prefix}*.json"):
+            job_id = pending.stem[len(prefix):]
+            if self._stop.is_set():
+                return
+            if self._marker("video-accepted", job_id).exists():
+                pending.unlink(missing_ok=True)
+                shutil.rmtree(self.outbox / f".video-ready-{job_id}", ignore_errors=True)
+                failures.pop(job_id, None)
+                continue
+            if not self._marker("accepted", job_id).exists():
+                continue
+            delay, retry_at = failures.get(job_id, (3, 0))
+            if monotonic() < retry_at:
+                continue
+            try:
+                job_id = str(UUID(job_id))
+                queued = json.loads(pending.read_text())
+                folder = self.outbox / f".video-ready-{job_id}"
+                if folder.is_dir():
+                    staged = json.loads((folder / "manifest.json").read_text())
+                    if staged["report_revision"] <= queued.get("report_revision", 1):
+                        shutil.rmtree(folder)
+                expected = {entry["video"] for entry in queued["videos"]}
+                delivered = set(queued.get("delivered", []))
+                if delivered == expected:
+                    self._marker("video-accepted", job_id).mkdir(exist_ok=True)
+                    pending.unlink(missing_ok=True)
+                    failures.pop(job_id, None)
+                    continue
+                if not folder.is_dir():
+                    folder = self.prepare_video_update(job_id, queued)
+                if folder is None:
+                    continue  # Compression is still pending; ordinary evidence is already delivered.
+                staged = json.loads((folder / "manifest.json").read_text())
+                revision = staged["report_revision"]
+                reply = self._send_multipart(folder, f"jobs/{job_id}/video-result", video_update=True)
+                if (reply.get("job_id") != job_id or reply.get("accepted") is not True
+                        or reply.get("report_revision") != revision):
+                    raise ValueError("LOS did not acknowledge the video report update.")
+                delivered.update(entry["video"] for entry in staged["videos"])
+                queued.update(delivered=sorted(delivered), report_revision=revision)
+                temporary = pending.with_suffix(".tmp")
+                temporary.write_text(json.dumps(queued), encoding="utf-8")
+                temporary.replace(pending)
+                shutil.rmtree(folder, ignore_errors=True)
+                failures.pop(job_id, None)
+                logger.info("LOS accepted video report revision %s for %s", revision, job_id)
+            except Exception:
+                logger.exception("Could not deliver the LOS video report update for %s", job_id)
+                delay = min(delay * 2, 60)
+                failures[job_id] = (delay, monotonic() + delay)
+
     def _upload(self, folder):
         job_id = str(UUID(folder.name))
         if self._terminal(job_id):
             return
+        video_job = folder / "video-job.json"
+        if video_job.is_file():
+            pending = self.outbox / f".video-pending-{job_id}.json"
+            if not pending.exists():
+                temporary = pending.with_suffix(".tmp")
+                shutil.copyfile(video_job, temporary)
+                temporary.replace(pending)
+        reply = self._send_multipart(folder, f"jobs/{job_id}/result")
+        job = self._job(reply["job"])
+        if job["job_id"] != job_id or job["status"] != "completed":
+            raise ValueError("EMBSYS LOS did not confirm receipt of this upload.")
+        with self._lock:
+            if self._terminal(job_id):
+                return
+            # Record receipt before removing the immutable replay files.
+            self._marker("accepted", job_id).mkdir(exist_ok=True)
+            active = self._state["job_id"] == job_id
+            los_loan_id = self._los_loan_id(job) or (self._state["los_loan_id"] if active else None)
+            uploaded = {"last_uploaded": job["loan_id"], "last_uploaded_los_loan_id": los_loan_id}
+            if active:
+                self._idle(f"Loan {los_loan_id or job['loan_id']} evidence received by EMBSYS LOS.", **uploaded)
+            else:
+                self.update(**uploaded)
+        shutil.rmtree(folder, ignore_errors=True)
+
+
+    def _send_multipart(self, folder, route, *, video_update=False):
+        job_id = route.split("/")[1]
         manifest_bytes = (folder / "manifest.json").read_bytes()
         manifest = json.loads(manifest_bytes)
-        if "photo" in manifest:
+        if video_update:
+            photo_fields = []
+        elif "photo" in manifest:
             photo_fields = [manifest["photo"]]
         else:
             photo_fields = [capture["photo"] for capture in manifest["items"] + manifest["group_photos"]]
         file_fields = [(field, "jpg", "image/jpeg") for field in photo_fields]
+        if video_update:
+            mime_types = {"avi": "video/x-msvideo", "webm": "video/webm"}
+            file_fields.extend((entry["video"], entry.get("format", "avi"),
+                                mime_types[entry.get("format", "avi")]) for entry in manifest["videos"])
         if "station_pdf" in manifest:
             file_fields.append((manifest["station_pdf"], "pdf", "application/pdf"))
         boundary = f"embsys-{uuid4().hex}"
@@ -393,39 +491,22 @@ class LOSBridge:
 
         def stream() -> Iterator[bytes]:
             for section in sections:
-                if self._stop.is_set() or self._terminal(job_id):
+                if self._stop.is_set() or (not video_update and self._terminal(job_id)):
                     raise OSError("LOS upload stopped.")
                 if isinstance(section, Path):
                     with section.open("rb") as media:
                         while chunk := media.read(256 * 1024):
-                            if self._stop.is_set() or self._terminal(job_id):
+                            if self._stop.is_set() or (not video_update and self._terminal(job_id)):
                                 raise OSError("LOS upload stopped.")
                             yield chunk
                 else:
                     yield section
 
-        reply = self._request(f"jobs/{job_id}/result", body=stream(), headers={
+        return self._request(route, body=stream(), headers={
             "Content-Type": f"multipart/form-data; boundary={boundary}", "Content-Length": str(size),
         })
-        job = self._job(reply["job"])
-        if job["job_id"] != job_id or job["status"] != "completed":
-            raise ValueError("EMBSYS LOS did not confirm receipt of this upload.")
-        with self._lock:
-            if self._terminal(job_id):
-                return
-            # Record receipt before removing the immutable replay files.
-            self._marker("accepted", job_id).mkdir(exist_ok=True)
-            active = self._state["job_id"] == job_id
-            los_loan_id = self._los_loan_id(job) or (self._state["los_loan_id"] if active else None)
-            uploaded = {"last_uploaded": job["loan_id"], "last_uploaded_los_loan_id": los_loan_id}
-            if active:
-                self._idle(f"Loan {los_loan_id or job['loan_id']} evidence received by EMBSYS LOS.", **uploaded)
-            else:
-                self.update(**uploaded)
-        shutil.rmtree(folder, ignore_errors=True)
 
-
-def stage_result(outbox, job_id, manifest, photos, pdf=None):
+def stage_result(outbox, job_id, manifest, photos, pdf=None, *, video_job=None):
     """Publish an immutable upload only after all its parts have been written."""
     destination = outbox / job_id
 
@@ -456,9 +537,32 @@ def stage_result(outbox, job_id, manifest, photos, pdf=None):
                 raise ValueError("A jewellery photo could not be prepared within the LOS upload limit.")
         if pdf is not None:
             (folder / f"{manifest['station_pdf']}.pdf").write_bytes(pdf)
+        if video_job:
+            (folder / "video-job.json").write_text(json.dumps(video_job, allow_nan=False), encoding="utf-8")
         (folder / "manifest.json").write_text(json.dumps(manifest, allow_nan=False), encoding="utf-8")
         folder.rename(destination)
         if cancelled():
             shutil.rmtree(destination, ignore_errors=True)
             raise OSError("LOS assignment cancelled.")
+    return destination
+
+
+def stage_video_result(outbox, job_id, manifest, videos, pdf):
+    """Persist the compressed clips and their replacement PDF for identical retries."""
+    destination = outbox / f".video-ready-{job_id}"
+    if destination.is_dir():
+        return destination
+    if len(pdf) > MAX_PDF_BYTES:
+        raise ValueError("The updated station report exceeds the LOS PDF limit.")
+    with tempfile.TemporaryDirectory(dir=outbox, prefix=".video-staging-") as temporary:
+        folder = Path(temporary)
+        for field, source in videos.items():
+            extension = source.suffix
+            limit = LEGACY_VIDEO_BYTES if extension == ".avi" else MAX_VIDEO_BYTES
+            if extension not in (".avi", ".webm") or not 0 < source.stat().st_size < limit:
+                raise ValueError("A compressed capture video exceeds its file-size limit.")
+            shutil.copyfile(source, folder / f"{field}{extension}")
+        (folder / f"{manifest['station_pdf']}.pdf").write_bytes(pdf)
+        (folder / "manifest.json").write_text(json.dumps(manifest, allow_nan=False), encoding="utf-8")
+        folder.rename(destination)
     return destination

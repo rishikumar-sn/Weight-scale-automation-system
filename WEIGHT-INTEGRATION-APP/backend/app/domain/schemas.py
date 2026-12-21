@@ -89,6 +89,10 @@ class StoneAnalysisSettings(BaseModel):
     enable_weight_estimation: bool
 
 
+class CaptureSettings(BaseModel):
+    record_video: bool
+
+
 class ModelSettings(BaseModel):
     model_config = {"extra": "forbid"}
 

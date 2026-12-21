@@ -140,6 +140,7 @@ export PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONUTF8=1
 from pathlib import Path
 required = [
     Path("models/packet/barcodescanner.onnx"),
+    Path("models/detection/hand_landmarker.task"),
     Path("models/classification/jewel-thread-small.onnx"),
     Path("models/classification/real-print-mobilenetv3.onnx"),
     Path("Classification/siglip2-base-patch32-256_vision_encoder.sim.onnx"),
