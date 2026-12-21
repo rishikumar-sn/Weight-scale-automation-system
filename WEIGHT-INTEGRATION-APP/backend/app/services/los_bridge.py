@@ -410,6 +410,15 @@ class LOSBridge:
                 if (reply.get("job_id") != job_id or reply.get("accepted") is not True
                         or reply.get("report_revision") != revision):
                     raise ValueError("LOS did not acknowledge the video report update.")
+                if staged.get("video_scope") == "loan":
+                    receipt = self.outbox / f".loan-video-accepted-{job_id}.json"
+                    temporary_receipt = receipt.with_suffix(".tmp")
+                    temporary_receipt.write_text(json.dumps({
+                        "job_id": job_id, "report_revision": revision,
+                        "report_stage": staged["report_stage"],
+                        "capture_ids": staged["videos"][0]["capture_ids"],
+                    }), encoding="utf-8")
+                    temporary_receipt.replace(receipt)
                 delivered.update(entry["video"] for entry in staged["videos"])
                 queued.update(delivered=sorted(delivered), report_revision=revision)
                 temporary = pending.with_suffix(".tmp")

@@ -3,7 +3,7 @@ from __future__ import annotations
 import io
 from datetime import datetime
 from pathlib import Path
-from xml.sax.saxutils import escape
+from xml.sax.saxutils import escape, quoteattr
 
 from PIL import Image as PillowImage, ImageOps
 from reportlab.lib import colors
@@ -67,8 +67,7 @@ def _file_image(path: str | None, width: float, height: float, *, region: dict[s
 
 
 def generate_session_report(reports: ReportService, session: dict, records: list, generated_at: str, *,
-                            video_base_url: str | None = None, video_references: dict | None = None,
-                            video_urls: dict | None = None) -> io.BytesIO:
+                            loan_video_url: str | None = None) -> io.BytesIO:
     accepted = {"single": [], "group": [], "pledge": [], "release": []}
     latest_tare_attempts = {}
     attempts = []
@@ -255,25 +254,6 @@ def generate_session_report(reports: ReportService, session: dict, records: list
         tare_table.setStyle(TableStyle([("ALIGN", (0, 1), (-1, 1), "CENTER")]))
         story.append(KeepTogether([paragraph("Packet tare evidence", "Heading2"), tare_table]))
 
-    # Associate session evidence with each individual jewel, group and packet tare.
-    sections = [(f"Jewel {index}", state) for index, state in enumerate(individual, 1)]
-    sections.extend((f"Group photo {index}", state) for index, state in enumerate(group_photos, 1))
-    sections.extend((f"{mode.title()} tare", state) for mode, state, _, _ in tare_captures)
-    for label, state in sections:
-        paths = state.get("paths") or {}
-        if not (state.get("pre_placement_check") or state.get("live_detections") or paths.get("video")):
-            continue
-        video_url = (video_urls or {}).get(state["id"])
-        reference = (video_references or {}).get(state["id"])
-        if paths.get("video") and video_base_url:
-            video_url = f"{video_base_url}api/captures/{state['id']}/video"
-        elif paths.get("video") and not video_url and reference is None:
-            reference = "Video recording retained at the capture station."
-        evidence = reports.session_evidence(state, styles["Heading2"], styles["BodyText"],
-                                            video_url=video_url, video_reference=reference)
-        story.append(paragraph(f"{label} | Session evidence", "Heading2"))
-        story.extend(evidence)
-
     supporting = []
     for index, state in enumerate(individual, 1):
         for item in (state.get("result") or {}).get("items") or []:
@@ -282,6 +262,11 @@ def generate_session_report(reports: ReportService, session: dict, records: list
                 if image:
                     supporting.append([paragraph(f"J{index} | {result_type.title()}"), image])
     grid("Supporting result images", supporting, 2)
+    if loan_video_url:
+        story.append(Paragraph(
+            f'<link href={quoteattr(loan_video_url)} color="#1459A5"><u>Watch loan capture video</u></link>',
+            styles["BodyText"],
+        ))
 
     story.append(KeepTogether([paragraph("Session timing", "Heading2"), metadata_table(chronology)]))
 

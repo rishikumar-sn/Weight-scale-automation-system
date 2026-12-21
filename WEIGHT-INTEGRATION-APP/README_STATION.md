@@ -117,102 +117,107 @@ changed submission for a completed job as a conflict.
 
 ## Delayed video and report updates
 
-The station automatically arms recording when LOS assigns a jewellery, pledge
-tare or release tare capture. It captures the starting image and available
-scale reading silently. Hand entry or a weight increase greater than 0.010 g
-starts recording on continuous scales. ACZET normally uses hand entry and
-can also trigger on a newly transmitted gram reading. A separate clip is
-recorded for each individual jewel, group photo and confirmed tare. The clip
-stops at confirmation, and the next jewellery capture arms independently.
+The station automatically arms recording for jewellery, pledge and release
+assignments. Pressing Capture pauses recording while the still image is being
+processed and reviewed. A hand detection or weight change greater than 0.010 g
+in either direction from the captured weight resumes that clip. Confirmation
+finalizes the clip. The station combines saved clips for the loan in capture
+order, including retained attempts and tare recordings. Idle time omitted by
+the recorder stays out of the merged video.
 
-The existing `POST /api/v1/station/jobs/{job_id}/result` receives the photos,
-weights, manifest and session PDF as soon as the operation is confirmed, even
-if compression is pending or video was unavailable. The station uses AV1 WebM,
-two-pass bitrate control and adaptive spatial/temporal resolution to produce
-new videos smaller than **200,000 bytes**. Previously saved compressed AVI clips
-also remain supported.
+The existing `POST /api/v1/station/jobs/{job_id}/result` still receives the
+ordinary photos, weights and PDF immediately. The report retains the earlier
+layout with the standard jewellery, group, tare and analysis images. It adds
+one **Watch loan capture video** link when a merged video is available for the
+report. The baseline images and per-capture recording sections stay out of
+the PDF.
 
-As videos finish compression they are queued for a second multipart upload, in
-batches of up to 100. The durable outbox retains each payload until LOS
-acknowledges it, including across restart. Failed compression/delivery retries
-automatically without blocking ordinary captures.
+The station encodes the merged loan video as AV1 WebM below **200,000 bytes**.
+After jewellery, and again after later tare stages, the station sends a
+cumulative version using the existing follow-up endpoint. Merging and upload
+run independently of loan completion. The station retries an interrupted
+upload using the exact same staged files.
 
-### LOS endpoint to implement
+### LOS endpoint update
 
-Add `POST /api/v1/station/jobs/{job_id}/video-result` using the same
-`X-Station-ID` and `Authorization: Bearer ...` headers as the original result.
-The job must already be completed and belong to the authenticated station.
-Use its own jewellery, pledge or release job ID, associating all videos with
-the same loan record.
-
-The request is `multipart/form-data` with JSON text field `manifest`, one
-compressed video file part per entry in `videos`, and the updated PDF part
-`station_report`. For example, a jewellery video update:
+Extend `POST /api/v1/station/jobs/{job_id}/video-result` using the existing
+`X-Station-ID` and bearer authentication. The route job must already be
+completed and belong to the station. Use that job to resolve the loan. The
+request is multipart with a JSON text field named `manifest`, the file part
+`loan_video` with filename `loan_video.webm` and MIME `video/webm`, and
+`station_report` with filename `station_report.pdf` and MIME
+`application/pdf`. The PDF limit is 32 MiB. Example manifest:
 
 ```json
 {
   "job_id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+  "video_scope": "loan",
   "report_revision": 2,
-  "report_stage": "jewellery",
+  "report_stage": "pledge",
   "station_pdf": "station_report",
   "videos": [
     {
-      "capture_id": "20261221_105500_a1b2c3d4",
-      "photo": "item_1",
-      "video": "item_1_video",
-      "format": "webm"
+      "video": "loan_video",
+      "format": "webm",
+      "scope": "loan",
+      "capture_ids": ["20261221_105500_a1b2c3d4", "tare_pledge_20261221_105600_b1c2d3e4"]
     }
   ],
   "report_video_refs": [
-    {"job_id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", "video": "item_1_video"}
+    {"job_id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", "video": "loan_video"}
   ]
 }
 ```
 
-For a pledge or release tare job the `photo` reference is `pledge_photo`
-or `release_photo` and its video field is `pledge_photo_video` or
-`release_photo_video`. The multipart video file name is the field value plus
-`.webm`, with MIME type `video/webm` and AV1 video. Older staged recordings may
-use `format: "avi"` (or omit the format), `.avi` filename and
-`video/x-msvideo`. Accept new WebM files below 200,000 bytes and legacy AVI
-files below 500,000 bytes. The PDF is `station_report.pdf`, MIME type
-`application/pdf`. The 32 MiB PDF limit and 256 MiB multipart limit still apply.
-
-Implementation requirements for LOS:
-
-- Resolve the `photo` against the original accepted result of the specified
-  job. Store the video against that individual jewel, group photo or packet
-  tare, using the job ID and video field as its unique identifier. Relate every
-  operation's videos to the same loan. Validate codec/container, size and
-  multipart field references.
-- Preserve the original accepted job, weights and photos. Store new videos
-  and the replacement report together, retaining all previously received clips.
-- Store `report_revision` per job (initial PDF is revision 1). Accept an
-  identical retry of a processed revision and return the same acknowledgement.
-  Reject conflicting content for the same revision and out-of-order revisions.
-- `report_stage` identifies the latest confirmed tare stage included in the
-  PDF, one of `jewellery`, `pledge`, or `release`. `report_video_refs` lists
-  all delivered videos referenced by that report, including videos from other
-  jobs belonging to the loan. Prefer reports covering the latest completed
-  stage and the fullest set of delivered video associations. A delayed retry of
-  an older staged report must preserve newer report content and videos already
-  received. Invalidate cached merged PDFs and regenerate the LOS report/video
-  register from the latest stage and all stored video associations.
-- Provide authenticated playback/download per capture at
-  `GET /reports/station-jobs/{job_id}/videos/{video_field}`. Station PDFs link
-  to this browser route on the paired LOS origin. Verify the logged-in user's
-  loan access. Use native AV1 WebM playback on supported browsers, with a
-  download or compatible playback option for legacy AVI/older browsers.
-- Return HTTP 200 only after durable storage:
+- Accept the loan-scoped manifest without requiring an individual `photo` or
+  `capture_id` on the video entry. `capture_ids` is chronological provenance
+  from the station and can include retained attempts that have no accepted
+  photo on LOS. Associate the file with the loan resolved from the completed
+  job. Validate the WebM/AV1 format and size. Continue accepting the former
+  per-photo manifest for older stations and queued uploads.
+- Store each job's merged video and replacement PDF transactionally. Keep
+  idempotency by job and `report_revision` and return the same acknowledgement
+  for identical retries. Preserve the original accepted photos and weights.
+- Present one current video on the loan and one video link in the report.
+  Select the most complete cumulative video using its capture coverage and
+  loan stage. Treat `report_revision` as job-local. An older delayed upload
+  must preserve the newer loan evidence. Keep job-specific links usable.
+- For merged LOS PDFs, preserve the latest completed loan stage
+  (`release`, then `pledge`, then `jewellery`). Use the **Watch loan capture
+  video** link for the best available merged video and refresh any cached
+  report when newer evidence arrives. A later-stage PDF can be available
+  before its video, so keep the best available link while a merge is pending.
+- Serve the video with existing user/loan permissions at
+  `GET /reports/station-jobs/{job_id}/videos/loan_video`. This is the link
+  emitted by the station PDF. Provide playback and download for AV1 WebM.
+- Acknowledge durable storage with HTTP 200:
 
 ```json
-{
-  "job_id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
-  "accepted": true,
-  "report_revision": 2
-}
+{"job_id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", "accepted": true, "report_revision": 2}
 ```
 
-Until this endpoint is deployed on the LOS server, ordinary jewellery and tare
-results continue using the existing API. The station retains compressed video
-updates in its outbox and retries the follow-up endpoint.
+### Codex prompt for the LOS repository
+
+```text
+Update this LOS repository to support one cumulative loan video. Read the
+station contract in WEIGHT-INTEGRATION-APP/README_STATION.md and the sender
+in backend/app/main.py and backend/app/services/los_bridge.py beneath that
+directory. The machine repository is:
+https://github.com/rishikumar-sn/Weight-scale-automation-system
+
+Use the updated machine workspace at /home/user/Desktop/weightScaleinstall-lite-flow
+if the merged-video changes have not yet been pushed to GitHub.
+
+Keep the existing result upload and confirmation flow. Extend video-result
+to accept video_scope=loan with one loan_video.webm attachment and a revised
+station_report.pdf. Keep the legacy per-capture format working. Resolve the
+loan from the completed authenticated job. Store revisions idempotently,
+keep one current video link per loan, preserve newer release/pledge reports
+on delayed retries, and update cached PDFs. Implement the authorized
+playback route documented above (GET /reports/station-jobs/{job_id}/videos/loan_video).
+Use the original report layout with one merged-video link. The station
+already handles recording pause/resume and video merging.
+
+Test no-video completion, legacy uploads, jewellery/pledge/release updates,
+duplicate delivery, out-of-order uploads and authorized video playback.
+```

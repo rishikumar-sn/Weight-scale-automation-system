@@ -16,7 +16,7 @@ import numpy as np
 from fastapi.testclient import TestClient
 
 from backend.app.core import config
-from backend.app.hardware.video_compression import encode_video
+from backend.app.hardware.video_compression import encode_video, merge_videos
 from backend.app.services.los_station import LOSResponseError
 
 
@@ -32,6 +32,15 @@ class LOSVideoTests(TestCase):
 
             self.addCleanup(backend.artifact_compression.shutdown)
             self.addCleanup(backend.analysis.shutdown)
+
+            def merge_now(output, sources):
+                if all(source.is_file() for source in sources):
+                    output.parent.mkdir(parents=True, exist_ok=True)
+                    merge_videos(sources, output)
+
+            merge_patch = patch.object(backend.artifact_compression, "schedule_loan_video", side_effect=merge_now)
+            merge_patch.start()
+            self.addCleanup(merge_patch.stop)
             job_id = str(uuid4())
             stamp = "2026-12-16T12:00:00+05:30"
             job = dict(job_id=job_id, loan_id="VIDEO-DEMO", station_id="TEST", declared_piece_count=1,
@@ -87,6 +96,7 @@ class LOSVideoTests(TestCase):
                 response = client.post("/api/captures", params={"session_ref": loan["id"]})
                 self.assertEqual(response.status_code, 200, response.text)
                 capture_id = response.json()["id"]
+                self.assertFalse(backend.camera.recording.status()[0])
                 backend.camera.recording.append(frame, monotonic() + 0.5)
                 response = client.post(f"/api/captures/{capture_id}/confirm", json={})
                 self.assertEqual(response.status_code, 200, response.text)
@@ -121,19 +131,14 @@ class LOSVideoTests(TestCase):
                     return {"job": dict(job, status="completed")}
                 self.assertEqual(route, f"jobs/{job_id}/video-result")
                 revision = manifest["report_revision"]
-                if revision == 2:
-                    expected = {"capture_id": capture_id, "photo": "group_1", "video": "group_1_video", "format": "webm"}
-                else:
-                    self.assertEqual(revision, 3)
-                    expected = {"capture_id": "first", "photo": "item_1", "video": "item_1_video", "format": "webm"}
-                self.assertEqual(manifest["videos"], [expected])
-                self.assertLess(len(fields[expected["video"]]), 200_000)
-                self.assertTrue(fields["station_report"].startswith(b"%PDF-"))
-                self.assertIn(f"/reports/station-jobs/{job_id}/videos/{expected['video']}".encode(),
-                              fields["station_report"])
-                if revision == 3:
-                    self.assertIn(f"/reports/station-jobs/{job_id}/videos/group_1_video".encode(),
-                                  fields["station_report"])
+                self.assertEqual(revision, 2)
+                self.assertEqual(manifest["video_scope"], "loan")
+                self.assertEqual(manifest["videos"], [{"video": "loan_video", "format": "webm", "scope": "loan",
+                                                       "capture_ids": ["first", capture_id]}])
+                self.assertLess(len(fields["loan_video"]), 200_000)
+                self.assertEqual(set(fields), {"manifest", "station_report", "loan_video"})
+                self.assertIn(f"/reports/station-jobs/{job_id}/videos/loan_video".encode(), fields["station_report"])
+                self.assertNotIn(b"/videos/group_1_video", fields["station_report"])
                 if fail_video:
                     fail_video = False
                     raise LOSResponseError(503)
@@ -154,26 +159,26 @@ class LOSVideoTests(TestCase):
                 download = client.get(f"/api/captures/{capture_id}/video/download")
                 self.assertIn("capture.webm", download.headers["content-disposition"])
                 bridge._upload_ready_videos(failures)
+                self.assertEqual(len(uploaded), 1)  # another component clip is still pending
+                encode_video(first_raw, first_final)
+                bridge._upload_ready_videos(failures)
                 self.assertEqual(len(uploaded), 2)
                 self.assertNotEqual(uploaded[0][1]["station_report"], uploaded[1][1]["station_report"])
-                self.assertTrue((bridge.outbox / f".video-pending-{job_id}.json").exists())
                 failures.clear()
                 bridge._upload_ready_videos(failures)
                 self.assertEqual(uploaded[1], uploaded[2])
                 bridge._upload_ready_videos(failures)
-                self.assertEqual(len(uploaded), 3)
-                pending = bridge.outbox / f".video-pending-{job_id}.json"
-                self.assertEqual(json.loads(pending.read_text())["delivered"], ["group_1_video"])
-                encode_video(first_raw, first_final)
-                bridge._upload_ready_videos(failures)
-                self.assertEqual(len(uploaded), 4)
-                bridge._upload_ready_videos(failures)
                 self.assertTrue((bridge.outbox / f".video-accepted-{job_id}").is_dir())
                 self.assertFalse((bridge.outbox / f".video-pending-{job_id}.json").exists())
-                bridge._upload_ready_videos(failures)
-                self.assertEqual(len(uploaded), 4)
+                self.assertEqual(len(uploaded), 3)
+                local_report = client.get(f"/api/sessions/{loan['id']}/report.pdf").content
+                self.assertEqual(local_report.count(f"/api/sessions/{loan['id']}/video".encode()), 1)
+                self.assertEqual(local_report.count(b"/Subtype /Image"), uploaded[0][1]["station_report"].count(b"/Subtype /Image"))
+                self.assertIn("<video controls", client.get(f"/api/sessions/{loan['id']}/video").text)
+                media = client.get(f"/api/sessions/{loan['id']}/video/media")
+                self.assertEqual(media.content, uploaded[2][1]["loan_video"])
 
-
+            capture_ids = ["first", capture_id]
             for mode in ("pledge", "release"):
                 tare_job = dict(job, job_id=str(uuid4()), operation=mode)
                 if mode == "release":
@@ -199,7 +204,8 @@ class LOSVideoTests(TestCase):
                                                                        "job_id": tare_job["job_id"]})
                     self.assertEqual(response.status_code, 200, response.text)
                     tare_id = response.json()["id"]
-                    self.assertTrue(backend.camera.recording.status()[0])
+                    capture_ids.append(tare_id)
+                    self.assertFalse(backend.camera.recording.status()[0])
                     backend.camera.recording.append(frame, monotonic() + .5)
                     response = client.post(f"/api/los/{mode}-capture/{tare_id}/confirm")
                     self.assertEqual(response.status_code, 200, response.text)
@@ -227,14 +233,12 @@ class LOSVideoTests(TestCase):
                         return {"job": dict(tare_job, status="completed")}
                     self.assertEqual(route, f"jobs/{tare_job['job_id']}/video-result")
                     self.assertEqual(manifest["report_stage"], mode)
-                    self.assertEqual(manifest["videos"], [{"capture_id": tare_id, "photo": f"{mode}_photo",
-                                                           "video": f"{mode}_photo_video", "format": "webm"}])
-                    self.assertLess(len(fields[f"{mode}_photo_video"]), 200_000)
-                    coverage = {(entry["job_id"], entry["video"]) for entry in manifest["report_video_refs"]}
-                    self.assertIn((job_id, "group_1_video"), coverage)
-                    self.assertIn((job_id, "item_1_video"), coverage)
-                    self.assertIn((tare_job["job_id"], f"{mode}_photo_video"), coverage)
-                    self.assertIn(f"/reports/station-jobs/{tare_job['job_id']}/videos/{mode}_photo_video".encode(),
+                    self.assertEqual(manifest["video_scope"], "loan")
+                    self.assertEqual(manifest["videos"], [{"video": "loan_video", "format": "webm",
+                                                           "scope": "loan", "capture_ids": capture_ids}])
+                    self.assertLess(len(fields["loan_video"]), 200_000)
+                    self.assertEqual(manifest["report_video_refs"], [{"job_id": tare_job["job_id"], "video": "loan_video"}])
+                    self.assertIn(f"/reports/station-jobs/{tare_job['job_id']}/videos/loan_video".encode(),
                                   fields["station_report"])
                     return {"job_id": tare_job["job_id"], "accepted": True, "report_revision": 2}
 

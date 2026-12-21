@@ -49,36 +49,9 @@ type Evidence = {
   media: CaptureMedia | null;
 };
 
-function SessionVerification({ capture }: { capture: Evidence }) {
-  const observations = capture.live_detections;
-  const placement = capture.pre_placement_check;
-  if (!observations && !placement && !capture.media?.video) return null;
-  const hands = observations?.hands || 0;
-  const foreign = observations?.foreign_objects || 0;
-  const verified = observations?.foreign_confirmation_seconds && observations?.foreign_check_available;
-  const objects = placement?.detected_objects || [];
-  const seconds = observations?.hand_testbed_seconds || 0;
-  return <div className="sessionReview">
-    <strong>Session verification</strong>
-    <p>{placement?.testbed_clear === true ? "The pre-placement image showed an empty testbed."
-      : placement?.testbed_clear === false && objects.length ? `The pre-placement image indicated material on the testbed (${objects.join(", ")}).`
-      : placement?.testbed_clear === false ? "The pre-placement image was flagged for possible material."
-      : "The testbed condition at session start could not be verified."}</p>
-    {typeof placement?.weight_g === "number" && <p>Starting weight {placement.weight_g.toFixed(3)} g.</p>}
-    {observations && <p>{observations.hand_tracking === "ready" ? `Hand entries: ${hands}.` : "Hand tracking unavailable."}{" "}
-      {verified ? `Foreign objects confirmed: ${foreign}.` : "Video verification unavailable."}</p>}
-    {verified && foreign > 0 && <p className="itemWarning">A foreign object remained visible after the hand left. Review the capture video.</p>}
-    {hands >= 2 && <p className="itemWarning">Hands entered the testbed area multiple times.</p>}
-    {hands < 2 && seconds >= 3 && <p className="itemWarning">A hand remained over the testbed for {seconds.toFixed(1)} seconds.</p>}
-    {capture.media?.before_placement && <a href={capture.media.before_placement} target="_blank" rel="noreferrer">View pre-placement image</a>}
-    {capture.media?.video
-      ? <a href={capture.media.video} target="_blank" rel="noreferrer">Watch capture video</a>
-      : <p>{observations?.recording_error || "No session video was recorded."}</p>}
-  </div>;
-}
-
 export type SessionDetail = SessionRow & {
   captures: Evidence[];
+  video?: string | null;
   pledge: Evidence[];
   release: Evidence[];
   pending_capture: Record<string, any> | null;
@@ -310,13 +283,7 @@ export function SessionResults({ session }: { session: SessionDetail }) {
         {groups.length > 0 && <div><dt>Group photos</dt><dd>{groups.length}</dd></div>}
       </dl>
       <PdfActions url={`/api/sessions/${session.id}/report.pdf`} />
-      {[...session.pledge, ...session.release].filter(record => record.media?.video).map(record => (
-        <section className="sessionReview" key={record.id}>
-          <strong>Packet tare · {record.packet_number}</strong>
-          <p>{formatWeight(record.weight_g)} · <CaptureTime value={record.captured_at} /></p>
-          <a href={record.media!.video!} target="_blank" rel="noreferrer">Watch tare video</a>
-        </section>
-      ))}
+      {session.video && <a className="secondary linkButton" href={session.video} target="_blank" rel="noreferrer">Watch loan video</a>}
       {groups.length > 0 && (
         <section className="sessionGroupPhotos" aria-label="Group photos">
           <h3>Group photos</h3>
@@ -328,7 +295,6 @@ export function SessionResults({ session }: { session: SessionDetail }) {
                 <span>Combined weight {formatWeight(record.weight_g)}</span>
                 <CaptureTime value={record.captured_at} />
               </figcaption>
-              <SessionVerification capture={record} />
               {record.media?.result_image && (
                 <img src={record.media.result_image} alt={`Group photo ${index + 1} with capture summary`}
                   loading={index === 0 ? "eager" : "lazy"} decoding="async" />
@@ -354,7 +320,6 @@ export function SessionResults({ session }: { session: SessionDetail }) {
                   {record.has_warnings && <small>Analysis completed with warnings</small>}
                 </div>
               </div>
-              <SessionVerification capture={record} />
               <div className="sessionImageGrid">
                 {photo && <figure><figcaption>Jewel photo</figcaption><img src={photo} alt={`${reference} jewel photo`} loading="lazy" decoding="async" /></figure>}
                 {resultImages.map(([key, label]) => {

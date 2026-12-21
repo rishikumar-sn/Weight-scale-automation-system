@@ -56,22 +56,18 @@ by its button. If a trigger has not fired, capturing the photo
 starts recording. The starting reading is explicitly unavailable if the scale
 has not supplied a fresh gram reading, and the image can still be retained.
 
-Each individual jewel, group photo and tare has its own clip. Jewellery
-recording stops when its review is confirmed, rejected or discarded. The next
-capture arms independently and records only after its trigger, so ordinary
-background analysis does not hold the previous video open. LOS tare recording
-stops on confirmation or a failed scan. Standalone tare stops when its packet
-photo is saved.
+Each capture has its own recording. Pressing Capture pauses it while the photo
+is processed and reviewed. A hand detection or a weight change of more than
+0.010 g in either direction from the captured weight resumes recording until
+confirmation. A recapture pauses it again for that photo. Confirmation stops
+the clip and the next capture arms independently.
 
-The station records raw AVI frames locally and uses bundled FFmpeg to encode
-AV1 WebM in the background, with a two-pass bitrate budget and adaptive
-resolution/frame rate to retain as much detail and duration as the size limit
-permits. Each new compressed clip is less than **200,000 bytes**. Older saved AVI
-clips remain playable. The initial image and weight are stored as session
-evidence and displayed in the completed report, with video playback links.
-The ordinary photos, weights and PDF upload to LOS without waiting for video.
-As each clip completes compression, the station sends it and a newer loan report
-through the separate LOS video-result endpoint. See
+The station joins the loan's recordings in capture order, including available
+pledge and release tare footage, and compresses one AV1 WebM video below
+200,000 bytes. It keeps the earlier report layout and adds one loan-video link.
+The photos, weights and PDF upload to LOS without waiting for the video.
+After compression, the station delivers the merged video and updated PDF
+through the LOS video-result endpoint. See
 [station integration](README_STATION.md#delayed-video-and-report-updates).
 
 ## ACZET CG1003L

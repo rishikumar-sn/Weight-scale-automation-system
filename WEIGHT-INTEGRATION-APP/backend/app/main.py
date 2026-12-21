@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
 import logging
 import re
@@ -420,7 +421,8 @@ def _session_detail(session: dict[str, Any]) -> dict[str, Any]:
     individual_count = 0
     confirmed_individual_count = 0
     failed_captures = []
-    for row, state in _loan_records(session["id"]):
+    records = list(_loan_records(session["id"]))
+    for row, state in records:
         if row["loan_removed_at"]:
             continue
         kind = row["loan_kind"]
@@ -470,6 +472,10 @@ def _session_detail(session: dict[str, Any]) -> dict[str, Any]:
         "processing_count": processing_count, "failed_captures": failed_captures,
         "individual_count": individual_count, "confirmed_individual_count": confirmed_individual_count,
         "group_capture_ready": session.get("declared_piece_count") == confirmed_individual_count,
+        "video": f"/api/sessions/{session['id']}/video" if any(
+            state["status"] != "cancelled" and (state.get("paths") or {}).get("video")
+            for _, state in records
+        ) else None,
     }
 
 
@@ -545,15 +551,77 @@ def _compressed_capture_video(capture_id: str) -> Path:
     return webm if webm.is_file() or not legacy.is_file() else legacy
 
 
+def _loan_video_clips(records):
+    """All retained recordings of this loan, including failed/replaced attempts."""
+    clips = []
+    for _, state in sorted(records, key=lambda pair: (pair[1]["captured_at"], pair[1]["id"])):
+        if state["status"] == "cancelled" or not (state.get("paths") or {}).get("video"):
+            continue
+        capture_id = state["id"]
+        final = _compressed_capture_video(capture_id)
+        raw = final.with_name("video.raw.avi")
+        if final.is_file() or raw.is_file():
+            clips.append((capture_id, final, raw))
+    return clips
+
+
+def _queue_loan_video(session_ref: int, records: list):
+    clips = _loan_video_clips(records)
+    if not clips:
+        return None, []
+    capture_ids = [capture_id for capture_id, _, _ in clips]
+    # A new confirmed tare (or other capture) produces a new immutable version,
+    # so an older in-flight LOS upload cannot observe a changed file.
+    version = hashlib.sha256(json.dumps([(ident, final.suffix) for ident, final, _ in clips]).encode()).hexdigest()
+    output = repository.sessions_dir.parent / "loan-videos" / str(session_ref) / f"{version}.webm"
+    if not output.is_file():
+        for _, final, raw in clips:
+            if not final.is_file() and raw.is_file():
+                artifact_compression.schedule_video(raw)
+        artifact_compression.schedule_loan_video(output, [final for _, final, _ in clips])
+    return output, capture_ids
+
+
+def _loan_video_job(session, records):
+    output, capture_ids = _queue_loan_video(session["id"], records)
+    if output is None:
+        return None
+    return {"session": _public_session(_loan(session["id"])),
+            "record_ids": [state["id"] for _, state in records],
+            "videos": [{"video": "loan_video", "format": "webm", "scope": "loan"}],
+            "video_scope": "loan", "capture_ids": capture_ids}
+
+
+def _previous_loan_video_url(session, records):
+    """Use the last acknowledged merged recording while new evidence compresses."""
+    job_ids = {session.get("los_job_id")}
+    job_ids.update(state.get("los_tare_job_id", state.get("los_pledge_job_id"))
+                   for _, state in records)
+    outbox = DATABASE_PATH.parent / "los-outbox"
+    receipts = []
+    for job_id in filter(None, job_ids):
+        try:
+            receipt = json.loads((outbox / f".loan-video-accepted-{job_id}.json").read_text())
+            receipts.append(receipt)
+        except (OSError, ValueError):
+            continue
+    if not receipts:
+        return None
+    stage_rank = {"jewellery": 0, "pledge": 1, "release": 2}
+    latest = max(receipts, key=lambda receipt: (stage_rank.get(receipt["report_stage"], -1),
+                                                len(receipt.get("capture_ids", []))))
+    return _los_video_link(latest["job_id"], "loan_video")
+
+
 def _los_video_link(job_id: str, field: str) -> str:
     return f"{los_bridge.url.rstrip('/')}/reports/station-jobs/{job_id}/videos/{field}"
 
 
-def _los_video_references(session: dict, records: list, *, current_job=None, available=None) -> tuple[dict, dict, list]:
+def _legacy_video_coverage(session: dict, records: list, *, current_job, available) -> list:
     """Collect the delivered video associations across all jobs of this loan."""
     outbox = DATABASE_PATH.parent / "los-outbox"
     receipts = {}
-    references, urls, coverage = {}, {}, []
+    coverage = []
     individual = group = 0
     for row, state in records:
         kind = row["loan_kind"]
@@ -587,15 +655,9 @@ def _los_video_references(session: dict, records: list, *, current_job=None, ava
                 delivered.update(available or ())
             receipts[job_id] = accepted, delivered
         accepted, delivered = receipts[job_id]
-        final = _compressed_capture_video(state["id"])
-        suffix = final.suffix if final.is_file() else Path(state["paths"]["video"]).suffix
-        references[state["id"]] = (f"Capture video attached in LOS: {field}{suffix}"
-                                  if accepted or field in delivered
-                                  else f"Capture video {field}{suffix} will be delivered separately after compression.")
         if accepted or field in delivered:
-            urls[state["id"]] = _los_video_link(job_id, field)
             coverage.append({"job_id": job_id, "video": field})
-    return references, urls, coverage
+    return coverage
 
 
 def _prepare_los_result(job: dict[str, Any], session: dict[str, Any]) -> Path:
@@ -622,14 +684,11 @@ def _prepare_los_result(job: dict[str, Any], session: dict[str, Any]) -> Path:
         paths = capture["paths"]
         photos = {photo: Path(paths.get("evidence") or paths["original"])}
         records = list(_loan_records(session["id"]))
+        video_job = _loan_video_job(session, records)
+        previous_url = _previous_loan_video_url(session, records)
         with artifact_compression.activity():
-            references, urls, _ = _los_video_references(session, records)
             pdf = generate_session_report(reports, _public_session(session), records, _timestamp(),
-                                          video_references=references, video_urls=urls)
-            entries = [{"capture_id": capture["id"], "photo": photo, "video": f"{photo}_video"}] if paths.get("video") else []
-            video_job = {"session": _public_session(_loan(session["id"])),
-                         "record_ids": [state["id"] for _, state in records],
-                         "videos": entries} if entries else None
+                                          loan_video_url=previous_url)
             return stage_result(outbox, job["job_id"], manifest, photos, pdf.getvalue(), video_job=video_job)
     session_ref = session["id"]
     records = list(_loan_records(session_ref))
@@ -637,7 +696,7 @@ def _prepare_los_result(job: dict[str, Any], session: dict[str, Any]) -> Path:
     detail = _session_detail(session)
     manifest = {"synthetic": False, "items": [], "group_photos": [], "station_pdf": "station_report"}
     photos = {}
-    video_entries = []
+    video_job = _loan_video_job(session, records)
     with artifact_compression.activity():
         for capture in detail["captures"]:
             state = states[capture["id"]]
@@ -654,14 +713,7 @@ def _prepare_los_result(job: dict[str, Any], session: dict[str, Any]) -> Path:
                 manifest["items"].append(export)
             paths = state["paths"]
             photos[field] = Path(paths["original"] if group else (paths.get("evidence") or paths["original"]))
-            if paths.get("video"):
-                video_entries.append({"capture_id": state["id"], "photo": field, "video": f"{field}_video"})
-        references = {entry["capture_id"]: "Video will be delivered separately after compression."
-                      for entry in video_entries}
-        pdf = generate_session_report(reports, _public_session(session), records, session["jewellery_completed_at"],
-                                      video_references=references)
-        video_job = {"session": _public_session(session), "record_ids": [state["id"] for _, state in records],
-                     "videos": video_entries} if video_entries else None
+        pdf = generate_session_report(reports, _public_session(session), records, session["jewellery_completed_at"])
         return stage_result(outbox, job["job_id"], manifest, photos, pdf.getvalue(), video_job=video_job)
 
 
@@ -675,6 +727,23 @@ def _prepare_los_video_update(job_id: str, queued: dict) -> Path | None:
     report_stage = next((mode for mode in ("release", "pledge")
                          if any(row["loan_kind"] == mode and row["loan_packet"]
                                 and not row["loan_removed_at"] for row, _ in records)), "jewellery")
+    if queued.get("video_scope") == "loan":
+        final, capture_ids = _queue_loan_video(session["id"], records)
+        if final is None or not final.is_file():
+            return None
+        manifest = {
+            "job_id": job_id, "video_scope": "loan", "station_pdf": "station_report",
+            "report_revision": queued.get("report_revision", 1) + 1,
+            "report_stage": report_stage,
+            "videos": [{"video": "loan_video", "format": "webm", "scope": "loan",
+                        "capture_ids": capture_ids}],
+            "report_video_refs": [{"job_id": job_id, "video": "loan_video"}],
+        }
+        with artifact_compression.activity():
+            pdf = generate_session_report(reports, session, records, session["jewellery_completed_at"],
+                                          loan_video_url=_los_video_link(job_id, "loan_video"))
+            return stage_video_result(DATABASE_PATH.parent / "los-outbox", job_id, manifest,
+                                      {"loan_video": final}, pdf.getvalue())
     delivered = set(queued.get("delivered", []))
     videos, entries = {}, []
     # Send ready recordings in bounded batches, even if other clips are still compressing.
@@ -690,7 +759,7 @@ def _prepare_los_video_update(job_id: str, queued: dict) -> Path | None:
     if not entries:
         return None
     available = delivered | set(videos)
-    references, urls, coverage = _los_video_references(
+    coverage = _legacy_video_coverage(
         _loan(session["id"]), records, current_job=job_id, available=available,
     )
     manifest = {"job_id": job_id, "videos": entries, "station_pdf": "station_report",
@@ -698,7 +767,7 @@ def _prepare_los_video_update(job_id: str, queued: dict) -> Path | None:
                 "report_stage": report_stage, "report_video_refs": coverage}
     with artifact_compression.activity():
         pdf = generate_session_report(reports, session, records, session["jewellery_completed_at"],
-                                      video_references=references, video_urls=urls)
+                                      loan_video_url=_previous_loan_video_url(_loan(session["id"]), records))
         return stage_video_result(DATABASE_PATH.parent / "los-outbox", job_id, manifest, videos, pdf.getvalue())
 
 
@@ -745,14 +814,85 @@ def list_sessions(q: str = "", eligible: Literal["pledge", "release"] | None = N
 def session_report(session_ref: int, request: Request, download: bool = False):
     session = _loan(session_ref)
     records = list(_loan_records(session_ref))
+    output, _ = _queue_loan_video(session_ref, records)
+    video_url = f"{request.base_url}api/sessions/{session_ref}/video" if output is not None else None
     with artifact_compression.activity():
         content = generate_session_report(reports, _public_session(session), records, _timestamp(),
-                                          video_base_url=str(request.base_url))
+                                          loan_video_url=video_url)
     disposition = "attachment" if download else "inline"
     return StreamingResponse(content, media_type="application/pdf", headers={
         "Content-Disposition": f'{disposition}; filename="session_{session_ref}.pdf"',
         "Cache-Control": "no-store, max-age=0",
     })
+
+
+@app.get("/api/sessions/{session_ref}/video", response_class=HTMLResponse)
+def loan_video_player(session_ref: int):
+    _loan(session_ref)
+    output, _ = _queue_loan_video(session_ref, list(_loan_records(session_ref)))
+    if output is None:
+        raise HTTPException(status_code=404, detail="No video was recorded for this loan.")
+    if not output.is_file():
+        return HTMLResponse(
+            '<!doctype html><html lang="en"><meta charset="utf-8"><meta http-equiv="refresh" content="4">'
+            '<title>Loan video</title><h1>Loan video is being prepared</h1>'
+            '<p>The recording will be available after idle compression. This page refreshes automatically.</p></html>',
+            headers={"Cache-Control": "no-store"},
+        )
+    url = f"/api/sessions/{session_ref}/video"
+    version = quote(output.stem, safe="")
+    return HTMLResponse(f"""<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Loan capture video</title>
+<style>body{{font:1rem system-ui;margin:2rem auto;padding:0 1rem;max-width:60rem;background:#f6f5ef;color:#16212d}}
+video,img{{display:block;max-width:100%;max-height:75vh;margin:1rem auto}}img[hidden]{{display:none}}</style>
+<h1>Loan capture video</h1>
+<video controls preload="metadata" src="{url}/media?version={version}"></video>
+<a href="{url}/download?version={version}">Download video</a>
+<button id="fallback" type="button">Play compatible preview</button>
+<img id="preview" hidden alt="Loan video frames">
+<script>
+document.getElementById("fallback").onclick = () => {{
+  const preview = document.getElementById("preview"); preview.hidden = false;
+  preview.src = "{url}/frames?version={version}";
+}};
+</script></html>""", headers={"Cache-Control": "no-store"})
+
+
+def _ready_loan_video(session_ref: int, version: str | None = None) -> Path:
+    _loan(session_ref)
+    if version is not None:
+        if not re.fullmatch(r"[0-9a-f]{64}", version):
+            raise HTTPException(status_code=404, detail="Video not found.")
+        output = repository.sessions_dir.parent / "loan-videos" / str(session_ref) / f"{version}.webm"
+    else:
+        output, _ = _queue_loan_video(session_ref, list(_loan_records(session_ref)))
+    if output is None:
+        raise HTTPException(status_code=404, detail="No video was recorded for this loan.")
+    if not output.is_file():
+        raise HTTPException(status_code=409, detail="Loan video compression is pending.")
+    return output
+
+
+@app.get("/api/sessions/{session_ref}/video/media")
+def loan_video_media(session_ref: int, version: str | None = None):
+    return FileResponse(_ready_loan_video(session_ref, version), media_type="video/webm",
+                        headers={"Cache-Control": "no-store"})
+
+
+@app.get("/api/sessions/{session_ref}/video/download")
+def loan_video_download(session_ref: int, version: str | None = None):
+    return FileResponse(_ready_loan_video(session_ref, version), media_type="video/webm",
+                        filename=f"loan_{session_ref}.webm", headers={"Cache-Control": "no-store"})
+
+
+@app.get("/api/sessions/{session_ref}/video/frames")
+def loan_video_frames(session_ref: int, version: str | None = None):
+    path = _ready_loan_video(session_ref, version)
+    def frames():
+        with artifact_compression.activity():
+            yield from playback_webm(path)
+    return StreamingResponse(frames(), media_type="multipart/x-mixed-replace; boundary=frame",
+                             headers={"Cache-Control": "no-store"})
 
 
 @app.get("/api/sessions/{session_ref}")
@@ -790,6 +930,7 @@ def finish_session(session_ref: int):
                     raise HTTPException(status_code=409, detail="Replace captures with an invalid recorded weight.")
         captures.close_recording(session_ref)
         repository.finish_loan(session_ref, _timestamp())
+        _queue_loan_video(session_ref, list(_loan_records(session_ref)))
         if session.get("los_job_id"):
             los_bridge.notify_finished(session["los_job_id"])
         return _session_detail(_loan(session_ref))
@@ -900,6 +1041,7 @@ def confirm_los_tare_capture(mode: Literal["pledge", "release"], capture_id: str
             raise HTTPException(status_code=409, detail=str(exc)) from exc
         if captures.finish_review_recording(capture):
             repository.save(capture)
+        _queue_loan_video(status["session_ref"], list(_loan_records(status["session_ref"])))
         los_bridge.notify_finished(status["job_id"])
         return {"confirmed": True}
 
@@ -1058,11 +1200,6 @@ def _confirm_item_type(
                 if not pending or pending["id"] != capture_id:
                     raise HTTPException(status_code=409, detail="This capture is no longer awaiting confirmation.")
                 if state.get("loan_kind") == "group":
-                    if captures.session.review_for(state["id"]):
-                        try:
-                            captures.prepare_for_analysis(state)
-                        except Exception:
-                            logger.debug("Group photo baseline could not be verified", exc_info=True)
                     state.update(
                         status="complete", photo_only=True, classification={}, route={}, result={},
                         group_piece_count=session.get("declared_piece_count"),
@@ -1246,8 +1383,12 @@ def report(capture_id: str, request: Request, download: bool = False):
     state = _state(capture_id)
     if blocks_jewellery_labels(state) or state.get("status") != "complete":
         raise HTTPException(status_code=409, detail="Results are not ready")
-    with artifact_compression.activity():
+    if state.get("loan_id") is not None:
+        output, _ = _queue_loan_video(state["loan_id"], list(_loan_records(state["loan_id"])))
+        video_url = f"/api/sessions/{state['loan_id']}/video" if output is not None else None
+    else:
         video_url = _artifact_urls(state)["video"]
+    with artifact_compression.activity():
         content = reports.generate(state, group=_capture_group_summary(state),
                                    video_url=str(request.base_url) + video_url.lstrip("/") if video_url else None)
     disposition = "attachment" if download else "inline"

@@ -64,8 +64,8 @@
     "sha256": "fa127b58ff94ae5232dd0110863eac66cb500206deb1ffdb44e72c5baa252c82"
   },
   "WEIGHT-INTEGRATION-APP/README.md": {
-    "bytes": 25184,
-    "sha256": "7f069254683530830382f75d941929e5209da69a17c236bc58464aa5d7f823e3"
+    "bytes": 24897,
+    "sha256": "ef23dc305c5539a7ca4ecfa4d82ac4f7a02d30786997af2e3ad98099d681960a"
   },
   "WEIGHT-INTEGRATION-APP/README_LINUX.md": {
     "bytes": 12241,
@@ -76,8 +76,8 @@
     "sha256": "87f473ec5ad69881654dfd57d001793b2487f57ffa0babe93e2473710a2c1810"
   },
   "WEIGHT-INTEGRATION-APP/README_STATION.md": {
-    "bytes": 10754,
-    "sha256": "42ed7e3e29ab46d3871c9e19ec10b6cca539f22735a72ca7ba2d6bd1a977b6f1"
+    "bytes": 11134,
+    "sha256": "a26829f43125be856af4836f809cfbb34185a40b9a496b9ace47c59822b6e46a"
   },
   "WEIGHT-INTEGRATION-APP/StoneDetection/charuco_camera_calibration.py": {
     "bytes": 9128,
@@ -276,24 +276,24 @@
     "sha256": "a1af8b3539fdf6f127d520f62216e030343fa8fb3958f422d74547d623ddccfd"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/hardware/live_detection.py": {
-    "bytes": 24049,
-    "sha256": "fdd43fa3c35e266f73d906a004188aae7885b1cd86eb6ea4677d6ee485d0787d"
+    "bytes": 24962,
+    "sha256": "8209ee5a6a9c87e2a11871ff5af3b446d63941d9e6907df4a6c10b8f92e20f2d"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/hardware/recording.py": {
-    "bytes": 3182,
-    "sha256": "1bea0eccfc24d2bf21ea68fc41b66a35478fc6ed5a597e4941f08be9850ac41d"
+    "bytes": 4007,
+    "sha256": "155e6b3865fa63ef0f72465d171f2195140bfe901293021947819b6dc3c190a7"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/hardware/scale.py": {
     "bytes": 19659,
     "sha256": "976cec24527e5ff5511016ad97007d08e3b5b08e0fb4a473bc2fbd9856649bae"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/hardware/video_compression.py": {
-    "bytes": 6084,
-    "sha256": "8db1ee8c35c6ac253841af8f79d0316ea9e5b63378e7824a8b59f034abb729e3"
+    "bytes": 8796,
+    "sha256": "533d5ac5104e490d124b7d832354c2f97a64067bbe0089baf23569f407499c51"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/main.py": {
-    "bytes": 63429,
-    "sha256": "ebc1138026e03dd956e5d816a495740b4467cce23455c6516cc1ca7c50c8b507"
+    "bytes": 70117,
+    "sha256": "3892f23fb6f98a57ec7256dce9813455cafce11c1abc898f9dd9321ca2706d72"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/packet_scanner/__init__.py": {
     "bytes": 40,
@@ -348,20 +348,20 @@
     "sha256": "2c77a8ad3dbdc36d639c25dd58bc97c22151417f4134aced9f252b2e6aac0c05"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/services/capture_service.py": {
-    "bytes": 33067,
-    "sha256": "732ea34d0b19336a73706a1fa4257a7f95763f411deb548852af070668dfaf01"
+    "bytes": 33368,
+    "sha256": "e38bad77e33cd751241ce5389fffd6941ca10c3a26debd0f8ccd1df074012d57"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/services/capture_session.py": {
-    "bytes": 19292,
-    "sha256": "c8a934db3e4b84d0f5c3115a90903004e20bf3cc6ebd01e90172d20d99e34659"
+    "bytes": 20827,
+    "sha256": "ce2f6df87fda9f7a762629b2241607a53ee65b91cff89a3ae5cf8d6ce263a4a6"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/services/compression_service.py": {
-    "bytes": 14119,
-    "sha256": "162c9a93d3bf3c5ec7e36e8df261ec17f4afb11d68bc0d979381205a5c5c7eea"
+    "bytes": 16897,
+    "sha256": "fa3d917d0d23664c20d1ffec9f8c28b8d59410a7759c5f99b78f1c5244d9d427"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/services/los_bridge.py": {
-    "bytes": 26911,
-    "sha256": "1d0ee055c8afb057497cd0106e3d1f337610027ba8938818072a70de6dfc12cf"
+    "bytes": 27486,
+    "sha256": "c95be39b6f2fe7aa52844b623ecdcca57528d68bf995967fae76a71a1eaf6862"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/services/los_station.py": {
     "bytes": 6403,
@@ -372,12 +372,12 @@
     "sha256": "4483aec422ab7c52d7c707daa16b60f87c5a4052e75394f651e3d6089c55cb99"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/services/report_service.py": {
-    "bytes": 43594,
-    "sha256": "6c36966610dc945a820fc820b7c3d77331aae814b1ec4b2e42d6261f694b3939"
+    "bytes": 39307,
+    "sha256": "a53542071c4780ce58fd6dbfdad820e1171fc04d51f363260c1f8cb4c88be6f0"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/services/session_report.py": {
-    "bytes": 15441,
-    "sha256": "5a58dadc8a1ca4464240430e1ff56987ce36bee58de1c2870f5091b159e85b47"
+    "bytes": 14315,
+    "sha256": "eed894361d3b0b216a2147a145fbd4ed4cda693c109fe59dea2ccecc9b8edbe8"
   },
   "WEIGHT-INTEGRATION-APP/backend/app/storage/__init__.py": {
     "bytes": 76,
@@ -395,13 +395,13 @@
     "bytes": 31943,
     "sha256": "1417c227b19d103b96bf85e182f54dfaa5e14b6b6a349840ec5d3be867728812"
   },
-  "WEIGHT-INTEGRATION-APP/frontend/dist/assets/index-DUX_hSPA.js": {
-    "bytes": 259482,
-    "sha256": "6a205298bce3d88365d43e8980a76da7cd30df601d89b390c5ac891b6f89b459"
+  "WEIGHT-INTEGRATION-APP/frontend/dist/assets/index-tmScbZiJ.js": {
+    "bytes": 257504,
+    "sha256": "55fb3e884b72a8ebf2218342963b06e3996fbdb6e838ab0326d69cc95e7d7a79"
   },
   "WEIGHT-INTEGRATION-APP/frontend/dist/index.html": {
     "bytes": 453,
-    "sha256": "321da2f8a376d6144358d3dbf66885eadcd1e17f6e4a653b170006910d3290d4"
+    "sha256": "be182d2ac5cc0af3469a00739e7c2cf8a9d8d9125cc5d3635161de6f11bf7a08"
   },
   "WEIGHT-INTEGRATION-APP/frontend/index.html": {
     "bytes": 355,
@@ -416,8 +416,8 @@
     "sha256": "5914b9f7d83b76e77b834bef85cbb960d2d34e118b5a03a88cee5e860d1adda5"
   },
   "WEIGHT-INTEGRATION-APP/frontend/src/App.tsx": {
-    "bytes": 93749,
-    "sha256": "068372cdbdd67364f6a8f994626986fa5f095fdf0ef5bf121982827cd438b0b7"
+    "bytes": 93815,
+    "sha256": "a2e22b16f470675344672d209c16f09ab06cc0ba4d761cd654f977b3f566beba"
   },
   "WEIGHT-INTEGRATION-APP/frontend/src/main.tsx": {
     "bytes": 368,
@@ -428,8 +428,8 @@
     "sha256": "059b376010eb5952a2cdde1a5d025b1776d2f51ae9c1d0121bdfe8538247f3eb"
   },
   "WEIGHT-INTEGRATION-APP/frontend/src/sessionHistory.tsx": {
-    "bytes": 18174,
-    "sha256": "9a1f1dec2a51985243a7f4972c76bc1d632e5a025119a666a9883fd7e2ae6c1d"
+    "bytes": 15647,
+    "sha256": "f3fac0984b2847b17d6094415a80fd0bb9c9fe6c3e3fdfae47997f21ebc6375a"
   },
   "WEIGHT-INTEGRATION-APP/frontend/src/styles.css": {
     "bytes": 37292,
@@ -832,12 +832,12 @@
     "sha256": "b9951fb76d834392e69fae8ec34b2282793a3f0e62e031518d79d7f688a43fee"
   },
   "WEIGHT-INTEGRATION-APP/tests/test_capture_session.py": {
-    "bytes": 30093,
-    "sha256": "088f6bcaa13a5dcfa5cedffdf8f912637f705f18d4e7e682d0599fb4e295abdb"
+    "bytes": 30838,
+    "sha256": "ba08b64a2e8af2ec12932de6d3fcc2da150f41b5007020c112227968dc400878"
   },
   "WEIGHT-INTEGRATION-APP/tests/test_los_video_update.py": {
-    "bytes": 15945,
-    "sha256": "357a4f7a0fc1926cf4782b303051f52af6200c350ded499dbd3afd28175b69e2"
+    "bytes": 16350,
+    "sha256": "f98ca85525c42bf04475886f8bb382dfd5c2e67b51b47a875991a0ee3cc95037"
   },
   "bundle-summary.json": {
     "bytes": 2235,

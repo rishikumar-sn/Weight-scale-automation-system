@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import shutil
 import json
 import logging
 import subprocess
@@ -16,7 +17,7 @@ from typing import Any
 
 from PIL import Image
 
-from ..hardware.video_compression import clear_passlogs, compressed_path, encode_video, temporary_path
+from ..hardware.video_compression import clear_passlogs, compressed_path, encode_video, merge_videos, merge_workspace, temporary_path
 
 
 def prioritize_capture(operation):
@@ -39,6 +40,7 @@ class ArtifactCompressionService:
         self._condition = threading.Condition()
         self._pending = OrderedDict()
         self._videos = {}
+        self._merges = {}
         self._active = 0
         self._last_activity = time.monotonic()
         self._generation = 0
@@ -107,9 +109,16 @@ class ArtifactCompressionService:
 
     def schedule_video(self, raw: Path) -> None:
         with self._condition:
-            if not self._stopping:
-                self._videos.setdefault(raw, 0.0)
+            if not self._stopping and raw not in self._videos:
+                self._videos[raw] = 0.0
                 self._last_activity = time.monotonic()
+                self._wake_worker()
+
+    def schedule_loan_video(self, output: Path, sources: list[Path]) -> None:
+        """Queue an immutable loan video once the component recordings are ready."""
+        with self._condition:
+            if not self._stopping and not output.is_file() and output not in self._merges:
+                self._merges[output] = (tuple(sources), 0.0)
                 self._wake_worker()
 
     def recover_videos(self) -> None:
@@ -137,6 +146,7 @@ class ArtifactCompressionService:
                 })
             self._pending.clear()
             self._videos.clear()
+            self._merges.clear()
 
     def _wait_for_idle(self, idle_seconds: float) -> bool:
         with self._condition:
@@ -147,10 +157,17 @@ class ArtifactCompressionService:
                 self._condition.wait(timeout=max(0.05, delay) if not self._active else None)
             return False
 
-    def _compress_when_idle(self, path: Path, *, video: bool = False):
-        idle_seconds = 10.0 if video else self._idle_seconds
-        temporary = temporary_path(path) if video else path.with_name(f"{path.name}.compressed.tmp")
-        args = [str(path), "--video"] if video else [str(path)]
+    def _compress_when_idle(self, path: Path, *, video: bool = False, merge_sources=None):
+        idle_seconds = 10.0 if video or merge_sources is not None else self._idle_seconds
+        if merge_sources is not None:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            temporary = path.with_name(f".{path.stem}.tmp.webm")
+            source_list = path.with_name(f".{path.stem}.sources.json")
+            source_list.write_text(json.dumps([str(source) for source in merge_sources]), encoding="utf-8")
+            args = [str(temporary), "--merge", str(source_list)]
+        else:
+            temporary = temporary_path(path) if video else path.with_name(f"{path.name}.compressed.tmp")
+            args = [str(path), "--video"] if video else [str(path)]
         while self._wait_for_idle(idle_seconds):
             with self._condition:
                 if (self._active or self._stopping
@@ -173,6 +190,10 @@ class ArtifactCompressionService:
                         continue
                     if process.returncode:
                         raise RuntimeError(error.decode(errors="replace")[-1000:])
+                    if merge_sources is not None:
+                        temporary.replace(path)
+                        source_list.unlink(missing_ok=True)
+                        return None
                     if video:
                         temporary.replace(compressed_path(path))
                         path.unlink()
@@ -182,6 +203,10 @@ class ArtifactCompressionService:
                 temporary.unlink(missing_ok=True)
                 if video:
                     clear_passlogs(path)
+                if merge_sources is not None:
+                    shutil.rmtree(merge_workspace(temporary), ignore_errors=True)
+        if merge_sources is not None:
+            source_list.unlink(missing_ok=True)
         return None
 
     def _work(self):
@@ -191,9 +216,13 @@ class ArtifactCompressionService:
                     image_job = next(iter(self._pending.values()), None)
                     now = time.monotonic()
                     raw_video = next((path for path, retry in self._videos.items() if retry <= now), None)
-                    if image_job is not None or raw_video is not None:
+                    merge_job = next(((output, sources) for output, (sources, retry) in self._merges.items()
+                                      if retry <= now and all(source.is_file() for source in sources)), None)
+                    if image_job is not None or raw_video is not None or merge_job is not None:
                         break
-                    retry_at = min(self._videos.values(), default=None)
+                    merge_retries = (retry for sources, retry in self._merges.values()
+                                     if all(source.is_file() for source in sources))
+                    retry_at = min([*self._videos.values(), *merge_retries], default=None)
                     self._condition.wait(timeout=max(0.05, retry_at - now) if retry_at is not None else None)
                 if self._stopping:
                     return
@@ -213,6 +242,22 @@ class ArtifactCompressionService:
                             self._videos[raw_video] = time.monotonic() + 60
                         else:
                             self._videos.pop(raw_video, None)
+                continue
+            if image_job is None and merge_job is not None:
+                output, sources = merge_job
+                retry = False
+                try:
+                    if not output.is_file():
+                        self._compress_when_idle(output, merge_sources=sources)
+                except Exception:
+                    logging.getLogger(__name__).exception("Loan video merge failed for %s; will retry", output)
+                    retry = True
+                finally:
+                    with self._condition:
+                        if retry and not self._stopping:
+                            self._merges[output] = (sources, time.monotonic() + 60)
+                        else:
+                            self._merges.pop(output, None)
                 continue
             capture_id, version = image_job
             try:
@@ -322,5 +367,7 @@ if __name__ == '__main__':
     path = Path(sys.argv[1])
     if sys.argv[2:] == ["--video"]:
         encode_video(path, temporary_path(path))
+    elif len(sys.argv) == 4 and sys.argv[2] == "--merge":
+        merge_videos([Path(source) for source in json.loads(Path(sys.argv[3]).read_text(encoding="utf-8"))], path)
     else:
         print(json.dumps(ArtifactCompressionService.compress_png_losslessly(path)))

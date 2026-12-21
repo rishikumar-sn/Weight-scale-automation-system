@@ -483,80 +483,12 @@ class ReportService:
         evidence = self._image((state.get("paths") or {}).get("evidence"), 158 * mm, 125 * mm)
         if evidence:
             story.extend([Spacer(1, 5 * mm), evidence])
-        story.extend(self.session_evidence(state, styles["Heading2"], styles["BodyText"], video_url=video_url))
+        if video_url:
+            story.append(Paragraph(f'<link href={quoteattr(video_url)} color="#1459A5"><u>Watch capture video</u></link>',
+                                   styles["BodyText"]))
         SimpleDocTemplate(buffer, pagesize=A4, title=f"{mode} Tare Report").build(story)
         buffer.seek(0)
         return buffer
-
-    def session_evidence(self, state, heading, body, *, video_url=None, video_reference=None):
-        story = []
-        is_tare = state.get("capture_type") == "tare"
-        placement = state.get("pre_placement_check") or state.get("placement_check")
-        detections = state.get("live_detections")
-        if placement and "weight_g" in placement:
-            clear = placement.get("testbed_clear")
-            if is_tare:
-                image_note = "The session-start image was saved before the packet capture."
-            elif clear is True:
-                image_note = "At session start, the pre-placement image showed an empty testbed."
-            elif clear is False:
-                objects = placement.get("detected_objects") or []
-                if objects:
-                    image_note = f"At session start, the pre-placement image indicated material on the testbed ({escape(', '.join(objects))})."
-                else:
-                    image_note = "The session-start image was flagged for possible material on the testbed. Object type unverified."
-            else:
-                image_note = "The testbed condition at session start could not be verified from a pre-placement image."
-            grams = placement["weight_g"]
-            if grams is None:
-                scale_note = "A fresh scale reading was unavailable at session start."
-            elif placement.get("zero_at_start"):
-                scale_note = "The scale read 0.000 g at session start."
-            else:
-                scale_note = f"The scale read {grams:.3f} g at session start."
-            if placement.get("tare_verified"):
-                scale_note += " The scale reported a stable net (tared) weight at capture."
-            elif grams is not None and grams != 0 and placement.get("zero_reading_before_capture"):
-                scale_note += " The scale subsequently read 0.000 g before capture. The scale protocol does not identify the ZERO/TARE key."
-            elif grams is not None and grams != 0:
-                scale_note += " No zero or tare was verified before capture."
-            story.extend([Paragraph("Pre-placement check", heading), Paragraph(f"<b>{image_note}</b>", body),
-                          Paragraph(scale_note, body)])
-        elif detections:
-            story.extend([Paragraph("Pre-placement check", heading),
-                          Paragraph("The testbed condition at session start could not be verified from a pre-placement image.", body)])
-
-        if detections:
-            hands = int(detections.get("hands") or 0)
-            seconds = float(detections.get("hand_testbed_seconds") or 0)
-            foreign = int(detections.get("foreign_objects") or 0)
-            verified = detections.get("foreign_confirmation_seconds") and detections.get("foreign_check_available")
-            hand_note = ("Hand tracking was unavailable." if detections.get("hand_tracking") != "ready"
-                         else f"Hand entries: {hands}.")
-            object_note = (f"Foreign objects confirmed: {foreign}."
-                           if verified else "Video verification was unavailable.")
-            story.extend([Paragraph("Session verification", heading),
-                          Paragraph(hand_note if is_tare else f"{hand_note} {object_note}", body)])
-            if not is_tare and verified and foreign:
-                story.append(Paragraph("A foreign object remained visible after the hand left. Review the capture video.", body))
-            if hands >= 2:
-                story.append(Paragraph("Hands entered the testbed area multiple times.", body))
-            elif seconds >= 3:
-                story.append(Paragraph(f"A hand remained over the testbed for {seconds:.1f} seconds.", body))
-            if not video_url and not video_reference:
-                story.append(Paragraph("No video was recorded for this capture.", body))
-        if video_url:
-            story.append(Paragraph(
-                f'<link href={quoteattr(video_url)} color="#1459A5"><u>Watch the capture video</u></link>',
-                body,
-            ))
-
-        if video_reference:
-            story.append(Paragraph(escape(video_reference), body))
-        before = self._image((state.get("paths") or {}).get("before_placement"), 115 * mm, 80 * mm)
-        if before:
-            story.append(before)
-        return story
 
     def generate(self, state: dict[str, Any], *, group: GroupPhotoSummary | None = None,
                  video_url: str | None = None) -> io.BytesIO:
@@ -813,7 +745,8 @@ class ReportService:
                     image,
                 ])
 
-        story.extend(self.session_evidence(state, heading, body, video_url=video_url))
+        if video_url:
+            story.append(Paragraph(f'<link href={quoteattr(video_url)} color="#1459A5"><u>Watch capture video</u></link>', body))
         document.build(story)
         buffer.seek(0)
         return buffer

@@ -1304,7 +1304,7 @@ export default function App() {
                 </> : settingsSection === "recording" ? <>
                   <h3>Capture video</h3>
                   <label><input type="checkbox" checked={recordVideoDraft} disabled={settingsSaving} onChange={event => setRecordVideoDraft(event.target.checked)} /> Enable video recording</label>
-                  <p>Recording is armed automatically when LOS assigns jewellery capture and for each subsequent jewel or group photo. A hand entry or weight change starts the video. Compressed video and the updated report are uploaded to LOS separately.</p>
+                  <p>Recording is armed automatically when LOS assigns jewellery capture and for each subsequent jewel or group photo. A hand entry or weight change starts recording. Capture pauses recording during review; activity resumes it. One merged loan video and the updated report are uploaded to LOS separately.</p>
                   <button className="primary" disabled={settingsSaving || busy} onClick={saveRecordingSettings}>{settingsSaving ? "Saving…" : "Save video settings"}</button>
                 </> : settingsSection === "stones" ? <>
                   <h3>Stone analysis</h3>

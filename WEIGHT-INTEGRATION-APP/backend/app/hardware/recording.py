@@ -18,6 +18,7 @@ class CaptureRecording:
         self._writer = None
         self._frames = 0
         self._next = 0.0
+        self._paused = False
         self._error = ""
 
     def start(self, path: Path, frame, stamp: float) -> bool:
@@ -28,6 +29,7 @@ class CaptureRecording:
                 height, width = frame.shape[:2]
                 self._size = width - width % 2, height - height % 2
                 self._path = path
+                self._paused = False
                 self._writer = cv2.VideoWriter(
                     str(path), cv2.VideoWriter_fourcc(*"MJPG"), self.fps, self._size,
                 )
@@ -45,11 +47,33 @@ class CaptureRecording:
 
     def status(self) -> tuple[bool, str]:
         with self._lock:
-            return self._writer is not None, self._error
+            return self._writer is not None and not self._paused, self._error
+
+    def is_open(self) -> bool:
+        with self._lock:
+            return self._writer is not None
+
+    def pause(self) -> bool:
+        with self._lock:
+            if self._writer is None:
+                return False
+            self._paused = True
+            return True
+
+    def resume(self, frame, stamp: float) -> bool:
+        with self._lock:
+            if self._writer is None:
+                return False
+            if self._paused:
+                self._paused = False
+                # Continue the same movie without encoding the wall-clock gap.
+                self._next = 0.0
+                self.append(frame, stamp)
+            return self._writer is not None
 
     def append(self, frame, stamp: float) -> None:
         with self._lock:
-            if self._writer is None or stamp < self._next:
+            if self._writer is None or self._paused or stamp < self._next:
                 return
             try:
                 width, height = self._size
@@ -76,6 +100,7 @@ class CaptureRecording:
                 self._writer = self._path = None
                 self._frames = 0
                 self._next = 0.0
+                self._paused = False
             if path is not None:
                 if save and frames and path.is_file() and path.stat().st_size > 0:
                     return path

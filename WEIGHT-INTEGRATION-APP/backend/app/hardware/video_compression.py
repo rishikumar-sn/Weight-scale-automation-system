@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import math
+import shutil
 import os
 import subprocess
 import time
@@ -94,6 +95,61 @@ def encode_video(source: Path, output: Path) -> None:
         raise RuntimeError("Could not fit the clip under 200 KB")
     finally:
         clear_passlogs(source)
+
+
+def merge_workspace(output: Path) -> Path:
+    return output.with_name(f".{output.stem}.merge")
+
+
+def merge_videos(sources: list[Path], output: Path) -> None:
+    """Concatenate the captured clips in order and encode one bounded AV1 video."""
+    if not sources:
+        raise ValueError("No recordings were supplied for the loan video")
+    if len(sources) == 1 and sources[0].suffix == ".webm" and sources[0].stat().st_size < MAX_VIDEO_BYTES:
+        shutil.copyfile(sources[0], output)
+        return
+    workspace = merge_workspace(output)
+    workspace.mkdir(parents=True, exist_ok=True)
+    try:
+        # Normalise the clips losslessly before concatenating. Individual AV1
+        # encodes may have different frame sizes, aspect ratios and frame rates.
+        sizes = []
+        rates = []
+        for source in sources:
+            reader = cv2.VideoCapture(str(source))
+            try:
+                width = int(reader.get(cv2.CAP_PROP_FRAME_WIDTH))
+                height = int(reader.get(cv2.CAP_PROP_FRAME_HEIGHT))
+                fps = reader.get(cv2.CAP_PROP_FPS)
+            finally:
+                reader.release()
+            if min(width, height) <= 0 or not math.isfinite(fps) or fps <= 0:
+                raise RuntimeError(f"Unreadable capture video: {source.name}")
+            sizes.append((width, height))
+            rates.append(fps)
+        # Keep the camera orientation of the first clip. Pad a clip if settings
+        # changed mid-loan rather than distorting or cropping its contents.
+        width, height = sizes[0]
+        edge = min(1280, max(max(size) for size in sizes))
+        ratio = edge / max(width, height)
+        width, height = max(2, round(width * ratio / 2) * 2), max(2, round(height * ratio / 2) * 2)
+        fps = min(10.0, max(rates))
+        filters = (f"scale={width}:{height}:force_original_aspect_ratio=decrease:flags=lanczos,"
+                   f"pad={width}:{height}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps={fps:.8g}")
+        lines = []
+        for index, source in enumerate(sources):
+            clip = workspace / f"clip-{index:04d}.mkv"
+            _ffmpeg(["-y", "-i", str(source), "-map", "0:v:0", "-an", "-vf", filters,
+                     "-c:v", "ffv1", "-threads", "2", str(clip)])
+            lines.append(f"file '{clip.name}'")
+        concat = workspace / "clips.txt"
+        concat.write_text("\n".join(lines) + "\n", encoding="ascii")
+        combined = workspace / "combined.mkv"
+        _ffmpeg(["-y", "-f", "concat", "-safe", "1", "-i", str(concat), "-map", "0:v:0",
+                 "-c", "copy", str(combined)])
+        encode_video(combined, output)
+    finally:
+        shutil.rmtree(workspace, ignore_errors=True)
 
 
 def _verify(path: Path, expected_duration: float, fps: float) -> None:

@@ -50,6 +50,8 @@ class LiveDetection:
         self._model = None
         self.hand_status = "loading"
         self._hand_start = None
+        self._review_start = None
+        self._review_since = 0.0
         self._platform_mask_provider = None
         self._hand_frames = deque(maxlen=4)
         self._hand_submitted = self._hand_checked = 0.0
@@ -104,6 +106,21 @@ class LiveDetection:
             self._paused = False
             return True
 
+    def watch_review(self, pause_recording, resume_recording):
+        """Pause the writer and arm a one-shot resume while tracking continues."""
+        with self._ready:
+            self._review_start = resume_recording if pause_recording() else None
+            self._review_since = time.monotonic()
+
+    def trigger_review_recording(self, frame, stamp, source):
+        with self._ready:
+            if self._stopping or self._review_start is None or stamp < self._review_since:
+                return False
+            if not self._review_start(frame, stamp, source):
+                return False
+            self._review_start = None
+            return True
+
     def observe_testbed(self, *, platform_mask=None, verify_foreign=True):
         with self._ready:
             if self._paused and not self._stopping:
@@ -137,6 +154,8 @@ class LiveDetection:
     def reset(self):
         with self._ready:
             self._generation += 1
+            self._review_start = None
+            self._review_since = 0.0
             self._platform_mask_provider = None
             self._hand_frames.clear()
             self._hand_submitted = self._hand_checked = 0.0
@@ -199,6 +218,8 @@ class LiveDetection:
                         if not hands or not self.trigger_recording(frame, stamp, "hand"):
                             continue
 
+                    if hands:
+                        self.trigger_review_recording(frame, stamp, "hand")
                     if self._verify_foreign:
                         self._check_hand_free_frame(hands, generation, stamp, frame, rotation)
                     if hands:

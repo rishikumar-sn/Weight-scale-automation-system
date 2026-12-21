@@ -294,28 +294,36 @@ class SessionTests(TestCase):
         reading.update(weight_g=5.0, reading_id=2)
         with patch.object(service, "capture", side_effect=lambda **kwargs: review_state("first", "2026-12-16T12:00:01")):
             service.capture_in_session(session_id)
-        self.assertTrue(camera.recording.status()[0])
-        start = monotonic()
-        camera.recording.append(frame, start + .2)
+        self.assertTrue(service.session.status()["recording_paused"])
+        self.assertFalse(camera.recording.status()[0])
+        camera.recording.append(frame, monotonic() + 600)
         analysis.confirm_and_start("first", "Chain / Necklace", False, save_only=True, **confirm)
+        self.assertFalse(camera.recording.status()[0])
+        for reading_id, weight in ((3, 5.010), (4, 4.990)):
+            reading.update(weight_g=weight, reading_id=reading_id)
+            service.session.on_weight_reading(reading)
+            self.assertFalse(camera.recording.status()[0])
+        reading.update(weight_g=4.989, reading_id=5)
+        service.session.on_weight_reading(reading)
         self.assertTrue(camera.recording.status()[0])
 
         with patch.object(service, "capture", side_effect=RuntimeError("Tag missing")):
             with self.assertRaisesRegex(RuntimeError, "Tag missing"):
                 service.recapture_for_review("first")
             self.assertEqual(service.session.status()["capture_id"], "first")
-            self.assertTrue(camera.recording.status()[0])
+            self.assertTrue(service.session.status()["recording_paused"])
 
         with patch.object(service, "capture", side_effect=lambda **kwargs: review_state("second", "2026-12-16T12:00:02")):
             service.recapture_for_review("first")
         self.assertEqual(service.session.status()["id"], session_id)
         self.assertEqual(service.session.status()["capture_id"], "second")
-        camera.recording.append(frame, start + .4)
+        self.assertFalse(camera.recording.status()[0])
+        self.assertTrue(camera.live_detection.trigger_review_recording(frame, monotonic(), "hand"))
 
         with self.assertRaisesRegex(RuntimeError, "Confirm one item type"):
             analysis.confirm_and_start("second", None, False, [{"index": 2}], **confirm)
         self.assertTrue(camera.recording.status()[0])
-        camera.recording.append(frame, start + .6)
+        camera.recording.append(frame, monotonic() + .6)
 
         with (patch.object(analysis, "_save_classified_evidence", return_value="evidence.jpg"),
               patch.object(analysis._executor, "submit")):
@@ -327,7 +335,8 @@ class SessionTests(TestCase):
         video = Path(self.repository.get("second")["paths"]["video"])
         clip = cv2.VideoCapture(str(video.with_name("video.raw.avi")))
         try:
-            self.assertEqual(int(clip.get(cv2.CAP_PROP_FRAME_COUNT)), 4)
+            self.assertEqual(int(clip.get(cv2.CAP_PROP_FRAME_COUNT)), 5)
+            self.assertEqual(result["live_detections"]["review_resumes"], ["weight", "hand"])
         finally:
             clip.release()
 
@@ -493,7 +502,8 @@ class SessionTests(TestCase):
             reading.update(weight_g=4.56, reading_id=2)
             current = placement
             captured = service.capture_in_session(session["id"])
-            self.assertTrue(camera.recording.status()[0])
+            self.assertTrue(service.session.status()["recording_paused"])
+            self.assertFalse(camera.recording.status()[0])
             self.assertTrue(service.finish_review_recording(captured))
             self.repository.save(captured)
             folder = self.repository.session_dir(captured["id"]) / "capture"

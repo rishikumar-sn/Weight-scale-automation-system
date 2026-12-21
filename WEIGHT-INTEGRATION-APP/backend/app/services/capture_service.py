@@ -276,6 +276,7 @@ class CaptureService:
                 session = self.session.resume_review(None, inputs[2])
                 session["scope"] = capture_options.get("loan_id")
                 self.session.ensure_recording(session, inputs[0], inputs[2])
+                self.session.pause_for_review(session, inputs[1], inputs[2])
             except Exception:
                 logger.exception("Could not start optional capture video")
                 self.session.cancel()
@@ -305,6 +306,7 @@ class CaptureService:
                     return self.capture_without_baseline(inputs=inputs, **capture_options)
             try:
                 self.session.ensure_recording(session, inputs[0], inputs[2])
+                self.session.pause_for_review(session, inputs[1], inputs[2])
                 state = self.capture(inputs=inputs, session=session, **capture_options)
             except Exception:
                 self.session.cancel(session_id, finished=True)
@@ -329,6 +331,7 @@ class CaptureService:
             session["scope"] = capture_options.get("loan_id")
             try:
                 self.session.ensure_recording(session, frame, reading)
+                self.session.pause_for_review(session, inputs[1], reading)
                 state = self.capture(inputs=inputs, session=session, **capture_options)
             except Exception:
                 if not session.get("capture_id"):
@@ -343,6 +346,8 @@ class CaptureService:
             if session is None:
                 return False
             try:
+                if "live_detections" not in session:
+                    self.session.finish_recording(session)
                 if ("frame" in session and "pre_placement_check" not in state
                         and state.get("weight") and state.get("settings_snapshot")):
                     try:
@@ -350,8 +355,6 @@ class CaptureService:
                                                      state["settings_snapshot"])
                     except Exception:
                         logger.exception("Could not attach pre-placement evidence for %s", state["id"])
-                if "live_detections" not in session:
-                    self.session.finish_recording(session)
                 self.session.attach_recording(state, session)
                 if self.artifact_finalizer and state["paths"].get("video"):
                     raw = Path(state["paths"]["video"]).with_name("video.raw.avi")
@@ -559,6 +562,7 @@ class CaptureService:
                 session.update(scope=loan_id, operation=mode, job_id=job_id)
             try:
                 self.session.ensure_recording(session, frame, reading)
+                self.session.pause_for_review(session, camera, reading)
                 return session
             except Exception:
                 logger.exception("Could not start optional tare video")

@@ -167,32 +167,39 @@ class CaptureSession:
     def on_weight_reading(self, reading):
         """Start on a fresh change of more than 10 mg from the session baseline."""
         session = self._current
-        if session is None or session.get("recording_trigger") or "frame" not in session:
+        if session is None:
             return
         with self.lock:
-            if (session is not self._current or session.get("recording_trigger")
-                    or session.get("finishing") or session.get("capture_id")):
+            if session is not self._current:
                 return
-            initial = session.get("trigger_weight", session["weight"])
-            if ((reading.get("model") == "accet_cg1003l" and not session.get("automatic"))
-                    or reading.get("model") != initial["model"]
+            reviewing = session.get("review_paused", False)
+            if reviewing:
+                initial = session["review_weight"]
+                expected_camera = session["review_camera"]
+            else:
+                if ("frame" not in session or session.get("recording_trigger")
+                        or session.get("finishing") or session.get("capture_id")):
+                    return
+                initial = session.get("trigger_weight", session["weight"])
+                expected_camera = session["camera"]
+            if ((reading.get("model") == "accet_cg1003l" and not session.get("automatic") and not reviewing)
+                    or reading.get("model") != initial.get("model")
                     or not reading.get("connected") or reading.get("unit") != "g"
-                    or reading.get("reading_id", 0) <= initial["reading_id"]
+                    or reading.get("reading_id", 0) <= initial.get("reading_id", 0)
                     or reading.get("weight_g") is None):
                 return
             if (initial.get("weight_g") is None
                     or reading.get("connection_id") != initial.get("connection_id")):
-                if session.get("automatic"):
+                if not reviewing and session.get("automatic"):
                     session["trigger_weight"] = reading.copy()
                 return
             delta = Decimal(str(reading["weight_g"])) - Decimal(str(initial["weight_g"]))
-            if session.get("automatic"):
-                # Removing a previously confirmed jewel lowers the next cycle's
-                # trigger reference without starting a weight-triggered recording.
+            if not reviewing and session.get("automatic"):
                 if delta < -WEIGHT_RECORDING_THRESHOLD_G:
                     session["trigger_weight"] = reading.copy()
                     return
             else:
+                # A decrease is as relevant as an increase during review.
                 delta = abs(delta)
             if delta <= WEIGHT_RECORDING_THRESHOLD_G:
                 return
@@ -202,10 +209,13 @@ class CaptureSession:
             except Exception:
                 logger.debug("Camera frame unavailable for the weight recording trigger", exc_info=True)
                 return
-            if (camera["rotation"] != session["camera"]["rotation"]
-                    or camera["resolution"] != session["camera"]["resolution"]):
+            if (camera.get("rotation") != expected_camera.get("rotation")
+                    or camera.get("resolution") != expected_camera.get("resolution")):
                 return
-            self.camera.live_detection.trigger_recording(frame, stamp, "weight")
+            if reviewing:
+                self.camera.live_detection.trigger_review_recording(frame, stamp, "weight")
+            else:
+                self.camera.live_detection.trigger_recording(frame, stamp, "weight")
 
     def resume_review(self, capture_id, reading):
         with self.lock:
@@ -234,12 +244,37 @@ class CaptureSession:
             if session is self._current:
                 stamp = monotonic()
                 triggered = self.camera.live_detection.trigger_recording(frame, stamp, "capture")
-                if not triggered and not self.camera.recording.status()[0]:
-                    if self.camera.recording.start(session["video_path"], frame, stamp):
+                if not triggered:
+                    if self.camera.recording.is_open():
+                        self.camera.recording.resume(frame, stamp)
+                    elif self.camera.recording.start(session["video_path"], frame, stamp):
                         session["recording_trigger"] = "capture"
                 jewellery = session.get("operation", "capture_jewellery") == "capture_jewellery"
                 platform_mask = self.essae_video_platform_mask if jewellery and reading["model"] == "essae_jx500" else None
                 self.camera.live_detection.observe_testbed(platform_mask=platform_mask, verify_foreign=jewellery)
+
+    def pause_for_review(self, session, camera, reading):
+        """Pause immediately after the still photo; resume only on activity."""
+        with self.lock:
+            if session is not self._current:
+                return
+
+            def pause():
+                if not self.camera.recording.pause():
+                    return False
+                session["review_weight"] = reading.copy()
+                session["review_camera"] = camera.copy()
+                session["review_paused"] = True
+                return True
+
+            def resume(frame, stamp, source):
+                if not self.camera.recording.resume(frame, stamp):
+                    return False
+                session["review_paused"] = False
+                session.setdefault("review_resumes", []).append(source)
+                return True
+
+            self.camera.live_detection.watch_review(pause, resume)
 
     def remember_capture(self, session, capture_id):
         with self.lock:
@@ -262,6 +297,7 @@ class CaptureSession:
                 "weight_g": self._current["weight"]["weight_g"],
                 "reading_id": self._current["weight"]["reading_id"],
                 "recording": recording,
+                "recording_paused": bool(self._current.get("review_paused")),
                 "recording_trigger": self._current.get("recording_trigger"),
                 "recording_error": error,
                 "capture_id": self._current.get("capture_id"),
@@ -299,6 +335,7 @@ class CaptureSession:
             **detector.finish(),
             "hand_tracking": detector.hand_status,
             "recording_trigger": session.get("recording_trigger"),
+            "review_resumes": session.get("review_resumes", []),
         }
         _, session["recording_error"] = self.camera.recording.status()
 
