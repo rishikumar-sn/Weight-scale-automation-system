@@ -221,3 +221,7 @@ already handles recording pause/resume and video merging.
 Test no-video completion, legacy uploads, jewellery/pledge/release updates,
 duplicate delivery, out-of-order uploads and authorized video playback.
 ```
+
+## Live Video Calling
+
+For the current EMBSYS LOS releases, follow the [station live calling guide](README_LIVE_CALLING.md) to install the optional dependencies, enable the feature and verify the Mini PC audio devices.

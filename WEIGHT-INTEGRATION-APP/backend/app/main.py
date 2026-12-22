@@ -40,6 +40,9 @@ from .services.session_report import generate_session_report
 from .services.los_bridge import LOSBridge, inspection_checks, stage_result, stage_video_result
 from .services.packet_scan_service import ACCEPTED_TARE_SCAN_STATUSES
 from .storage.repository import CaptureRepository, TarePacketConflict
+from .video_call.controller import CallController
+from .video_call.operation import OperationGuard
+from .video_call.routes import local_browser, routes as calling_routes
 
 
 settings_store = SettingsStore()
@@ -160,8 +163,10 @@ async def lifespan(application: FastAPI):
         camera.start()
         scale.start()
         los_bridge.start()
+        calling.start()
         yield
     finally:
+        await calling.stop()
         # Stop the LOS worker and hardware producers before inference cleanup.
         # Keep cleanup independent so one failure cannot block the other services.
         for name, cleanup in (
@@ -221,12 +226,13 @@ def _mark_local_ui(connection: Request | WebSocket):
 @app.get("/api/live")
 def live_status(request: Request):
     _mark_local_ui(request)
-    return live_state()
+    return live_state(request)
 
 
-def live_state():
+def live_state(connection=None):
     latest = repository.latest_in_run()
     return {
+        "live_calls": calling.configured and bool(connection and local_browser(connection)),
         "run_id": repository.run_id,
         "frontend_entrypoint": getattr(app.state, "frontend_entrypoint", None),
         "los": los_bridge.status(),
@@ -272,8 +278,10 @@ def cancel_capture_session(session_id: str):
 
 @app.post("/api/camera/reconnect", status_code=202)
 def reconnect_camera():
-    captures.close_recording()
-    return {"ok": True, "camera": camera.request_reconnect()}
+    with loan_lock:
+        operation_guard.require_capture()
+        captures.close_recording()
+        return {"ok": True, "camera": camera.request_reconnect()}
 
 
 @app.websocket("/ws/live")
@@ -282,7 +290,7 @@ async def live_socket(websocket: WebSocket):
     _mark_local_ui(websocket)
     try:
         while True:
-            await websocket.send_json(live_state())
+            await websocket.send_json(live_state(websocket))
             await asyncio.sleep(0.4)
     except (WebSocketDisconnect, RuntimeError):
         return
@@ -299,12 +307,14 @@ def get_settings():
 
 @app.put("/api/settings/camera/flicker")
 def save_camera_flicker(payload: CameraFlickerSettings):
-    import os
-    if payload.mode in {"adaptive", "shutter_100", "shutter_50"} and os.name == "nt":
-        raise HTTPException(status_code=422, detail="Exact shutter controls require Linux V4L2. Select a driver or software method on Windows.")
-    saved = settings_store.update({"camera": {"anti_flicker_mode": payload.mode}})
-    camera.request_reconnect()
-    return {"settings": saved}
+    with loan_lock:
+        operation_guard.require_capture()
+        import os
+        if payload.mode in {"adaptive", "shutter_100", "shutter_50"} and os.name == "nt":
+            raise HTTPException(status_code=422, detail="Exact shutter controls require Linux V4L2. Select a driver or software method on Windows.")
+        saved = settings_store.update({"camera": {"anti_flicker_mode": payload.mode}})
+        camera.request_reconnect()
+        return {"settings": saved}
 
 
 @app.put("/api/settings/stone-analysis")
@@ -344,28 +354,34 @@ def save_packet_scanner(payload: PacketScannerSettings):
 
 @app.put("/api/settings/rois")
 def save_rois(payload: RoiSettings):
-    previous = settings_store.get()
-    saved = settings_store.update({"rois": payload.model_dump()})
-    if (saved["camera"].get("anti_flicker_mode") == "adaptive"
-            and saved["rois"].get("processing") != previous["rois"].get("processing")):
-        camera.request_reconnect()
-    return saved
+    with loan_lock:
+        operation_guard.require_capture()
+        previous = settings_store.get()
+        saved = settings_store.update({"rois": payload.model_dump()})
+        if (saved["camera"].get("anti_flicker_mode") == "adaptive"
+                and saved["rois"].get("processing") != previous["rois"].get("processing")):
+            camera.request_reconnect()
+        return saved
 
 
 @app.put("/api/settings/camera/rotation")
 def save_camera_rotation(payload: CameraRotationSettings):
-    captures.close_recording()
-    saved = settings_store.update_camera_rotation(payload.rotation)
-    camera.set_rotation(saved["camera"]["rotation"])
-    return {"settings": saved}
+    with loan_lock:
+        operation_guard.require_capture()
+        captures.close_recording()
+        saved = settings_store.update_camera_rotation(payload.rotation)
+        camera.set_rotation(saved["camera"]["rotation"])
+        return {"settings": saved}
 
 
 @app.post("/api/settings/rois/apriltag/refresh")
 def refresh_apriltag_roi():
-    try:
-        return captures.refresh_apriltag_roi()
-    except RuntimeError as exc:
-        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    with loan_lock:
+        operation_guard.require_capture()
+        try:
+            return captures.refresh_apriltag_roi()
+        except RuntimeError as exc:
+            raise HTTPException(status_code=503, detail=str(exc)) from exc
 
 
 def _timestamp() -> str:
@@ -380,6 +396,7 @@ def _loan(loan_id: int) -> dict[str, Any]:
 
 
 def _require_capture_access(session_ref: int | None, session: dict[str, Any] | None = None):
+    operation_guard.require_capture()
     if los_bridge.enabled:
         status = los_bridge.status()
         if (
@@ -785,16 +802,28 @@ def _cancel_los_capture(job_id: str) -> None:
         repository.cancel_los_tare(job_id, cancelled_at)
 
 
+def _capture_busy_for_call():
+    return (los_bridge.status()["phase"] in {"connecting", "capturing", "uploading", "cancelling"}
+            or captures.session.status() is not None or tare_capture_lock.locked()
+            or repository.has_pending_analysis()
+            or any(los_bridge.outbox.glob(".cancelled-*"))
+            or getattr(app.state, "shutdown_requested", False))
+
+
+operation_guard = OperationGuard(loan_lock, _capture_busy_for_call, DATABASE_PATH.parent / "call-reservation.json")
 los_bridge = LOSBridge(
     DATABASE_PATH.parent / "los-outbox", _open_los_session, _prepare_los_result, _cancel_los_capture,
     sample_checks=lambda: inspection_checks(camera.status(), scale.snapshot()),
-    prepare_video_update=_prepare_los_video_update,
+    prepare_video_update=_prepare_los_video_update, operation_guard=operation_guard,
 )
+calling = CallController(los_bridge.connection, operation_guard, camera)
+app.include_router(calling_routes(calling))
 
 
 @app.post("/api/sessions")
 def open_session(payload: OpenSessionRequest):
     with loan_lock:
+        operation_guard.require_capture()
         if los_bridge.enabled:
             raise HTTPException(status_code=409, detail="Start jewellery capture from EMBSYS LOS.")
         session = repository.open_loan(payload.session_id, _timestamp(), payload.declared_piece_count)
@@ -996,6 +1025,7 @@ def create_capture(session_ref: int, reading_id: int | None = None, replaces: st
 
 
 def _los_tare_assignment(mode: str) -> dict[str, Any]:
+    operation_guard.require_capture()
     status = los_bridge.status()
     if not los_bridge.enabled or status["phase"] != "capturing" or status["operation"] != mode:
         raise HTTPException(status_code=409, detail=f"Start {mode} tare from EMBSYS LOS.")

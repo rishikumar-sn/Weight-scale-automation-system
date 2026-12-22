@@ -125,6 +125,7 @@ class CameraService:
         self._jpeg_sequence = 0
         self._preview_pending: tuple[np.ndarray, datetime, int] | None = None
         self._frame_time: datetime | None = None
+        self._frame_monotonic = 0.0
         self._sequence = 0
         self._fps_window_started = time.monotonic()
         self._fps_window_frames = 0
@@ -456,6 +457,7 @@ class CameraService:
                         live_frame = self._rotate(sensor_frame, rotation) if use_sensor else frame
                         self._frame = frame
                         self._frame_time = now
+                        self._frame_monotonic = time.monotonic()
                         self._sequence += 1
                         self._actual_resolution = (frame.shape[1], frame.shape[0])
                         self._preview_pending = (frame, now, self._sequence)
@@ -492,6 +494,14 @@ class CameraService:
                         self._capture = None
         with self._lock:
             self._status = "Camera stopped"
+
+    def latest_call_frame(self, after: int):
+        """Read the newest unannotated frame without touching the camera or inference."""
+        with self._lock:
+            if (self._frame is None or self._capture is None or self._reconnect.is_set()
+                    or time.monotonic() - self._frame_monotonic >= 2 or self._sequence <= after):
+                return None
+            return self._frame, self._sequence, self._frame_monotonic
 
     def snapshot_frame(self) -> tuple[np.ndarray, dict[str, Any]]:
         with self._lock:

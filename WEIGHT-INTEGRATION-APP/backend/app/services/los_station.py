@@ -33,8 +33,9 @@ def station_endpoint(url):
 
 
 class LOSResponseError(Exception):
-    def __init__(self, status: int):
+    def __init__(self, status: int, detail=None):
         self.status = status
+        self.detail = detail
 
 
 @dataclass(frozen=True)
@@ -50,7 +51,7 @@ class StationConnection:
     def urls(self):
         return (self.url, self.fallback_url) if self.fallback_url else (self.url,)
 
-    def request(self, route, *, body=None, headers=None):
+    def auth_headers(self):
         token = self.token
         if self.token_path is not None:
             try:
@@ -61,8 +62,29 @@ class StationConnection:
             raise ValueError("Enter one valid station token.")
         if not re.fullmatch(r"[A-Za-z0-9_-]+", self.station_id):
             raise ValueError("Enter a valid LOS station ID.")
-        timeout = 12 if route.endswith(("/result", "/video-result")) else 3
-        for url in self.urls:
+        return {"X-Station-ID": self.station_id, "Authorization": f"Bearer {token}"}
+
+    def request(self, route, *, body=None, headers=None):
+        return self._request("POST", f"/api/v1/station/{route}", self.urls, body, headers, station_route=route)
+
+    @property
+    def call_urls(self):
+        endpoints = ((url, station_endpoint(url)[0]) for url in self.urls if url)
+        return tuple(url for url, endpoint in endpoints if endpoint.scheme == "https"
+                     or endpoint.hostname in {"127.0.0.1", "::1", "localhost"})
+
+    def call_request(self, method, suffix="", payload=None):
+        body = None if payload is None else json.dumps(payload).encode("utf-8")
+        urls = self.call_urls
+        if not urls:
+            raise ValueError("Live calling requires an HTTPS LOS address or a loopback test server.")
+        return self._request(method, f"/api/v1/calls{suffix}", urls, body,
+                             {"Content-Type": "application/json"} if body is not None else None)
+
+    def _request(self, method, path, urls, body, headers, *, station_route=None):
+        auth = self.auth_headers()
+        timeout = 12 if path.endswith(("/result", "/video-result")) else 3
+        for url in urls:
             endpoint, port = station_endpoint(url)
             connection_type = HTTPSConnection if endpoint.scheme == "https" else HTTPConnection
             connection = connection_type(endpoint.hostname, port, timeout=timeout)
@@ -70,7 +92,7 @@ class StationConnection:
                 connection.connect()
             except OSError:
                 connection.close()
-                if url == self.urls[-1]:
+                if url == urls[-1]:
                     raise
             else:
                 break
@@ -78,15 +100,22 @@ class StationConnection:
         # after LOS has already processed the request.
         try:
             connection.request(
-                "POST", f"/api/v1/station/{route}", body=body,
-                headers={"X-Station-ID": self.station_id, "Authorization": f"Bearer {token}", **(headers or {})},
+                method, path, body=body, headers={**auth, **(headers or {})},
             )
             with connection.getresponse() as response:
-                if route == INSPECTION_SAMPLES_ROUTE:
+                if station_route is None:
+                    if 200 <= response.status < 300:
+                        return json.loads(response.read(1024 * 1024))
+                    try:
+                        detail = json.loads(response.read(16 * 1024)).get("detail")
+                    except (ValueError, AttributeError):
+                        detail = None
+                    raise LOSResponseError(response.status, detail)
+                if station_route == INSPECTION_SAMPLES_ROUTE:
                     if response.status != 204:
                         raise LOSResponseError(response.status)
                     return None
-                if response.status == 204 and route.endswith("/acknowledge-cancellation"):
+                if response.status == 204 and station_route.endswith("/acknowledge-cancellation"):
                     return None
                 if response.status != 200:
                     raise LOSResponseError(response.status)

@@ -1,0 +1,123 @@
+.callNavButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--action-line);
+  border-radius: 10px;
+  background: white;
+  cursor: pointer;
+  font: inherit;
+}
+.callBadge { border-radius: 50%; background: #a21d37; width: 8px; height: 8px; }
+.callingHome {
+  width: min(100% - 40px, 1100px);
+  flex: 1;
+  margin: 0 auto;
+  padding: clamp(16px, 4vh, 38px) 0;
+  overflow: auto;
+}
+.callPageHeader, .callOutcome, .activeCallHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.callPageHeader h2, .activeCallHeader h2 { margin: 0 0 6px; }
+.callPageHeader p, .activeCallHeader p, .callOutcome p { margin: 0; }
+.callPageHeader button, .callActions button, .callStart, .callHistory td button { width: auto; }
+.callActions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.callNav { margin: 20px 0; }
+.callNav [aria-current] { background: var(--gold-soft); }
+.callTelemetry, .callOutcome {
+  margin: 18px 0;
+  padding: 16px;
+  background: #fff;
+  border: 1px solid var(--action-line);
+  border-radius: 12px;
+}
+.callTelemetry { display: flex; flex-wrap: wrap; gap: 12px 24px; }
+.callTelemetry strong { margin-right: 5px; }
+.callRecipients { display: flex; flex-wrap: wrap; margin: 20px 0; padding: 0; gap: 12px; border: 0; }
+.callRecipients legend { font-weight: 700; margin-bottom: 10px; }
+.callRecipients label {
+  flex: 1 1 240px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  border-radius: 12px;
+  padding: 16px;
+  background: #fff;
+  border: 1px solid var(--action-line);
+  cursor: pointer;
+}
+.callRecipients label:has(input:checked) { border-color: var(--gold-dark); background: var(--gold-soft); }
+.callRecipients small { display: block; margin-top: 5px; }
+.callStart { display: inline-flex; align-items: center; gap: 8px; }
+.callError { color: #9e1830; background: #fff0f1; border-radius: 8px; padding: 10px; }
+.callAudioSettings { background: white; border: 1px solid var(--action-line); padding: 20px; border-radius: 12px; }
+.callAudioSettings h3 { margin: 0 0 12px; }
+.callAudioSettings label, .activeCallSidebar label { display: grid; gap: 5px; margin-bottom: 10px; font-weight: 600; }
+.callAudioSettings select { width: 100%; min-height: 40px; padding: 6px; border: 1px solid var(--action-line); border-radius: 8px; font: inherit; }
+.callAudioSettings meter, .activeCallSidebar meter { width: 100%; }
+.callHistoryTable { overflow: auto; }
+.callHistory table { width: 100%; border-collapse: collapse; margin-bottom: 12px; background: white; }
+.callHistory th, .callHistory td { text-align: left; padding: 12px; border-bottom: 1px solid var(--action-line); }
+.callBackdrop {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgb(18 13 9 / 68%);
+}
+.ringDialog {
+  width: min(100%, 450px);
+  text-align: center;
+  padding: 26px;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 20px 100px #0005;
+}
+.ringDialog h2 { margin: 12px 0; }
+.ringDialog p { margin: 8px 0; }
+.ringDialog .callActions { justify-content: center; margin-top: 16px; }
+.ringIcon { display: grid; place-items: center; margin: 4px auto; width: 52px; height: 52px; border-radius: 50%; background: var(--gold-soft); animation: ringing 1.8s ease-out infinite; }
+.ringCountdown { font-variant-numeric: tabular-nums; font-weight: 700; }
+@keyframes ringing { 45% { box-shadow: 0 0 0 10px rgb(170 116 36 / 25%); } 100% { box-shadow: 0 0 0 17px rgb(170 116 36 / 0%); } }
+@media (prefers-reduced-motion: reduce) { .ringIcon { animation: none; } }
+.secondary.callEnd, .secondary.callAccept { color: white; min-width: 125px; }
+.secondary.callEnd { background: #a51f38; border-color: #a51f38; }
+.secondary.callEnd:hover:not(:disabled) { background: #87152a; }
+.secondary.callAccept { background: #216541; border-color: #216541; }
+.secondary.callAccept:hover:not(:disabled) { background: #174d31; }
+.activeCall {
+  position: fixed;
+  z-index: 25;
+  inset: 0;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 14px;
+  padding: clamp(12px, 2vh, 24px);
+  background: #f9f6f0;
+  color: #24190f;
+}
+.activeCallHeader { justify-content: start; gap: 18px clamp(20px, 5vw, 70px); }
+.activeCallHeader span { display: block; margin-top: 4px; text-transform: capitalize; }
+.activeCallContent { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 300px); min-height: 0; gap: 14px; }
+.callPreview { position: relative; background: #171716; border-radius: 14px; overflow: hidden; display: grid; place-items: center; }
+.callPreview img { width: 100%; height: 100%; min-height: 0; object-fit: contain; color: white; }
+.sharingCamera, .previewLabel { position: absolute; top: 12px; left: 12px; padding: 7px 10px; border-radius: 8px; color: white; background: #363532; }
+.sharingCamera { background: #1a553b; }
+.callReconnect { position: absolute; inset: 0; display: grid; place-items: center; background: #171716a6; color: white; font-size: 1.4rem; }
+.activeCallSidebar { display: flex; flex-direction: column; align-items: stretch; gap: 12px; min-height: 0; overflow: auto; padding: 16px; }
+.activeCallSidebar .callAudioSettings { padding: 12px; }
+.callAvatar { display: grid; place-items: center; width: 64px; aspect-ratio: 1; border-radius: 50%; background: #e4d7bf; font-size: 1.75rem; font-weight: 700; }
+.activeCallControls { justify-content: center; }
+@media (max-width: 720px) {
+  .activeCallContent { grid-template-columns: 1fr; grid-template-rows: minmax(160px, 1fr) auto; overflow: auto; }
+  .activeCallSidebar { max-height: 32vh; }
+  .callingHome { width: calc(100% - 24px); }
+}

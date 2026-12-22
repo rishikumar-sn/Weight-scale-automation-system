@@ -1,3 +1,4 @@
+import { useCallingNavigation } from "./callNavigation";
 import { useEffect, useRef, useState } from "react";
 
 export type TareMode = "pledge" | "release";
@@ -341,6 +342,18 @@ export function SessionResults({ session }: { session: SessionDetail }) {
 }
 
 export function ReportsPage() {
+  const [callingEnabled, setCallingEnabled] = useState(false);
+  const calling = useCallingNavigation(callingEnabled);
+  useEffect(() => {
+    const controller = new AbortController();
+    function refresh() {
+      void requestJson("/api/calls/availability", { signal: controller.signal })
+        .then(value => setCallingEnabled(value.configured)).catch(() => undefined);
+    }
+    refresh();
+    window.addEventListener("focus", refresh);
+    return () => { controller.abort(); window.removeEventListener("focus", refresh); };
+  }, []);
   const params = new URLSearchParams(window.location.search);
   const loanId = params.get("los_loan_id")?.trim() || params.get("loan_id")?.trim() || params.get("loanId")?.trim();
   return (
@@ -351,9 +364,13 @@ export function ReportsPage() {
           <div className="brandDivider" />
           <h1>Reports</h1>
         </div>
-        <a className="headerLink" href="/">Jewellery Capture</a>
+        <div className="topbarActions">
+          {calling.button}
+          <a className="headerLink" href="/">Jewellery Capture</a>
+        </div>
       </header>
-      <main className="workspace reportsWorkspace">
+      {calling.view}
+      <main inert={calling.incoming || undefined} style={calling.open ? { display: "none" } : undefined} className="workspace reportsWorkspace">
         <div className="controlCard">
           <div className="stepBody">
             {loanId && <a className="secondary linkButton" href="/reports">All reports</a>}

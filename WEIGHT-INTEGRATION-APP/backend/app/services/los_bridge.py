@@ -45,7 +45,7 @@ def inspection_checks(camera, scale):
 
 
 class LOSBridge:
-    def __init__(self, outbox, open_session, prepare_result, cancel_capture, *, sample_checks, prepare_video_update=None):
+    def __init__(self, outbox, open_session, prepare_result, cancel_capture, *, sample_checks, prepare_video_update=None, operation_guard=None):
         self.connection = load_station_connection()
         self.url = self.connection.url
         self.station_id = self.connection.station_id
@@ -55,6 +55,7 @@ class LOSBridge:
         self.cancel_capture = cancel_capture
         self.sample_checks = sample_checks
         self.prepare_video_update = prepare_video_update
+        self.operation_guard = operation_guard
         self._inspection_worker = None
         self._lock = RLock()
         self._upload_ready = Event()
@@ -267,12 +268,17 @@ class LOSBridge:
                 if self._state["phase"] != "cancelling":
                     self._idle("Waiting for an assignment from EMBSYS LOS.")
             self._upload_ready.set()
+            if self.operation_guard and not any(self.outbox.glob(".cancelled-*")):
+                self.operation_guard.clear_capture()
             return
         job = self._job(job)
         job_id = job["job_id"]
         los_loan_id = self._los_loan_id(job)
         if self._terminal(job_id):
             self._upload_ready.set()
+            return
+        if self.operation_guard and not self.operation_guard.reserve_capture(job_id):
+            # Keep the LOS assignment intact. Poll again after the call releases the station.
             return
         if job["status"] == "queued":
             acknowledged = self._job(self._request(f"jobs/{job_id}/acknowledge")["job"])

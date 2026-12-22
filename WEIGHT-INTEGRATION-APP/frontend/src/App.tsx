@@ -1,3 +1,4 @@
+import { useCallingNavigation } from "./callNavigation";
 import { scaleCaptureAction } from "./scaleCapture";
 import { CaptureTime, PdfActions, SessionHistory, SessionProgress, SessionResults, requestJson } from "./sessionHistory";
 import type { SessionDetail, SessionRow, TareMode } from "./sessionHistory";
@@ -104,6 +105,7 @@ function CaptureSummary({ identity, assignment, status, statusTone, session, gro
 
 export default function App() {
   const [live, setLive] = useState<any>({ camera: {}, scale: {} });
+  const calling = useCallingNavigation(Boolean(live.live_calls));
   const [settings, setSettings] = useState<any>(null);
   const recordingEnabled = settings?.capture?.record_video ?? true;
   const [recordVideoDraft, setRecordVideoDraft] = useState(true);
@@ -1162,6 +1164,7 @@ export default function App() {
           </div>
         </div>
         <div className="topbarActions">
+          {calling.button}
           <a className="headerLink" href="/reports" target="_blank" rel="noreferrer">Reports</a>
           <button
             className="shutdownButton"
@@ -1175,7 +1178,8 @@ export default function App() {
         </div>
       </header>
 
-      <main className={`workspace ${setupOpen ? "setupWorkspace" : ""} ${session?.jewellery_completed_at && captureTab === "jewellery" ? "resultsWorkspace" : ""}`}>
+      {calling.view}
+      <main inert={calling.incoming || undefined} style={calling.open ? { display: "none" } : undefined} className={`workspace ${setupOpen ? "setupWorkspace" : ""} ${session?.jewellery_completed_at && captureTab === "jewellery" ? "resultsWorkspace" : ""}`}>
         <section className="cameraCard">
           <div className="cameraHeader">
             <div className="cameraTelemetry"><StatusDot ok={Boolean(live.camera?.connected)} /><span>{live.camera?.connected ? "LIVE" : "OFFLINE"}</span><span className="fpsLabel">FPS <strong>{live.camera?.stream_fps > 0 ? live.camera.stream_fps.toFixed(1) : "—"}</strong></span></div>
@@ -1193,7 +1197,7 @@ export default function App() {
           >
             <img
               ref={cameraImageRef}
-              src={videoSrc}
+              src={calling.open ? undefined : videoSrc}
               alt="Live jewellery camera"
               onLoad={drawRois}
               onError={retryVideoStream}
