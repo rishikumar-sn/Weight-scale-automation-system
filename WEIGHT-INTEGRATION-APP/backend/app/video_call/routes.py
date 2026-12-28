@@ -12,6 +12,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from ..services.los_station import LOSResponseError
+from .remote_audit import LeaseUnavailable
 
 LOOPBACK = {"127.0.0.1", "::1", "localhost"}
 
@@ -49,6 +50,14 @@ class AudioStatus(BaseModel):
     connection_state: Literal["connecting", "connected", "reconnecting", "disconnected", "failed"]
     audio_ready: bool
     audio_track_sid: str | None = Field(None, max_length=80)
+
+
+class MessageState(BaseModel):
+    status: Literal["DELIVERED", "ACKNOWLEDGED"]
+
+
+class AuditLanguage(BaseModel):
+    language: Literal["en", "ta", "hi"]
 
 
 def routes(controller):
@@ -129,6 +138,26 @@ def routes(controller):
     @router.post("/api/calls/{call_id}/detached")
     async def detached(request: Request, call_id: UUID):
         return await execute(controller.detached, authorize(request), str(call_id))
+
+    @router.post("/api/calls/audit-language")
+    async def audit_language(request: Request, payload: AuditLanguage):
+        authorize(request)
+        return await execute(controller.audit_language, payload.language)
+
+    @router.post("/api/calls/{call_id}/messages/{message_id}/ack")
+    async def audit_message(request: Request, call_id: UUID, message_id: UUID, payload: MessageState):
+        tab = authorize(request)
+        # A slow LOS message acknowledgement must not hold the media lock.
+        try:
+            state = await controller.audit_message_state(tab, str(call_id), str(message_id), payload.status)
+            return JSONResponse(state, headers={"Cache-Control": "no-store"})
+        except LOSResponseError as exc:
+            detail = exc.detail if isinstance(exc.detail, dict) else {"message": "LOS rejected the acknowledgement."}
+            raise HTTPException(exc.status, detail) from None
+        except LeaseUnavailable:
+            raise HTTPException(409, "The audit call reservation is unavailable.") from None
+        except (OSError, TransportError, ValueError):
+            raise HTTPException(503, "Could not reach LOS. Try again shortly.") from None
 
     @router.post("/api/calls/{call_id}/{action}")
     async def mutate(request: Request, call_id: UUID, action: Literal["accept", "reject", "cancel", "end"], payload: Action):

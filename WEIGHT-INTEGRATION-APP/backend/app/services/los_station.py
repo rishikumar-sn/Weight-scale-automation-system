@@ -81,6 +81,22 @@ class StationConnection:
         return self._request(method, f"/api/v1/calls{suffix}", urls, body,
                              {"Content-Type": "application/json"} if body is not None else None)
 
+    def call_result(self, suffix, metadata, image):
+        from uuid import uuid4
+
+        boundary = uuid4().hex
+        body = (f'--{boundary}\r\nContent-Disposition: form-data; name="metadata"\r\n\r\n'
+                .encode() + json.dumps(metadata).encode() + b"\r\n")
+        if image is not None:
+            body += (f'--{boundary}\r\nContent-Disposition: form-data; name="image"; filename="evidence.jpg"\r\n'
+                     'Content-Type: image/jpeg\r\n\r\n').encode() + image + b"\r\n"
+        body += f"--{boundary}--\r\n".encode()
+        urls = self.call_urls
+        if not urls:
+            raise ValueError("Remote auditing requires an HTTPS LOS address or a loopback test server.")
+        return self._request("POST", f"/api/v1/calls{suffix}", urls, body,
+                             {"Content-Type": f"multipart/form-data; boundary={boundary}"})
+
     def _request(self, method, path, urls, body, headers, *, station_route=None):
         auth = self.auth_headers()
         timeout = 12 if path.endswith(("/result", "/video-result")) else 3
@@ -104,6 +120,8 @@ class StationConnection:
             )
             with connection.getresponse() as response:
                 if station_route is None:
+                    if response.status == 204:
+                        return None
                     if 200 <= response.status < 300:
                         return json.loads(response.read(1024 * 1024))
                     try:

@@ -36,7 +36,7 @@ def seconds_left(snapshot, field):
 
 
 class CallController:
-    def __init__(self, connection, guard, camera):
+    def __init__(self, connection, guard, camera, audit=None):
         self.connection = connection
         self.guard = guard
         self.camera = camera
@@ -74,16 +74,67 @@ class CallController:
         self.operation_state = "RECOVERY_REQUIRED" if guard.recovered else "AVAILABLE"
         self.authorized = False
         self.identity_at = 0.0
+        self.audit = audit
+        self.audit_start = None
+        self.audit_sync_pending = False
+        if audit:
+            audit.lease = self.audit_lease
+            audit.context = self.audit_context
 
     def start(self):
         if self.configured or self.guard.recovered:
             self.workers = [asyncio.create_task(self.run()), asyncio.create_task(self.events())]
+            if self.configured and self.audit:
+                self.audit_start = asyncio.create_task(self.audit.start())
 
     async def stop(self):
         for worker in self.workers:
             worker.cancel()
         await asyncio.gather(*self.workers, return_exceptions=True)
+        if self.audit_start:
+            await self.audit_start
+            await self.audit.stop()
         await self.stop_camera()
+
+    def audit_context(self):
+        call = self.call
+        if (not self.audit or not self.audit.ready or not self.audit.server_enabled
+                or not call or call.get("remote_audit_version") != 1 or call["status"] not in MEDIA
+                or not self.owner or self.terminating):
+            return None
+        generation = call.get("reservation_generation")
+        key = (call["call_id"], generation)
+        return key if generation and self.guard.call_key == key else None
+
+    def audit_lease(self):
+        call = self.call
+        key = self.audit_context()
+        if (key and call and key[0] == call["call_id"] and call["status"] == "ACTIVE"
+                and self.authorized and self.local_ready
+                and self.online and not self.audit_sync_pending
+                and monotonic() < min(self.browser_until, self.camera_until)):
+            return key
+        return None
+
+    def audit_busy(self):
+        return self.audit is not None and self.audit.capturing
+
+    def require_audit_owner(self, tab, call_id):
+        self.require_call(call_id)
+        self.require_owner(tab)
+        key = self.audit_lease()
+        if key is None:
+            raise problem(409, "audit_reservation_unavailable", "Remote auditing is unavailable for this call.")
+        return key
+
+    async def audit_message_state(self, tab, call_id, message_id, status):
+        key = self.require_audit_owner(tab, call_id)
+        return await self.audit.message_state(key, message_id, status)
+
+    async def audit_language(self, language):
+        if not self.audit or not self.audit.ready:
+            raise problem(404, "audit_unavailable", "Remote auditing is disabled on this station.")
+        return await self.audit.set_language(language)
 
     async def request(self, method, suffix="", payload=None):
         return await asyncio.to_thread(self.connection.call_request, method, suffix, payload)
@@ -143,8 +194,11 @@ class CallController:
             if monotonic() >= max(self.browser_until, self.recovery_until):
                 await self.reset()
         self.online = True
+        self.audit_sync_pending = False
 
     async def reset(self):
+        if self.audit_busy():
+            return
         await asyncio.to_thread(self.guard.release_call)
         if self.call:
             self.closed_calls.append(self.call["call_id"])
@@ -190,6 +244,8 @@ class CallController:
     async def clean(self):
         self.terminating = True
         await self.stop_camera()
+        if self.audit_busy():
+            return
         if monotonic() < max(self.browser_until, self.recovery_until):
             return
         if not self.call.get("cleanup_required"):
@@ -264,8 +320,21 @@ class CallController:
         advertise_idle = (self.configured and self.sdk_available and camera_ok
                           and self.call is None and not self.terminating and await asyncio.to_thread(self.guard.idle))
         if now >= self.capability_at + self.heartbeat or self.advertised_idle != advertise_idle:
-            result = await self.request("POST", "/capabilities", {"media_mode": MODE, "local_idle": advertise_idle})
-            self.capability_at = monotonic()
+            capability = {"media_mode": MODE, "local_idle": advertise_idle}
+            if self.audit and self.audit.ready and self.audit.server_enabled:
+                capability["remote_audit_version"] = 1
+            try:
+                result = await self.request("POST", "/capabilities", capability)
+            except LOSResponseError as exc:
+                if exc.status != 422 or "remote_audit_version" not in capability:
+                    raise
+                capability.pop("remote_audit_version")
+                result = await self.request("POST", "/capabilities", capability)
+            if self.audit:
+                self.audit.config(result)
+            advertise_audit = self.audit and self.audit.ready and self.audit.server_enabled
+            # Legacy LOS models reject unknown fields. Negotiate before advertising v1.
+            self.capability_at = 0 if advertise_audit and "remote_audit_version" not in capability else monotonic()
             self.advertised_idle = advertise_idle
             self.enabled = bool(result["enabled"])
             self.heartbeat = max(1, min(10, result["heartbeat_seconds"]))
@@ -317,9 +386,11 @@ class CallController:
                     await self.tick()
             except (LOSResponseError, *TRANSPORT) as exc:
                 self.online = isinstance(exc, LOSResponseError) and exc.status not in {401, 403, 404}
+                self.audit_sync_pending = True
                 self.reconcile = True
             except Exception:
                 self.online = False
+                self.audit_sync_pending = True
                 logger.exception("Live call reconciliation failed.")
             try:
                 await asyncio.wait_for(self.wake.wait(), timeout=1)
@@ -344,7 +415,10 @@ class CallController:
                         self.events_online = True
                         delay = 1
                         self.reconcile = True
+                        self.audit_sync_pending = True
                         self.wake.set()
+                        if self.audit:
+                            self.audit.wake.set()
                         async for message in stream:
                             event = json.loads(message)
                             event_id = event.get("event_id")
@@ -352,13 +426,27 @@ class CallController:
                                 continue
                             if event_id:
                                 seen.append(event_id)
+                            event_type = event.get("type", "")
+                            if event_type == "call.weight.updated":
+                                continue
+                            if event_type.startswith(("call.message.", "audit.")):
+                                if self.audit and self.call and event.get("call_id") == self.call["call_id"]:
+                                    if event_type == "audit.completed":
+                                        self.audit.activity = "Audit completed"
+                                    if event_type in {"call.message.created", "audit.started",
+                                                      "audit.action.requested", "audit.completed"}:
+                                        self.audit.wake.set()
+                                continue
                             # Use events as invalidation. REST supplies the latest version, including cleanup.
+                            self.audit_sync_pending = True
                             self.reconcile = True
                             self.wake.set()
                 except (WebSocketException, *TRANSPORT, asyncio.TimeoutError):
                     pass
                 finally:
                     self.events_online = False
+                    self.audit_sync_pending = True
+                    self.trigger_reconcile()
             await asyncio.sleep(delay)
             delay = min(delay * 2, 20)
 
@@ -367,7 +455,7 @@ class CallController:
         if call and self.terminating and call["status"] in MEDIA:
             call = {**call, "local_stopping": True}
         camera = self.publisher.status() if self.publisher else None
-        return {
+        state = {
             "configured": self.configured, "enabled": self.enabled and self.sdk_available,
             "online": self.online, "events_online": self.events_online, "station_id": self.connection.station_id,
             "machine_name": self.history_identity.get("machine_name") or self.hostname,
@@ -383,6 +471,16 @@ class CallController:
                       else "Use an HTTPS LOS address for live calls." if not self.connection.call_urls
                       else None),
         }
+        if self.audit and self.audit.ready:
+            state["audit_language"] = self.audit.language
+            if (self.audit.server_enabled and self.owner == tab and call and call.get("remote_audit_version") == 1
+                    and not self.terminating):
+                key = (call["call_id"], call.get("reservation_generation"))
+                state["audit"] = self.audit.public(key)
+                if self.audit_lease() is None:
+                    state["audit"]["weight"] = {"connected": False}
+                    state["audit"]["network_error"] = call["status"] in {"ACTIVE", "RECONNECTING"}
+        return state
 
     async def start_call(self, tab, target, request_id):
         if not self.enabled or not self.configured or not self.sdk_available or not self.online:

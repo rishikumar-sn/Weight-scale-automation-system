@@ -1,6 +1,6 @@
 # Live Video Calling on a Weight Scale station
 
-Calling is part of the existing station application and uses the same station enrollment. The physical station browser captures and plays audio. Python publishes video from the testbed camera frames already captured by `CameraService`. Calls have no Loan ID and produce no evidence, recordings, or reports. The application continues station check-ins during calls.
+Calling is part of the station application and uses its existing enrollment. The physical station browser captures and plays audio. Python publishes video from testbed frames captured by `CameraService`. The application continues station check-ins during calls. With compatible LOS and station configuration, administrators can open a [remote audit](README_REMOTE_AUDIT.md) during an active call.
 
 ## Enable on a paired station
 

@@ -41,6 +41,7 @@ from .services.los_bridge import LOSBridge, inspection_checks, stage_result, sta
 from .services.packet_scan_service import ACCEPTED_TARE_SCAN_STATUSES
 from .storage.repository import CaptureRepository, TarePacketConflict
 from .video_call.controller import CallController
+from .video_call.remote_audit import RemoteAudit
 from .video_call.operation import OperationGuard
 from .video_call.routes import local_browser, routes as calling_routes
 
@@ -816,7 +817,9 @@ los_bridge = LOSBridge(
     sample_checks=lambda: inspection_checks(camera.status(), scale.snapshot()),
     prepare_video_update=_prepare_los_video_update, operation_guard=operation_guard,
 )
-calling = CallController(los_bridge.connection, operation_guard, camera)
+remote_audit = RemoteAudit(los_bridge.connection, camera, scale, captures.packet_scanner,
+                           settings_store, DATABASE_PATH.parent / "remote-audit")
+calling = CallController(los_bridge.connection, operation_guard, camera, audit=remote_audit)
 app.include_router(calling_routes(calling))
 
 

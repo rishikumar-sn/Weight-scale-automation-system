@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ConnectionState } from "livekit-client";
 import CallAudioSettings, { tone } from "./CallAudioSettings";
+import CallAudit, { InstructionLanguage } from "./CallAudit";
+import type { AuditLanguage, AuditView } from "./CallAudit";
 import { audioError, CallAudio, openMicrophone, outputTo } from "./callAudio";
 import type { AudioSelection, MediaState } from "./callAudio";
 import "./liveCalling.css";
@@ -45,6 +47,8 @@ type Station = {
   ring_seconds: number;
   heartbeat_seconds: number;
   error: string | null;
+  audit_language?: AuditLanguage;
+  audit?: AuditView;
 };
 type Recipients = { target_type: Target; available?: boolean }[];
 
@@ -438,7 +442,15 @@ export default function LiveCalling({ open, navigate, onIncoming }: Props) {
       {(error || station?.error) && !active && <p className="callError" role="alert">{error || station?.error}</p>}
       {station?.online && !station.enabled && !station.error && <p role="status">Live calling is disabled on LOS.</p>}
       {station?.owned_elsewhere && <p role="status">Another station tab controls this call.</p>}
-      {page === "audio" && settings}
+      {page === "audio" && <>
+        {settings}
+        {station?.audit_language && <InstructionLanguage language={station.audit_language} save={language => {
+          void action(async () => {
+            await request("/audit-language", { language });
+            setStation(await request<Station>("/status"));
+          });
+        }} />}
+      </>}
       {page === "history" && <section className="callHistory">
         <h3>Call history</h3>
         {loadingHistory && <p role="status">Loading history…</p>}
@@ -519,6 +531,9 @@ export default function LiveCalling({ open, navigate, onIncoming }: Props) {
           <div className="callAvatar" aria-hidden="true">{(call.accepted_user_name || call.caller_name || "A").slice(0, 1).toUpperCase()}</div>
           <strong>{call.accepted_user_name || (call.outgoing ? targetLabel(call.target_type) : "Administrator")}</strong>
           <span aria-live="polite">{mediaState?.remoteSpeaking ? "Administrator speaking" : "Administrator audio"}</span>
+          {station?.audit && <CallAudit key={call.call_id} callId={call.call_id} view={station.audit}
+            active={call.status === "ACTIVE" && !call.local_stopping && !station.audit.network_error}
+            request={request} output={selection.speaker} speakerMuted={Boolean(mediaState?.speakerMuted)} />}
           <label>Microphone level <meter min="0" max="1" value={mediaState?.level ?? 0} /></label>
           {mediaState?.playbackBlocked && <button className="secondary" onClick={() => audio.current?.unlock()}>Enable audio</button>}
           {showAudio && settings}

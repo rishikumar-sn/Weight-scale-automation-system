@@ -121,3 +121,40 @@
   .activeCallSidebar { max-height: 32vh; }
   .callingHome { width: calc(100% - 24px); }
 }
+
+.callAudit {
+  display: grid;
+  gap: .65rem;
+  align-self: stretch;
+  text-align: left;
+}
+.auditWeight {
+  display: grid;
+  gap: .2rem;
+  padding: .65rem .8rem;
+  border: 1px solid #d9e0e6;
+  border-radius: .65rem;
+}
+.auditWeight output {
+  font-size: clamp(1.55rem, 3vw, 2.2rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+.auditActivity { margin: 0; }
+.auditInstruction {
+  display: grid;
+  gap: .45rem;
+  background: #eef4ff;
+  border: 1px solid #adc4ec;
+  border-radius: .65rem;
+  color: #173461;
+  padding: .75rem .8rem;
+  overflow-wrap: anywhere;
+}
+.auditInstruction + .auditInstruction { margin-top: .5rem; }
+.auditInstruction strong { font-size: 1.22rem; line-height: 1.35; }
+.auditInstruction button { justify-self: start; }
+.auditHistory ul { padding-inline-start: 1.1rem; overflow-wrap: anywhere; }
+.auditHistory small { display: block; }
+.auditLanguage { display: flex; align-items: center; gap: .75rem; margin-top: .9rem; }
