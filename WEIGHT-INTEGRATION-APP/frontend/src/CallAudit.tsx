@@ -1,7 +1,8 @@
 import { useEffect, useEffectEvent, useRef } from "react";
 import { tone } from "./CallAudioSettings";
 import { outputTo } from "./callAudio";
-import { CallControl, CallGlyph } from "./CallControls";
+import { CallControl } from "./CallControls";
+import { Icon } from "./UiControls";
 import { mountAuditInbox } from "./remote-audit-inbox.js";
 import type { AuditInboxMessage } from "./remote-audit-inbox.js";
 import templates from "./auditInstructions.json";
@@ -101,7 +102,7 @@ export default function CallAudit({ callId, view, visible, close, onUnread, requ
   return <aside id="call-quick-chat" className="callAudit" aria-labelledby="call-chat-title" hidden={!visible}>
     <header className="callChatHeader">
       <div>
-        <h3 id="call-chat-title"><CallGlyph name="chat" /> Quick chat</h3>
+        <h3 id="call-chat-title"><Icon name="chat" /> Quick chat</h3>
         <p>Guidance from your auditor</p>
       </div>
       <CallControl name="close" label="Close quick chat" className="callChatClose" onClick={close} />

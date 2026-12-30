@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ConnectionState } from "livekit-client";
 import CallAudioSettings, { tone } from "./CallAudioSettings";
-import { CallControl, CallGlyph } from "./CallControls";
+import { CallControl } from "./CallControls";
+import { Icon, IconButton, StatusLabel } from "./UiControls";
 import CallAudit, { InstructionLanguage } from "./CallAudit";
 import type { AuditLanguage, AuditView } from "./CallAudit";
 import { audioError, CallAudio, openMicrophone, outputTo } from "./callAudio";
@@ -72,7 +73,7 @@ class RequestError extends Error {
 }
 
 export function CallIcon() {
-  return <CallGlyph name="video" />;
+  return <Icon name="video" />;
 }
 
 function readSelection(): AudioSelection {
@@ -92,9 +93,9 @@ function elapsed(start?: string | null, end?: string | null) {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
-type Props = { open: boolean; navigate: (value: boolean) => void; onIncoming: (value: boolean) => void };
+type Props = { open: boolean; returnLabel: string; navigate: (value: boolean) => void; onIncoming: (value: boolean) => void };
 
-export default function LiveCalling({ open, navigate, onIncoming }: Props) {
+export default function LiveCalling({ open, returnLabel, navigate, onIncoming }: Props) {
   const [tab] = useState(() => crypto.randomUUID());
   const [station, setStation] = useState<Station | null>(null);
   const [target, setTarget] = useState<Target>("branch_admin");
@@ -439,22 +440,30 @@ export default function LiveCalling({ open, navigate, onIncoming }: Props) {
 
   return <>
     {open && <main className="callingHome">
-      <div className="callPageHeader">
+      <header className="callPageHeader">
+        <IconButton name="back" label={returnLabel} className="secondaryTool" onClick={() => { setPage("home"); navigate(false); }} />
         <div><h2>Live Video Calling</h2><p>{station?.machine_name || "Station"} · {stationLabel || "Loading station…"}</p></div>
-        <button className="secondary" onClick={() => { setPage("home"); navigate(false); }}>Return to capture</button>
-      </div>
+        <nav className="callNav" aria-label="Calling views">
+          <IconButton name="video" label="New call" className="secondaryTool" aria-current={page === "home" ? "page" : undefined} onClick={() => setPage("home")} />
+          <IconButton name="history" label="Call history" className="secondaryTool" aria-current={page === "history" ? "page" : undefined} onClick={() => { setHistoryPage(0); setPage("history"); }} />
+          <IconButton name="settings" label="Audio settings" className="secondaryTool" aria-current={page === "audio" ? "page" : undefined} onClick={() => setPage("audio")} />
+        </nav>
+      </header>
       <div className="callTelemetry" aria-label="Station readiness">
-        <span><strong>LOS</strong> {station?.online ? station.events_online ? "Connected" : "Connected via REST" : "Offline"}</span>
-        <span><strong>Testbed</strong> {station?.operation_state === "AVAILABLE" ? "Available" : station?.operation_state === "RECOVERY_REQUIRED" ? "Recovering" : "Reserved"}</span>
-        <span><strong>Camera</strong> {station?.camera_ready ? "Ready" : "Unavailable"}</span>
-        <span><strong>Audio</strong> {microphone}</span>
-        {station?.branch_code && <span><strong>Branch code</strong> {station.branch_code}</span>}
+        <StatusLabel tone={!station ? "working" : !station.online ? "danger" : station.events_online ? "success" : "warning"}>
+          {station ? station.online ? station.events_online ? "LOS connected" : "LOS connected via REST" : "LOS offline" : "Checking LOS…"}
+        </StatusLabel>
+        <StatusLabel tone={!station ? "neutral" : station.operation_state === "AVAILABLE" ? "success" : "warning"}>
+          {!station ? "Testbed unknown" : station.operation_state === "AVAILABLE" ? "Testbed available" : station.operation_state === "RECOVERY_REQUIRED" ? "Testbed recovering" : "Testbed reserved"}
+        </StatusLabel>
+        <StatusLabel tone={station ? station.camera_ready ? "success" : "danger" : "neutral"}>
+          {!station ? "Camera unknown" : station.camera_ready ? "Camera ready" : "Camera unavailable"}
+        </StatusLabel>
+        <StatusLabel tone={microphone === "Microphone ready" ? "success" : microphone === "Microphone permission unchecked" ? "neutral" : "warning"}>
+          {microphone}
+        </StatusLabel>
+        {station?.branch_code && <span className="callBranch" title="Branch code">Branch {station.branch_code}</span>}
       </div>
-      <nav className="callActions callNav" aria-label="Calling views">
-        <button className="secondary" aria-current={page === "home" ? "page" : undefined} onClick={() => setPage("home")}>New call</button>
-        <button className="secondary" aria-current={page === "history" ? "page" : undefined} onClick={() => { setHistoryPage(0); setPage("history"); }}>Call history</button>
-        <button className="secondary" aria-current={page === "audio" ? "page" : undefined} onClick={() => setPage("audio")}>Audio settings</button>
-      </nav>
       {(error || station?.error) && !active && <p className="callError" role="alert">{error || station?.error}</p>}
       {station?.online && !station.enabled && !station.error && <p role="status">Live calling is disabled on LOS.</p>}
       {station?.owned_elsewhere && <p role="status">Another station tab controls this call.</p>}
@@ -479,23 +488,23 @@ export default function LiveCalling({ open, navigate, onIncoming }: Props) {
             <td>{new Date(item.requested_at).toLocaleString()}</td>
             <td>{labels[item.status]}</td>
             <td>{elapsed(item.connected_at, item.ended_at)}</td>
-            <td>{item.outgoing && item.target_type !== "station" && <button className="secondary" disabled={working || !available || !canCall(item.target_type)}
-              onClick={() => { if (item.target_type !== "station") startCall(item.target_type); }}>Call again</button>}</td>
+            <td>{item.outgoing && item.target_type !== "station" && <IconButton name="reconnect" label={`Call ${targetLabel(item.target_type)} again`} className="secondaryTool" disabled={working || !available || !canCall(item.target_type)}
+              onClick={() => { if (item.target_type !== "station") startCall(item.target_type); }} />}</td>
           </tr>)}</tbody>
         </table></div>}
         <div className="callActions">
-          <button className="secondary" disabled={historyPage === 0 || loadingHistory} onClick={() => setHistoryPage(value => value - 1)}>Previous</button>
-          <button className="secondary" disabled={history.length < 25 || loadingHistory} onClick={() => setHistoryPage(value => value + 1)}>Next</button>
+          <IconButton name="back" label="Previous call history page" className="secondaryTool" disabled={historyPage === 0 || loadingHistory} onClick={() => setHistoryPage(value => value - 1)} />
+          <IconButton name="forward" label="Next call history page" className="secondaryTool" disabled={history.length < 25 || loadingHistory} onClick={() => setHistoryPage(value => value + 1)} />
         </div>
       </section>}
       {page === "home" && <>
-        {outcome && dismissed !== outcome.call_id && !call && <div className="callOutcome" role="status">
-          <div><strong>{labels[outcome.status]}</strong>{outcome.end_reason === "device_failure" && <p>Media or a station device became unavailable.</p>}</div>
+        {outcome && dismissed !== outcome.call_id && !call && <div className="callOutcome">
+          <div role="status"><StatusLabel tone={outcome.status === "COMPLETED" ? "success" : "warning"}>{labels[outcome.status]}</StatusLabel>{outcome.end_reason === "device_failure" && <p>Media or a station device became unavailable.</p>}</div>
           <div className="callActions">
             {outcome.outgoing && outcome.target_type !== "station" && ["MISSED", "FAILED", "DECLINED"].includes(outcome.status)
-              && <button className="primary" disabled={!available || working || !canCall(outcome.target_type)}
-                onClick={() => { if (outcome.target_type !== "station") startCall(outcome.target_type); }}>Call again</button>}
-            <button className="secondary" onClick={() => setDismissed(outcome.call_id)}>Dismiss</button>
+              && <IconButton name="reconnect" label={`Call ${targetLabel(outcome.target_type)} again`} className="secondaryTool" disabled={!available || working || !canCall(outcome.target_type)}
+                onClick={() => { if (outcome.target_type !== "station") startCall(outcome.target_type); }} />}
+            <IconButton name="close" label="Dismiss call outcome" className="secondaryTool" onClick={() => setDismissed(outcome.call_id)} />
           </div>
         </div>}
         <fieldset className="callRecipients">
@@ -505,11 +514,11 @@ export default function LiveCalling({ open, navigate, onIncoming }: Props) {
               <input type="radio" name="call-recipient" checked={target === group} onChange={() => setTarget(group)} />
               <span><strong>{targetLabel(group)}</strong><small>{targetDescriptions[group]}</small>
                 {recipients.some(entry => entry.target_type === group && typeof entry.available === "boolean") &&
-                  <small>{canCall(group) ? "Available for requests" : "Unavailable"}</small>}</span>
+                  <small><StatusLabel tone={canCall(group) ? "success" : "warning"}>{canCall(group) ? "Available" : "Unavailable"}</StatusLabel></small>}</span>
             </label>
           ))}
         </fieldset>
-        <button className="primary callStart" disabled={working || !available || !canCall(target)} onClick={() => startCall(target)}>
+        <button title={`Start a video call with ${targetLabel(target)}`} className="primary callStart" disabled={working || !available || !canCall(target)} onClick={() => startCall(target)}>
           <CallIcon /> {working ? "Please wait…" : "Start video call"}
         </button>
       </>}
@@ -522,7 +531,7 @@ export default function LiveCalling({ open, navigate, onIncoming }: Props) {
         <p>{stationLabel}</p>
         <p className="ringCountdown" aria-label="Ring countdown">{ringLabel}</p>
         {error && <p className="callError" role="alert">{error}</p>}
-        {soundBlocked && <button className="secondary" onClick={() => void playRinging()}>Enable call sounds</button>}
+        {soundBlocked && <button title="Enable the ringtone" className="secondary" onClick={() => void playRinging()}>Enable call sounds</button>}
         <div className="callActions">
           <CallControl name="end" label={incoming ? "Decline call" : "Cancel call"} className="callHangup"
             disabled={working || (!incoming && !call.can_cancel)}
@@ -539,11 +548,11 @@ export default function LiveCalling({ open, navigate, onIncoming }: Props) {
           {stationLabel && <p>{stationLabel}</p>}
         </div>
         <div className="callHeaderStatus">
-          <span className="callSignal" data-quality={quality}><CallGlyph name="signal" />
+          <span className="callSignal" data-quality={quality} title={`Network quality: ${quality}`}><Icon name="signal" />
             <span className="callSrOnly">Network quality: </span>{quality}
           </span>
-          <span className="callConnection" data-connected={call.status === "ACTIVE" && !reconnecting && !call.local_stopping}>
-            <strong role="status">{activeStatus}</strong>
+          <span className="callConnection">
+            <span role="status"><StatusLabel tone={call.status === "ACTIVE" && !reconnecting && !call.local_stopping && !hangupRef.current ? "success" : "working"}>{activeStatus}</StatusLabel></span>
             {call.connected_at && <time aria-label="Call duration">{elapsed(call.connected_at, call.ended_at || call.server_time)}</time>}
           </span>
         </div>
@@ -551,11 +560,11 @@ export default function LiveCalling({ open, navigate, onIncoming }: Props) {
       <div className="activeCallContent">
         <div className="callPreview">
           <img src="/api/video" alt="Station camera preview" />
-          <span className="previewLabel" data-sharing={station?.camera_sharing}>
-            <CallGlyph name="video" /> {cameraLabel}
+          <span className="previewLabel">
+            <StatusLabel tone={station?.camera_sharing ? "success" : "neutral"}>{cameraLabel}</StatusLabel>
           </span>
           {weight && <div className="auditWeight">
-            <CallGlyph name="scale" />
+            <Icon name="scale" />
             <div>
               <output aria-label="Scale weight">{weight.connected ? `${weight.weight_g} g` : "—"}</output>
               <span>{weight.connected ? weight.stable === true ? "Stable" : weight.stable === false
@@ -571,7 +580,6 @@ export default function LiveCalling({ open, navigate, onIncoming }: Props) {
               <span>{mediaState?.remoteSpeaking ? "Speaking" : "Audio"}</span>
             </div>
           </div>
-          {reconnecting && <div className="callReconnect" role="status">Reconnecting…</div>}
         </div>
         {audit && <CallAudit key={call.call_id} callId={call.call_id} view={audit} visible={showChat}
           close={() => {
@@ -584,7 +592,7 @@ export default function LiveCalling({ open, navigate, onIncoming }: Props) {
       </div>
       <footer className="activeCallFooter">
         {!!error && <p className="callError" role="alert">{error}</p>}
-        {mediaState?.playbackBlocked && <button className="secondary" onClick={() => audio.current?.unlock()}>Enable audio</button>}
+        {mediaState?.playbackBlocked && <button title="Enable audio playback for the call" className="secondary" onClick={() => audio.current?.unlock()}>Enable audio</button>}
         <div className="activeCallControls" ref={controls} role="group" aria-label="Call controls">
           <CallControl name={mediaState?.microphoneMuted ? "micOff" : "mic"} aria-pressed={Boolean(mediaState?.microphoneMuted)}
             label={mediaState?.microphoneMuted ? "Unmute microphone" : "Mute microphone"}

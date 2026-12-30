@@ -1,4 +1,5 @@
 import { useCallingNavigation } from "./callNavigation";
+import { IconButton, IconLink } from "./UiControls";
 import { useEffect, useRef, useState } from "react";
 
 export type TareMode = "pledge" | "release";
@@ -103,8 +104,8 @@ export function CaptureTime({ value }: { value: string }) {
 export function PdfActions({ url }: { url: string }) {
   return (
     <div className="sessionActions">
-      <a className="secondary linkButton" href={url} target="_blank" rel="noreferrer">View PDF</a>
-      <a className="secondary linkButton" href={url + "?download=true"}>Download PDF</a>
+      <IconLink name="reports" label="View PDF in a new tab" className="secondaryTool" href={url} target="_blank" rel="noreferrer" />
+      <IconLink name="download" label="Download PDF" className="secondaryTool" href={url + "?download=true"} />
     </div>
   );
 }
@@ -156,8 +157,8 @@ export function SessionHistory({ mode, loanId, refresh = 0, disabled = false, on
     <section className="sessionHistory" aria-busy={loading}>
       {browsing && (
         <div className="tareModeButtons" role="group" aria-label="Report type">
-          <button className={!previous ? "selected" : ""} onClick={() => { setPrevious(false); setQuery(""); setPage(0); }}>Recent sessions</button>
-          <button className={previous ? "selected" : ""} onClick={() => { setPrevious(true); setQuery(""); setPage(0); }}>Previous reports</button>
+          <button title="Show recent sessions" className={!previous ? "selected" : ""} onClick={() => { setPrevious(false); setQuery(""); setPage(0); }}>Recent sessions</button>
+          <button title="Show previous capture reports" className={previous ? "selected" : ""} onClick={() => { setPrevious(true); setQuery(""); setPage(0); }}>Previous reports</button>
         </div>
       )}
       {browsing && <label className="sessionField">
@@ -165,7 +166,7 @@ export function SessionHistory({ mode, loanId, refresh = 0, disabled = false, on
         <input type="search" value={query} maxLength={100} onChange={event => { setQuery(event.target.value); setPage(0); }} />
       </label>}
       {loading ? <p role="status">Loading…</p> : error ? (
-        <div role="alert"><p>{error}</p><button className="secondary" onClick={() => setRetry(retry + 1)}>Retry</button></div>
+        <div role="alert"><p>{error}</p><button title="Reload the session list" className="secondary" onClick={() => setRetry(retry + 1)}>Retry</button></div>
       ) : (
         <>
           {records.length === 0 && <p role="status">{loanId ? `No report found for loan ${loanId}.` : (
@@ -185,7 +186,7 @@ export function SessionHistory({ mode, loanId, refresh = 0, disabled = false, on
                         {record.packet_number && <span>Packet {record.packet_number}</span>}
                       </div>
                       {reporting ? <PdfActions url={`/api/sessions/${record.id}/report.pdf`} /> : (
-                        <button type="button" className="secondary" disabled={disabled} onClick={() => onSelect?.(record)}>
+                        <button type="button" className="secondary" title={`Select session ${record.session_id}`} disabled={disabled} onClick={() => onSelect?.(record)}>
                           Select session
                         </button>
                       )}
@@ -206,8 +207,8 @@ export function SessionHistory({ mode, loanId, refresh = 0, disabled = false, on
           )}
           {(page > 0 || records.length > PAGE_SIZE) && (
             <div className="sessionActions">
-              <button className="secondary" disabled={page === 0} onClick={() => setPage(page - 1)}>Previous</button>
-              <button className="secondary" disabled={records.length <= PAGE_SIZE} onClick={() => setPage(page + 1)}>Next</button>
+              <IconButton name="back" label="Previous page" className="secondaryTool" disabled={page === 0} onClick={() => setPage(page - 1)} />
+              <IconButton name="forward" label="Next page" className="secondaryTool" disabled={records.length <= PAGE_SIZE} onClick={() => setPage(page + 1)} />
             </div>
           )}
         </>
@@ -230,14 +231,14 @@ export function SessionProgress({ session, disabled, onRemove }: {
             {session.failed_captures.map(record => (
               <li key={record.id}>
                 <div><CaptureTime value={record.captured_at} /><span>{record.reason}</span></div>
-                <button type="button" className="textButton" disabled={disabled} onClick={() => onRemove(record.id)}>Remove failed capture</button>
+                <IconButton name="trash" label="Remove failed capture" className="secondaryTool" disabled={disabled} onClick={() => onRemove(record.id)} />
               </li>
             ))}
           </ul>
         </div>
       )}
       <details className="sessionProgress">
-        <summary>{session.captures.length} saved {session.captures.length === 1 ? "capture" : "captures"}</summary>
+        <summary title="Show or hide saved captures">{session.captures.length} saved {session.captures.length === 1 ? "capture" : "captures"}</summary>
         <ul className="sessionRows">
           {session.captures.map(record => (
             <li key={record.id}>
@@ -246,7 +247,7 @@ export function SessionProgress({ session, disabled, onRemove }: {
                 <CaptureTime value={record.captured_at} />
                 <span>{record.additional_group ? "Combined weight" : "Individual weight"} · {formatWeight(record.weight_g)}</span>
               </div>
-              <button type="button" className="textButton" disabled={disabled} onClick={() => onRemove(record.id)}>Remove</button>
+              <IconButton name="trash" label={record.additional_group ? "Remove group photo" : `Remove J${record.jewel_number}`} className="secondaryTool" disabled={disabled} onClick={() => onRemove(record.id)} />
             </li>
           ))}
         </ul>
@@ -284,7 +285,7 @@ export function SessionResults({ session }: { session: SessionDetail }) {
         {groups.length > 0 && <div><dt>Group photos</dt><dd>{groups.length}</dd></div>}
       </dl>
       <PdfActions url={`/api/sessions/${session.id}/report.pdf`} />
-      {session.video && <a className="secondary linkButton" href={session.video} target="_blank" rel="noreferrer">Watch loan video</a>}
+      {session.video && <IconLink name="play" label="Watch loan video" className="secondaryTool" href={session.video} target="_blank" rel="noreferrer" />}
       {groups.length > 0 && (
         <section className="sessionGroupPhotos" aria-label="Group photos">
           <h3>Group photos</h3>
@@ -343,7 +344,7 @@ export function SessionResults({ session }: { session: SessionDetail }) {
 
 export function ReportsPage() {
   const [callingEnabled, setCallingEnabled] = useState(false);
-  const calling = useCallingNavigation(callingEnabled);
+  const calling = useCallingNavigation(callingEnabled, "Back to reports");
   useEffect(() => {
     const controller = new AbortController();
     function refresh() {
@@ -366,14 +367,14 @@ export function ReportsPage() {
         </div>
         <div className="topbarActions">
           {calling.button}
-          <a className="headerLink" href="/">Jewellery Capture</a>
+          <IconLink name="back" label="Back to jewellery capture" className="topbarTool" href="/" />
         </div>
       </header>
       {calling.view}
       <main inert={calling.incoming || undefined} style={calling.open ? { display: "none" } : undefined} className="workspace reportsWorkspace">
         <div className="controlCard">
           <div className="stepBody">
-            {loanId && <a className="secondary linkButton" href="/reports">All reports</a>}
+            {loanId && <IconLink name="back" label="Back to all reports" className="secondaryTool" href="/reports" />}
             <SessionHistory mode="reports" loanId={loanId} />
           </div>
         </div>

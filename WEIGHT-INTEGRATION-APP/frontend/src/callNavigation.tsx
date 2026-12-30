@@ -1,24 +1,29 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useCallback, useRef, useState } from "react";
+
+import { IconButton } from "./UiControls";
 
 const LiveCalling = lazy(() => import("./LiveCalling"));
 
-export function useCallingNavigation(enabled: boolean) {
+export function useCallingNavigation(enabled: boolean, returnLabel = "Back to capture") {
   const [open, setOpen] = useState(false);
   const [incoming, setIncoming] = useState(false);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const navigate = useCallback((value: boolean) => {
+    setOpen(value);
+    if (!value) buttonRef.current?.focus();
+  }, []);
   return {
     open: enabled && open,
     incoming: enabled && incoming,
     button: enabled && (
-      <button className="headerLink callNavButton" aria-expanded={open} onClick={() => setOpen(value => !value)}>
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
-          <rect x="2.5" y="5.5" width="13" height="13" rx="2.5" /><path d="m15.5 10 5.4-3v10l-5.4-3" strokeLinejoin="round" />
-        </svg>
-        Live Video Calling{incoming && <span className="callBadge" aria-label="Incoming call" />}
-      </button>
+      <IconButton ref={buttonRef} name="video" label={incoming ? "Live Video Calling (incoming call)" : "Live Video Calling"}
+        className="topbarTool callNavButton" aria-expanded={open} onClick={() => setOpen(value => !value)}>
+        {incoming && <span className="callBadge" aria-hidden="true" />}
+      </IconButton>
     ),
     view: enabled && (
       <Suspense fallback={open ? <p role="status">Loading live calling…</p> : null}>
-        <LiveCalling open={open} navigate={setOpen} onIncoming={setIncoming} />
+        <LiveCalling open={open} returnLabel={returnLabel} onIncoming={setIncoming} navigate={navigate} />
       </Suspense>
     ),
   };

@@ -1,60 +1,62 @@
-.callNavButton {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  border: 1px solid var(--action-line);
-  border-radius: 10px;
-  background: white;
-  cursor: pointer;
-  font: inherit;
-}
-.callBadge { border-radius: 50%; background: #a21d37; width: 8px; height: 8px; }
+.callNavButton { position: relative; }
+.callBadge { position: absolute; top: 4px; right: 4px; border-radius: 50%; background: #b62345; width: 7px; height: 7px; }
 .callingHome {
-  width: min(100% - 40px, 1100px);
+  width: min(100% - 40px, 930px);
   flex: 1;
+  min-height: 0;
   margin: 0 auto;
-  padding: clamp(16px, 4vh, 38px) 0;
+  padding: clamp(12px, 3vh, 24px) 0;
   overflow: auto;
+  overscroll-behavior: contain;
 }
-.callPageHeader, .callOutcome {
+.callPageHeader {
   display: flex;
-  justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  gap: 16px;
+  gap: 8px 12px;
 }
-.callPageHeader h2 { margin: 0 0 6px; }
-.callPageHeader p, .callOutcome p { margin: 0; }
-.callPageHeader button, .callActions button, .callStart, .callHistory td button { width: auto; }
-.callActions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-.callNav { margin: 20px 0; }
-.callNav [aria-current] { background: var(--gold-soft); }
-.callTelemetry, .callOutcome {
-  margin: 18px 0;
-  padding: 16px;
-  background: #fff;
-  border: 1px solid var(--action-line);
-  border-radius: 12px;
+.callPageHeader h2 { margin: 0 0 3px; font-size: clamp(18px, 2.5vw, 24px); letter-spacing: -.025em; }
+.callPageHeader p, .callOutcome p { margin: 0; color: var(--muted); font-size: 12px; }
+.callActions, .callNav { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+.callNav { margin-left: auto; }
+.callActions .secondary, .callStart { width: auto; }
+.callTelemetry {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 16px;
+  margin: 10px 0 14px;
+  padding: 8px 2px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
 }
-.callTelemetry { display: flex; flex-wrap: wrap; gap: 12px 24px; }
-.callTelemetry strong { margin-right: 5px; }
-.callRecipients { display: flex; flex-wrap: wrap; margin: 20px 0; padding: 0; gap: 12px; border: 0; }
-.callRecipients legend { font-weight: 700; margin-bottom: 10px; }
+.callBranch { font-variant-numeric: tabular-nums; }
+.callOutcome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 8px 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.callRecipients { display: flex; flex-wrap: wrap; min-width: 0; margin: 14px 0; padding: 0; gap: 10px; border: 0; }
+.callRecipients legend { font-size: 14px; font-weight: 700; margin-bottom: 8px; }
 .callRecipients label {
   flex: 1 1 240px;
   display: flex;
   align-items: flex-start;
   gap: 8px;
   border-radius: 12px;
-  padding: 16px;
+  padding: 12px;
   background: #fff;
-  border: 1px solid var(--action-line);
+  border: 1px solid var(--line);
   cursor: pointer;
 }
 .callRecipients label:has(input:checked) { border-color: var(--gold-dark); background: var(--gold-soft); }
-.callRecipients small { display: block; margin-top: 5px; }
+.callRecipients small { display: block; margin-top: 4px; color: var(--muted); }
 .callStart { display: inline-flex; align-items: center; gap: 8px; }
-.callError { color: #9e1830; background: #fff0f1; border-radius: 8px; padding: 10px; }
+.callError { color: #9e1830; border-left: 2px solid #c75062; margin: 8px 0; padding: 4px 8px; font-size: 12px; overflow-wrap: anywhere; }
 .callAudioSettings { background: white; border: 1px solid var(--action-line); padding: 20px; border-radius: 12px; }
 .callAudioSettings h3 { margin: 0 0 12px; }
 .callAudioSettings label { display: grid; gap: 5px; margin-bottom: 10px; font-weight: 600; }
@@ -190,20 +192,6 @@
 .callSignal { color: #aebcd0; text-transform: capitalize; }
 .callSignal[data-quality="good"], .callSignal[data-quality="excellent"] { color: #9ed5b5; }
 .callSignal[data-quality="poor"], .callSignal[data-quality="lost"] { color: #ffd0a0; }
-.callConnection {
-  padding: 6px 9px;
-  border-radius: 20px;
-  background: #243041;
-}
-.callConnection::before {
-  content: "";
-  width: 7px;
-  height: 7px;
-  flex: none;
-  border-radius: 50%;
-  background: #ffd0a0;
-}
-.callConnection[data-connected="true"]::before { background: #83d9a4; }
 .callConnection time { font-variant-numeric: tabular-nums; color: #bfcddf; }
 
 .activeCallContent {
@@ -236,7 +224,6 @@
   font-size: .75rem;
 }
 .previewLabel { top: 10px; left: 10px; }
-.previewLabel[data-sharing="true"] { background: #175039; }
 .auditWeight { right: 10px; top: 10px; }
 .auditWeight output { display: block; font-size: clamp(.95rem, 2vw, 1.35rem); font-weight: 700; font-variant-numeric: tabular-nums; }
 .auditWeight span, .callParticipant div span { display: block; color: #c2cfdf; }
@@ -255,7 +242,6 @@
 }
 .callParticipant[data-speaking="true"] .callAvatar { outline: 2px solid #83d9a4; }
 .auditActivity { bottom: 10px; right: 10px; max-width: 34%; overflow-wrap: anywhere; }
-.callReconnect { position: absolute; inset: 0; display: grid; place-items: center; background: #090e15b0; font-size: 1.15rem; }
 .activeCallFooter {
   display: grid;
   justify-items: center;

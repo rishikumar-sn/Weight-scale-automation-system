@@ -391,49 +391,101 @@
     "bytes": 2754,
     "sha256": "dfa96e2180aa68231fa713f7b6958302cd15d272bc068a3702b322a4dde67613"
   },
-  "WEIGHT-INTEGRATION-APP/frontend/dist/assets/index-CtASqtNv.css": {
-    "bytes": 31943,
-    "sha256": "1417c227b19d103b96bf85e182f54dfaa5e14b6b6a349840ec5d3be867728812"
+  "WEIGHT-INTEGRATION-APP/frontend/dist/assets/LiveCalling-CKNHEKn-.js": {
+    "bytes": 610255,
+    "sha256": "c66791cfd4a171050d6804d0b9e1b37e102a7c7322dc820b848d9dd4782f9195"
   },
-  "WEIGHT-INTEGRATION-APP/frontend/dist/assets/index-tmScbZiJ.js": {
-    "bytes": 257504,
-    "sha256": "55fb3e884b72a8ebf2218342963b06e3996fbdb6e838ab0326d69cc95e7d7a79"
+  "WEIGHT-INTEGRATION-APP/frontend/dist/assets/LiveCalling-bmdvGPAb.css": {
+    "bytes": 9185,
+    "sha256": "97e1190d54a728d57bea6b34c1d99dd9096006def839d41d838e8a014d352b68"
+  },
+  "WEIGHT-INTEGRATION-APP/frontend/dist/assets/index-CS8joXtT.css": {
+    "bytes": 32225,
+    "sha256": "69d3a4f48206590a830d30d5d87eb911e8c480488afec4e808d32816770064c8"
+  },
+  "WEIGHT-INTEGRATION-APP/frontend/dist/assets/index-D48SGuG9.js": {
+    "bytes": 265444,
+    "sha256": "d539242af3d20d33a95f97e2e82cc9ba5d7569f49348da39a268ec1027f9f953"
   },
   "WEIGHT-INTEGRATION-APP/frontend/dist/index.html": {
     "bytes": 453,
-    "sha256": "be182d2ac5cc0af3469a00739e7c2cf8a9d8d9125cc5d3635161de6f11bf7a08"
+    "sha256": "ed9bb6a8a4a8f2ed599d88b9027f0b772552eeb25e443c6c0976d663724cb542"
   },
   "WEIGHT-INTEGRATION-APP/frontend/index.html": {
     "bytes": 355,
     "sha256": "7c8d22d43b45dc947b65092f450070375cede9a9ab0b1aacd4d5fe276deb7a9d"
   },
   "WEIGHT-INTEGRATION-APP/frontend/package-lock.json": {
-    "bytes": 39695,
-    "sha256": "5db6693e86d9b442299253d0a73a9ad7f1db59b1fafd43fe046fdb906d24b231"
+    "bytes": 45755,
+    "sha256": "9c46bafbc23e2bb27e2871291f714ea1059c78d6ef652167433e1fde26dd7b03"
   },
   "WEIGHT-INTEGRATION-APP/frontend/package.json": {
-    "bytes": 488,
-    "sha256": "5914b9f7d83b76e77b834bef85cbb960d2d34e118b5a03a88cee5e860d1adda5"
+    "bytes": 520,
+    "sha256": "b9dfbd154a5c04c5bf010a11809ae5e649483029adc9528588d4ab1a9a455d06"
   },
   "WEIGHT-INTEGRATION-APP/frontend/src/App.tsx": {
-    "bytes": 93815,
-    "sha256": "a2e22b16f470675344672d209c16f09ab06cc0ba4d761cd654f977b3f566beba"
+    "bytes": 98653,
+    "sha256": "8c409eba217f10e5253855a82729a55887560e144e120e7692bb15decb726ebc"
+  },
+  "WEIGHT-INTEGRATION-APP/frontend/src/CallAudioSettings.tsx": {
+    "bytes": 6655,
+    "sha256": "0cc48b3f34bcccc9b718d58f70b6991d7ebae30710d8215e567ec27e8a6e0297"
+  },
+  "WEIGHT-INTEGRATION-APP/frontend/src/CallAudit.tsx": {
+    "bytes": 3918,
+    "sha256": "b09c484a1aaac897bcc2f86604a3d5056bfa42be85cec0973a4812ef207f8369"
+  },
+  "WEIGHT-INTEGRATION-APP/frontend/src/CallControls.tsx": {
+    "bytes": 550,
+    "sha256": "aed923d35cef05bce07eb5a9306e5b137596342a28219ba28afdd3393d719632"
+  },
+  "WEIGHT-INTEGRATION-APP/frontend/src/LiveCalling.tsx": {
+    "bytes": 30492,
+    "sha256": "acbadc38b17a733fdc34198390bc9db9b4b53b7f82c8a03525f5a210a39646b0"
+  },
+  "WEIGHT-INTEGRATION-APP/frontend/src/UiControls.tsx": {
+    "bytes": 3199,
+    "sha256": "9f4c8ca1aed6332eeaf53333b94e83c5ed070009436e98959973b472540a6539"
+  },
+  "WEIGHT-INTEGRATION-APP/frontend/src/auditInstructions.json": {
+    "bytes": 7925,
+    "sha256": "adfab69ab4b766677955b18fc620e078059472f5120449d59a6473d96d12ae4d"
+  },
+  "WEIGHT-INTEGRATION-APP/frontend/src/callAudio.ts": {
+    "bytes": 11328,
+    "sha256": "00df7288b68a52b15c35992bfd91cb6c9cf019108434d71cca16f03c0369e15e"
+  },
+  "WEIGHT-INTEGRATION-APP/frontend/src/callNavigation.tsx": {
+    "bytes": 1218,
+    "sha256": "4a2cbf4a019d563189b01bc932ecc95e07694f6177371bb110164fd94adc6595"
+  },
+  "WEIGHT-INTEGRATION-APP/frontend/src/liveCalling.css": {
+    "bytes": 10964,
+    "sha256": "5b052961bc7e8ffc4ef507f03b18dd53929af3a53c53c3b4554b750e480d96c8"
   },
   "WEIGHT-INTEGRATION-APP/frontend/src/main.tsx": {
     "bytes": 368,
     "sha256": "011818b8395670b1ac24832c296d131336b95df7f26e3708d1f8791459ab7845"
+  },
+  "WEIGHT-INTEGRATION-APP/frontend/src/remote-audit-inbox.d.ts": {
+    "bytes": 296,
+    "sha256": "38daf2a90f6958bf9fcdfa9835717917af08f64f7641598dbd872f87af565c74"
+  },
+  "WEIGHT-INTEGRATION-APP/frontend/src/remote-audit-inbox.js": {
+    "bytes": 2324,
+    "sha256": "e36989e408e6311b7d19f6550607ea6a49abbdd5199216785f59a716df3715f2"
   },
   "WEIGHT-INTEGRATION-APP/frontend/src/scaleCapture.ts": {
     "bytes": 698,
     "sha256": "059b376010eb5952a2cdde1a5d025b1776d2f51ae9c1d0121bdfe8538247f3eb"
   },
   "WEIGHT-INTEGRATION-APP/frontend/src/sessionHistory.tsx": {
-    "bytes": 15647,
-    "sha256": "f3fac0984b2847b17d6094415a80fd0bb9c9fe6c3e3fdfae47997f21ebc6375a"
+    "bytes": 16982,
+    "sha256": "77be122371be3c06f5beba2667c3fd9855c3bfa4a82099143ce1d51d3e78c6e5"
   },
   "WEIGHT-INTEGRATION-APP/frontend/src/styles.css": {
-    "bytes": 37292,
-    "sha256": "e5a328011f5e4a8fe3c8a4b64c0c309764393dbc0a6b446861a4fcdb8d5eb568"
+    "bytes": 37646,
+    "sha256": "40b277b8e2926b9e761c5f9fd082ce9b1bd7ba5d879f629dbd44b5dba0ff2214"
   },
   "WEIGHT-INTEGRATION-APP/frontend/src/vite-env.d.ts": {
     "bytes": 38,

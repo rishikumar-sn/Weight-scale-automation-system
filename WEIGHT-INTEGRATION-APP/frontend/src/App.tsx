@@ -1,4 +1,6 @@
 import { useCallingNavigation } from "./callNavigation";
+import { Icon, IconButton, IconLink, StatusLabel } from "./UiControls";
+import type { StatusTone } from "./UiControls";
 import { scaleCaptureAction } from "./scaleCapture";
 import { CaptureTime, PdfActions, SessionHistory, SessionProgress, SessionResults, requestJson } from "./sessionHistory";
 import type { SessionDetail, SessionRow, TareMode } from "./sessionHistory";
@@ -38,20 +40,10 @@ const FLICKER_METHODS = [
   ["temporal_average", "Legacy temporal filter", "Use the station’s saved averaging and brightness correction configuration."],
 ];
 
-function Icon({ name }: { name: "settings" | "reconnect" | "close" }) {
-  return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    {name === "reconnect" ? <><path d="M20 7v5h-5"/><path d="M19.1 16a8 8 0 1 1 .4-8L20 12"/></> : name === "close" ? <path d="m6 6 12 12M18 6 6 18"/> : <><path d="m9.5 3-.6 2.4-2 .9-2.2-.7-2 3.4 1.7 1.8v2.4L2.7 15l2 3.4 2.2-.7 2 .9.6 2.4h4.9l.6-2.4 2-.9 2.2.7 2-3.4-1.7-1.8v-2.4l1.7-1.8-2-3.4-2.2.7-2-.9-.6-2.4z"/><circle cx="12" cy="12" r="3"/></>}
-  </svg>;
-}
-
 const COMBINED_NECK_LABEL = "Chain / Necklace";
 const NECK_JEWELLERY_NOTE = "This jewellery type may include necklace, haram, kasu mala, dollar chain, mangalsutra, pendant chain, and similar neck jewellery.";
 const EAR_NOSE_LABEL = "Earrings / Nosepin";
 const EAR_NOSE_NOTE = "Usually earrings; this category may also include a nosepin or nose ornament.";
-
-function StatusDot({ ok }: { ok: boolean }) {
-  return <span className={`statusDot ${ok ? "ok" : "bad"}`} />;
-}
 
 function ResultImage({ src, alt, label }: { src?: string | null; alt: string; label?: string }) {
   if (!src) return null;
@@ -70,7 +62,7 @@ function CaptureSummary({ identity, assignment, status, statusTone, session, gro
   identity: string;
   assignment?: string;
   status: string;
-  statusTone?: "success" | "warning";
+  statusTone?: StatusTone;
   session?: SessionDetail;
   groupStatus?: string;
   action?: ReactNode;
@@ -88,7 +80,7 @@ function CaptureSummary({ identity, assignment, status, statusTone, session, gro
       </div>
       <dl className="captureStatuses" aria-live="polite">
         {assignment && <div><dt>Loan assignment</dt><dd>{assignment}</dd></div>}
-        <div><dt>Capture status</dt><dd data-tone={statusTone}>{status}</dd></div>
+        <div><dt className="srOnly">Capture status</dt><dd><StatusLabel tone={statusTone}>{status}</StatusLabel></dd></div>
       </dl>
       {session && (
         <div className="captureProgress">
@@ -126,6 +118,7 @@ export default function App() {
   const [labels, setLabels] = useState<string[]>([]);
   const [active, setActive] = useState<CaptureState | null>(null);
   const [busy, setBusy] = useState(false);
+  const [failedCaptureSession, setFailedCaptureSession] = useState<number | null>(null);
   const [capturePending, setCapturePending] = useState(false);
   const [capturePreview, setCapturePreview] = useState<string | null>(null);
   const [shuttingDown, setShuttingDown] = useState(false);
@@ -284,6 +277,7 @@ export default function App() {
       if (restarted) {
         scaleEventRef.current = null;
         setActive(null);
+        setFailedCaptureSession(null);
         setCapturePending(false);
         setCapturePreview(null);
         setItemCorrections({});
@@ -599,6 +593,7 @@ export default function App() {
 
   function backToSessions() {
     void stopRecordingSession();
+    setFailedCaptureSession(null);
     setFinishRequested(false);
     setSession(null);
     setSessionInput("");
@@ -714,9 +709,11 @@ export default function App() {
   async function capture(reusePreview = false, readingId?: number, savePreviousCorrections = false) {
     if (!session || session.jewellery_completed_at || finishRequested || !checkCaptureUnit()) return;
     if (!reusePreview) showCapturePreview();
+    setFailedCaptureSession(null);
     setBusy(true);
     setError("");
     setMessage("Capturing jewellery and weight...");
+    let photoReceived = false;
     try {
       const params = new URLSearchParams({ session_ref: String(session.id) });
       if (readingId !== undefined) params.set("reading_id", String(readingId));
@@ -725,6 +722,7 @@ export default function App() {
       }
       if (active && ["captured", "awaiting_confirmation"].includes(active.status)) params.set("replaces", active.id);
       const captured = await requestJson(`/api/captures?${params}`, { method: "POST" });
+      photoReceived = true;
       setActive(captured);
       setItemCorrections({});
       // Claim the frozen event before saving corrections, which can take longer
@@ -738,6 +736,7 @@ export default function App() {
       await reviewCapture(captured);
     } catch (reason: any) {
       setError(reason.message);
+      if (!photoReceived) setFailedCaptureSession(session.id);
       setMessage("Please recapture after placing gold jewellery on the testbed and removing foreign objects.");
     } finally {
       setCapturePending(false);
@@ -1125,15 +1124,25 @@ export default function App() {
   const captureDeviceStatus = !cameraReady ? "Waiting for camera"
     : !live.scale?.connected ? "Waiting for scale"
     : scaleButtonCapture ? "Use scale button" : "Ready to capture";
+  const captureFailed = stage === "capture" && session?.id === failedCaptureSession;
   const jewelleryStatus = session?.jewellery_completed_at ? "Capture complete"
     : finishRequested ? "Finishing jewellery"
     : stage === "preparing" ? "Checking photo"
-    : stage === "rejected" ? "Recapture required"
+    : stage === "rejected" || captureFailed ? "Recapture required"
     : stage === "confirm" ? groupReview ? "Review group photo" : `Review J${nextJewel}`
     : session?.failed_captures.length || tooManyIndividuals ? "Captures need attention"
     : canFinish ? "Ready to finish"
     : captureDeviceStatus;
   const tareLabel = tareMode === "release" ? "Release" : "Pledge";
+  const needsRecapture = stage === "rejected" || captureFailed || (
+    stage === "confirm" && !canConfirmItems && active?.status !== "captured"
+  );
+  const captureTone: StatusTone = needsRecapture || session?.failed_captures.length || tooManyIndividuals ? "danger"
+    : stage === "preparing" || finishRequested ? "working"
+    : session?.jewellery_completed_at || (cameraReady && live.scale?.connected) ? "success" : "warning";
+  const recaptureLabel = scaleButtonCapture ? "Press the scale button in grams to recapture" : "Recapture image";
+  const cameraStatus = live.camera?.anti_flicker?.status === "UNAVAILABLE" ? "Filter unavailable"
+    : cameraAdapting ? "Adjusting lighting…" : cameraReady ? "Camera ready" : "Camera unavailable";
   const tareAccepted = Boolean(tareCapture?.packet_number);
   const tareStatus = busy ? tareAccepted ? "Confirming upload…" : "Checking packet…"
     : tareAccepted ? `${tareLabel} tare captured`
@@ -1159,22 +1168,16 @@ export default function App() {
           <img src="/brand/company" alt="EMBSYS" className="companyLogo" />
           <div className="brandDivider" />
           <div>
-            <h1>Jewellery Capture</h1>
-            <p>Weight and jewellery details</p>
+            <h1>{document.title}</h1>
           </div>
         </div>
         <div className="topbarActions">
           {calling.button}
-          <a className="headerLink" href="/reports" target="_blank" rel="noreferrer">Reports</a>
-          <button
-            className="shutdownButton"
-            onClick={shutdownBackend}
-            disabled={shuttingDown || busy || hasBackgroundJobs}
-            title={hasBackgroundJobs ? "Wait for the current analysis to finish" : "Safely stop the backend"}
-          >
-            {shuttingDown ? "Shutting down..." : "Shut down"}
-          </button>
-
+          <IconLink name="reports" label="Reports" title="Open reports in a new tab" className="topbarTool" href="/reports" target="_blank" rel="noreferrer" />
+          <IconButton name="power" className="topbarTool shutdownTool"
+            label={shuttingDown ? "Shutting down" : "Shut down"}
+            title={busy || hasBackgroundJobs ? "Wait for the current capture or analysis to finish" : "Safely shut down the station"}
+            onClick={shutdownBackend} disabled={shuttingDown || busy || hasBackgroundJobs} />
         </div>
       </header>
 
@@ -1182,10 +1185,15 @@ export default function App() {
       <main inert={calling.incoming || undefined} style={calling.open ? { display: "none" } : undefined} className={`workspace ${setupOpen ? "setupWorkspace" : ""} ${session?.jewellery_completed_at && captureTab === "jewellery" ? "resultsWorkspace" : ""}`}>
         <section className="cameraCard">
           <div className="cameraHeader">
-            <div className="cameraTelemetry"><StatusDot ok={Boolean(live.camera?.connected)} /><span>{live.camera?.connected ? "LIVE" : "OFFLINE"}</span><span className="fpsLabel">FPS <strong>{live.camera?.stream_fps > 0 ? live.camera.stream_fps.toFixed(1) : "—"}</strong></span></div>
+            <div className="cameraTelemetry">
+              <StatusLabel tone={live.camera?.connected ? "success" : "danger"} title="Camera stream">
+                {live.camera?.connected ? "Live" : "Offline"}
+              </StatusLabel>
+              <span className="fpsLabel" title="Frames per second">FPS <strong>{live.camera?.stream_fps > 0 ? live.camera.stream_fps.toFixed(1) : "—"}</strong></span>
+            </div>
             <div className="cameraHeaderActions">
-              <button className={`iconButton ${cameraReconnecting ? "isSpinning" : ""}`} title="Reconnect camera" aria-label="Reconnect camera" onClick={reconnectCamera} disabled={cameraReconnecting || settingsSaving}><Icon name="reconnect" /></button>
-              <button ref={settingsButtonRef} className={`iconButton ${setupOpen ? "selected" : ""}`} title="Settings" aria-label="Settings" aria-expanded={setupOpen} aria-controls="station-settings" onClick={toggleSettings}><Icon name="settings" /></button>
+              <IconButton name="reconnect" className={cameraReconnecting ? "isSpinning" : ""} label="Reconnect camera" onClick={reconnectCamera} disabled={cameraReconnecting || settingsSaving} />
+              <IconButton name="gear" ref={settingsButtonRef} className={setupOpen ? "selected" : ""} label="Settings" aria-expanded={setupOpen} aria-controls={setupOpen ? "station-settings" : undefined} onClick={toggleSettings} />
             </div>
           </div>
           <div
@@ -1229,11 +1237,7 @@ export default function App() {
             </div>
             {!cameraReady && !cameraAdapting && (
               <div className="cameraUnavailable" role="status">
-                <strong>Camera unavailable</strong>
-                <span>Waiting for automatic reconnection</span>
-                <button className="secondary" onClick={reconnectCamera} disabled={cameraReconnecting}>
-                  {cameraReconnecting ? "Reconnecting..." : "Reconnect now"}
-                </button>
+                <StatusLabel tone="warning">{cameraReconnecting ? "Reconnecting camera…" : "Waiting for camera"}</StatusLabel>
               </div>
             )}
           </div>
@@ -1241,26 +1245,31 @@ export default function App() {
         </section>
 
         <aside className="controlCard">
-          <div className="deviceStrip">
-            <span><StatusDot ok={cameraReady} />{live.camera?.anti_flicker?.status === "UNAVAILABLE" ? "Method unavailable" : cameraAdapting ? "Adjusting lighting..." : cameraReady ? "Camera ready" : "Camera unavailable"}</span>
-            <span title={live.scale?.error || live.scale?.port || ""}><StatusDot ok={Boolean(live.scale?.connected)} />{live.scale?.connected ? "Scale connected" : live.scale?.status || "Scale reconnecting"}</span>
+          <div className="deviceStrip" aria-label="Device status">
+            <StatusLabel tone={cameraAdapting ? "working" : cameraReady && live.camera?.anti_flicker?.status !== "UNAVAILABLE" ? "success" : "warning"}>{cameraStatus}</StatusLabel>
+            <StatusLabel tone={live.scale?.connected ? "success" : "warning"} title={live.scale?.error || live.scale?.port}>
+              {live.scale?.connected ? "Scale connected" : live.scale?.status || "Scale reconnecting"}
+            </StatusLabel>
           </div>
 
           {setupOpen && <section id="station-settings" className="settingsPanel" aria-label="Station settings">
-            <div className="settingsHeading"><div><span className="eyebrow">Station preferences</span><h2>Settings</h2></div><button ref={closeSettingsRef} className="iconButton" onClick={() => { toggleSettings(); settingsButtonRef.current?.focus(); }} aria-label="Close settings" title="Close settings"><Icon name="close" /></button></div>
+            <div className="settingsHeading">
+              <h2>Settings</h2>
+              <IconButton name="close" label="Close settings" ref={closeSettingsRef} onClick={() => { toggleSettings(); settingsButtonRef.current?.focus(); }} />
+            </div>
             <div className="settingsLayout">
               <nav className="settingsNav" aria-label="Settings categories">
-                <button aria-current={settingsSection === "los" ? "page" : undefined} onClick={() => { setSettingsSection("los"); setDrawingTarget(null); setSettingsNotice(""); }}>LOS station</button>
-                <button aria-current={settingsSection === "flicker" ? "page" : undefined} onClick={() => { setSettingsSection("flicker"); setDrawingTarget(null); setSettingsNotice(""); }}>Camera flicker</button>
-                <button aria-current={settingsSection === "areas" ? "page" : undefined} onClick={() => { setSettingsSection("areas"); setSettingsNotice(""); }}>Testbed guide area</button>
-                <button aria-current={settingsSection === "rotation" ? "page" : undefined} onClick={() => { setSettingsSection("rotation"); setDrawingTarget(null); dragRef.current = null; setSettingsNotice(""); }}>Camera rotation</button>
-                <button aria-current={settingsSection === "scale" ? "page" : undefined} onClick={() => { setSettingsSection("scale"); setDrawingTarget(null); dragRef.current = null; setSettingsNotice(""); }}>Weight scale</button>
-                <button aria-current={settingsSection === "packet" ? "page" : undefined} onClick={() => { setSettingsSection("packet"); setDrawingTarget(null); dragRef.current = null; setSettingsNotice(""); }}>Packet scanner</button>
-                <button aria-current={settingsSection === "recording" ? "page" : undefined} onClick={() => { setSettingsSection("recording"); setDrawingTarget(null); setSettingsNotice(""); }}>Capture video</button>
-                <button aria-current={settingsSection === "stones" ? "page" : undefined} onClick={() => { setSettingsSection("stones"); setDrawingTarget(null); dragRef.current = null; setSettingsNotice(""); }}>Stone analysis</button>
-                <button aria-current={settingsSection === "models" ? "page" : undefined} onClick={() => { setSettingsSection("models"); setDrawingTarget(null); dragRef.current = null; setSettingsNotice(""); }}>Models</button>
+                <button title="View LOS station settings" aria-current={settingsSection === "los" ? "page" : undefined} onClick={() => { setSettingsSection("los"); setDrawingTarget(null); setSettingsNotice(""); }}>LOS station</button>
+                <button title="Adjust camera flicker compensation" aria-current={settingsSection === "flicker" ? "page" : undefined} onClick={() => { setSettingsSection("flicker"); setDrawingTarget(null); setSettingsNotice(""); }}>Camera flicker</button>
+                <button title="Set the testbed, marker and lighting guide areas" aria-current={settingsSection === "areas" ? "page" : undefined} onClick={() => { setSettingsSection("areas"); setSettingsNotice(""); }}>Testbed guide area</button>
+                <button title="Set the live camera orientation" aria-current={settingsSection === "rotation" ? "page" : undefined} onClick={() => { setSettingsSection("rotation"); setDrawingTarget(null); dragRef.current = null; setSettingsNotice(""); }}>Camera rotation</button>
+                <button title="Select the connected weight scale" aria-current={settingsSection === "scale" ? "page" : undefined} onClick={() => { setSettingsSection("scale"); setDrawingTarget(null); dragRef.current = null; setSettingsNotice(""); }}>Weight scale</button>
+                <button title="Select the packet scanner model" aria-current={settingsSection === "packet" ? "page" : undefined} onClick={() => { setSettingsSection("packet"); setDrawingTarget(null); dragRef.current = null; setSettingsNotice(""); }}>Packet scanner</button>
+                <button title="Set capture video recording preferences" aria-current={settingsSection === "recording" ? "page" : undefined} onClick={() => { setSettingsSection("recording"); setDrawingTarget(null); setSettingsNotice(""); }}>Capture video</button>
+                <button title="Configure stone analysis" aria-current={settingsSection === "stones" ? "page" : undefined} onClick={() => { setSettingsSection("stones"); setDrawingTarget(null); dragRef.current = null; setSettingsNotice(""); }}>Stone analysis</button>
+                <button title="Configure capture validation models" aria-current={settingsSection === "models" ? "page" : undefined} onClick={() => { setSettingsSection("models"); setDrawingTarget(null); dragRef.current = null; setSettingsNotice(""); }}>Models</button>
               </nav>
-              <div className="settingsContent">
+              <div className="settingsContent" key={settingsSection} tabIndex={0} role="region" aria-label="Settings options">
                 {!settings ? <p role="status">Loading settings…</p> : settingsSection === "los" ? <>
                   <h3>LOS station</h3>
                   <div className="filterStatus" role="status">
@@ -1279,7 +1288,7 @@ export default function App() {
                     {live.camera?.anti_flicker?.target_frames > 1 && <span>{live.camera.anti_flicker.averaged_frames} / {live.camera.anti_flicker.target_frames} frames · keep jewellery still</span>}
                     {(live.camera?.anti_flicker?.detail || live.camera?.anti_flicker?.adaptive?.error || live.camera?.error) && <span className="errorText">{live.camera.anti_flicker?.detail || live.camera.anti_flicker?.adaptive?.error || live.camera.error}</span>}
                   </div>
-                  <button className="primary" disabled={settingsSaving || (busy || hasBackgroundJobs)} onClick={saveFlicker}>{settingsSaving ? "Applying…" : "Apply method"}</button>
+                  <button className="primary" disabled={settingsSaving || (busy || hasBackgroundJobs)} title="Apply the selected flicker method" onClick={saveFlicker}>{settingsSaving ? "Applying…" : "Apply method"}</button>
                   {(busy || hasBackgroundJobs) && <p>Camera changes are available when the current capture finishes. Analysis continues while settings are open.</p>}
                 </> : settingsSection === "scale" ? <>
                   <h3>Weight scale</h3>
@@ -1294,7 +1303,7 @@ export default function App() {
                     ? <p>ACZET CG1003L uses 9600 baud and detects its USB port when you press the scale button. After applying, close settings and press the scale button to capture the selected jewellery or tare process. Keep the AprilTag visible for jewellery capture. Tare capture does not require an AprilTag. Capture works only in grams (g). For any other unit, change the weight scale mode to grams before pressing the scale button.</p>
                     : <p>ESSAE JX500 finds its USB port automatically, including when the port number changes. Its decoded USB output must be connected.</p>}
                   <div className="filterStatus" role="status"><strong>{live.scale?.status || "Waiting for scale"}</strong><span>{live.scale?.port || "Searching for USB scale"}</span>{live.scale?.error && <span>{live.scale.error}</span>}</div>
-                  <button className="primary" disabled={settingsSaving || busy || hasBackgroundJobs} onClick={saveScale}>{settingsSaving ? "Applying..." : "Apply scale"}</button>
+                  <button className="primary" disabled={settingsSaving || busy || hasBackgroundJobs} title="Apply the selected weight scale" onClick={saveScale}>{settingsSaving ? "Applying..." : "Apply scale"}</button>
                 </> : settingsSection === "packet" ? <>
                   <h3>Packet scanner</h3>
                   <label htmlFor="packet-model">Packet model</label>
@@ -1304,17 +1313,17 @@ export default function App() {
                     <option value="manapuram">Manapuram Packet</option>
                     <option value="fedbank">FED Bank packet</option>
                   </select>
-                  <button className="primary" disabled={settingsSaving || busy} onClick={savePacketModel}>{settingsSaving ? "Applying…" : "Apply packet model"}</button>
+                  <button className="primary" disabled={settingsSaving || busy} title="Apply the selected packet scanner" onClick={savePacketModel}>{settingsSaving ? "Applying…" : "Apply packet model"}</button>
                 </> : settingsSection === "recording" ? <>
                   <h3>Capture video</h3>
                   <label><input type="checkbox" checked={recordVideoDraft} disabled={settingsSaving} onChange={event => setRecordVideoDraft(event.target.checked)} /> Enable video recording</label>
                   <p>Recording is armed automatically when LOS assigns jewellery capture and for each subsequent jewel or group photo. A hand entry or weight change starts recording. Capture pauses recording during review; activity resumes it. One merged loan video and the updated report are uploaded to LOS separately.</p>
-                  <button className="primary" disabled={settingsSaving || busy} onClick={saveRecordingSettings}>{settingsSaving ? "Saving…" : "Save video settings"}</button>
+                  <button className="primary" disabled={settingsSaving || busy} title="Save capture video recording preferences" onClick={saveRecordingSettings}>{settingsSaving ? "Saving…" : "Save video settings"}</button>
                 </> : settingsSection === "stones" ? <>
                   <h3>Stone analysis</h3>
                   <label><input type="checkbox" checked={stoneWeightEnabled} disabled={settingsSaving} onChange={event => { setStoneWeightEnabled(event.target.checked); setSettingsNotice(""); }} /> Enable stone weight estimation</label>
                   <p>Show estimated stone and net weights for single-jewel captures. Applies to every weight scale. When disabled, only the captured scale weight is printed. Color, count and size analysis continues.</p>
-                  <button className="primary" disabled={settingsSaving || busy || hasBackgroundJobs} onClick={saveStoneAnalysis}>{settingsSaving ? "Saving..." : "Save stone analysis"}</button>
+                  <button className="primary" disabled={settingsSaving || busy || hasBackgroundJobs} title="Save stone analysis preferences" onClick={saveStoneAnalysis}>{settingsSaving ? "Saving..." : "Save stone analysis"}</button>
                 </> : settingsSection === "models" ? <>
                   <h3>Models</h3>
                   <p>Enable or disable capture checks, then apply. Changes take effect on the next capture across every scale. Captures already taken keep their saved settings; recapture to use your changes.</p>
@@ -1327,7 +1336,7 @@ export default function App() {
                     </div>)}
                   </div>
                   <p>Testbed detection, AprilTag calibration, jewellery type classification, bead detection and stone/dimension analysis continue as required by the workflow.</p>
-                  <button className="primary" disabled={settingsSaving} onClick={saveModels}>{settingsSaving ? "Applying..." : "Apply models"}</button>
+                  <button className="primary" disabled={settingsSaving} title="Apply the capture checks to future captures" onClick={saveModels}>{settingsSaving ? "Applying..." : "Apply models"}</button>
                 </> : settingsSection === "rotation" ? <>
                   <h3>Camera rotation</h3>
                   <p>Choose the camera orientation. Both options keep the full-resolution image at 1080 × 1920.</p>
@@ -1337,15 +1346,15 @@ export default function App() {
                     <option value={-90}>Turn left (−90°)</option>
                   </select>
                   <p className="methodDescription">Directions are relative to the camera's original image. Apply to update the live view and save this orientation for future sessions.</p>
-                  <button className="primary" disabled={settingsSaving || markerRefreshing || cameraReconnecting || busy || hasBackgroundJobs} onClick={saveRotation}>{settingsSaving ? "Applying…" : "Apply rotation"}</button>
+                  <button className="primary" disabled={settingsSaving || markerRefreshing || cameraReconnecting || busy || hasBackgroundJobs} title="Apply the selected camera rotation" onClick={saveRotation}>{settingsSaving ? "Applying…" : "Apply rotation"}</button>
                   {(busy || hasBackgroundJobs) && <p>Camera changes are available when the current capture finishes.</p>}
                 </> : <>
                   <h3>Testbed guide area</h3><p>The tray is detected automatically using its marker and fixture. Optionally draw a loose rectangle around the tray to help selection. It can be larger than the tray; parts of the tray may extend outside it. This guide never crops the capture and is visible only here.</p>
-                  <div className="areaOption"><strong>Optional testbed guide</strong><p>Capture works without a guide. The marker and tray geometry remain the main evidence.</p><button className="secondary" disabled={settingsSaving || !live.camera?.connected} aria-pressed={drawingTarget === "testbed_guide"} onClick={() => setDrawingTarget("testbed_guide")}>Draw guide area</button><button className="textButton" disabled={settingsSaving} onClick={() => { setDraftRois(current => ({ ...current, testbed_guide: null })); setDrawingTarget(null); }}>Clear guide</button></div>
-                  <div className="areaOption"><strong>Marker search area</strong><p>Include the entire AprilTag with a little space around it.</p><button className="secondary" disabled={settingsSaving || !live.camera?.connected} aria-pressed={drawingTarget === "apriltag"} onClick={() => setDrawingTarget("apriltag")}>Draw marker area</button><button className="textButton" disabled={markerRefreshing || !cameraReady || settingsSaving || busy || hasBackgroundJobs} onClick={async () => { const data = await refreshMarkerRoi(false); if (data) setDraftRois(current => ({ ...current, apriltag: data.roi })); }}>{markerRefreshing ? "Detecting…" : "Auto-detect and save marker"}</button></div>
-                  <div className="areaOption"><strong>Lighting metering area</strong><p>Used by adaptive shutter control. Leave empty to meter the centre of the image.</p><button className="secondary" disabled={settingsSaving || !live.camera?.connected} aria-pressed={drawingTarget === "processing"} onClick={() => setDrawingTarget("processing")}>Draw metering area</button><button className="textButton" disabled={settingsSaving} onClick={() => setDraftRois(current => ({ ...current, processing: null }))}>Use default area</button></div>
+                  <div className="areaOption"><strong>Optional testbed guide</strong><p>Capture works without a guide. The marker and tray geometry remain the main evidence.</p><button className="secondary" disabled={settingsSaving || !live.camera?.connected} title="Draw on the live camera to set the guide area" aria-pressed={drawingTarget === "testbed_guide"} onClick={() => setDrawingTarget("testbed_guide")}>Draw guide area</button><button className="textButton" title="Remove the optional guide rectangle" disabled={settingsSaving} onClick={() => { setDraftRois(current => ({ ...current, testbed_guide: null })); setDrawingTarget(null); }}>Clear guide</button></div>
+                  <div className="areaOption"><strong>Marker search area</strong><p>Include the entire AprilTag with a little space around it.</p><button className="secondary" disabled={settingsSaving || !live.camera?.connected} title="Draw on the live camera around the AprilTag" aria-pressed={drawingTarget === "apriltag"} onClick={() => setDrawingTarget("apriltag")}>Draw marker area</button><button className="textButton" title="Locate the AprilTag and save its area" disabled={markerRefreshing || !cameraReady || settingsSaving || busy || hasBackgroundJobs} onClick={async () => { const data = await refreshMarkerRoi(false); if (data) setDraftRois(current => ({ ...current, apriltag: data.roi })); }}>{markerRefreshing ? "Detecting…" : "Auto-detect and save marker"}</button></div>
+                  <div className="areaOption"><strong>Lighting metering area</strong><p>Used by adaptive shutter control. Leave empty to meter the centre of the image.</p><button className="secondary" disabled={settingsSaving || !live.camera?.connected} title="Draw on the live camera to set the lighting metering area" aria-pressed={drawingTarget === "processing"} onClick={() => setDrawingTarget("processing")}>Draw metering area</button><button className="textButton" title="Use the centre of the image for lighting metering" disabled={settingsSaving} onClick={() => setDraftRois(current => ({ ...current, processing: null }))}>Use default area</button></div>
                   {drawingTarget && <p className="drawingHint" role="status">Drag on the live camera to draw the {drawingTarget === "apriltag" ? "marker search" : drawingTarget === "testbed_guide" ? "testbed guide" : "lighting metering"} area. Then save your areas.</p>}
-                  <button className="primary" disabled={settingsSaving || busy || hasBackgroundJobs} onClick={saveAreas}>{settingsSaving ? "Saving…" : "Save camera areas"}</button>
+                  <button className="primary" disabled={settingsSaving || busy || hasBackgroundJobs} title="Save the guide, marker and lighting areas" onClick={saveAreas}>{settingsSaving ? "Saving…" : "Save camera areas"}</button>
                 </>}
                 {settingsNotice && <p className="settingsNotice" role="status">{settingsNotice}</p>}
               </div>
@@ -1366,6 +1375,7 @@ export default function App() {
             <button
               role="tab"
               aria-selected={captureTab === "jewellery"}
+              title="Open jewellery session capture"
               className={captureTab === "jewellery" ? "selected" : ""}
               onClick={() => changeTab("jewellery")}
               disabled={busy}
@@ -1373,6 +1383,7 @@ export default function App() {
             <button
               role="tab"
               aria-selected={captureTab === "tare"}
+              title="Open packet tare capture"
               className={captureTab === "tare" ? "selected" : ""}
               onClick={() => changeTab("tare")}
               disabled={busy}
@@ -1393,7 +1404,7 @@ export default function App() {
                     <input type="number" min={1} max={999} step={1} required value={sessionCountInput}
                       onChange={event => setSessionCountInput(event.target.value)} />
                   </label>
-                  <button type="submit" className="primary" disabled={busy || !sessionInput.trim() || !validSessionCount}>Open session</button>
+                  <button type="submit" className="primary" title="Start or resume the entered session" disabled={busy || !sessionInput.trim() || !validSessionCount}>Open session</button>
                 </form>
               </>
             )}
@@ -1404,12 +1415,11 @@ export default function App() {
                   identity={losLoanId ? `Loan ${losLoanId}` : `Session ${session.session_id}`}
                   assignment={standalone ? undefined : losAssignment}
                   status={jewelleryStatus}
+                  statusTone={captureTone}
                   session={session}
                   groupStatus={groupCaptured ? "Group photo saved" : groupReady ? (standalone ? "Group photo available" : "Group photo required") : targetCount != null ? "Group photo pending" : undefined}
                   action={standalone && (
-                    <button type="button" className="secondary sessionBackButton" onClick={backToSessions} disabled={busy}>
-                      <span aria-hidden="true">←</span> Sessions
-                    </button>
+                    <IconButton name="back" label="Back to sessions" className="secondaryTool" onClick={backToSessions} disabled={busy} />
                   )}
                 />
                 {session.jewellery_completed_at && <SessionResults session={session} />}
@@ -1430,16 +1440,30 @@ export default function App() {
                 </div>
                 {tooManyIndividuals && <p role="alert">Remove extra individual captures before continuing.</p>}
                 <div className="stationCaptureActions">
-                  <button className={canFinish ? "secondary" : "primary"} onClick={() => capture()} disabled={scaleButtonCapture || busy || tooManyIndividuals || !cameraReady || !live.scale?.connected}>
-                    {busy ? "Please wait…" : scaleButtonCapture ? "Press scale button to capture" : groupReady ? groupCaptured ? "Capture another group photo" : "Capture group photo" : `Capture J${nextJewel}`}
-                  </button>
+                  {captureFailed ? <>
+                    <IconButton name="reconnect" label={recaptureLabel} className="secondaryTool needsAttention"
+                      onClick={() => capture()} disabled={scaleButtonCapture || busy || tooManyIndividuals || !cameraReady || !live.scale?.connected} />
+                    {scaleButtonCapture && <span className="actionHint">Use the scale button to recapture</span>}
+                  </> : scaleButtonCapture ? (
+                    <span className="actionHint"><StatusLabel tone={busy ? "working" : "neutral"}>
+                      {busy ? "Please wait…" : "Use the scale button to capture"}
+                    </StatusLabel></span>
+                  ) : (
+                    <button className={canFinish ? "secondary" : "primary"}
+                      title={groupReady ? "Capture the jewellery group photo" : `Capture jewel J${nextJewel}`}
+                      onClick={() => capture()} disabled={busy || tooManyIndividuals || !cameraReady || !live.scale?.connected}>
+                      <Icon name="capture" />
+                      {busy ? "Please wait…" : groupReady ? groupCaptured ? "Capture another group photo" : "Capture group photo" : `Capture J${nextJewel}`}
+                    </button>
+                  )}
                   {canFinish && (
-                    <button className="primary" disabled={busy} onClick={finishSession}>Finish Jewellery</button>
+                    <button className="primary" disabled={busy} title="Finish jewellery capture and prepare the report" onClick={finishSession}>Finish Jewellery</button>
                   )}
                 </div>
-                {recordingSession?.recording && <p role="status">{recordingSession.recording_trigger === "weight"
-                  ? "Recording video. Started by weight change."
-                  : recordingSession.recording_trigger === "hand" ? "Recording video. Started by hand detection." : "Recording video."}</p>}
+                {recordingSession?.recording && <p className="captureMeta" role="status">
+                  <StatusLabel tone="danger" title={recordingSession.recording_trigger === "weight" ? "Started by weight change"
+                    : recordingSession.recording_trigger === "hand" ? "Started by hand detection" : undefined}>Recording video</StatusLabel>
+                </p>}
                 {!groupReady && !rois.apriltag && <p className="captureTip">Keep the AprilTag visible.</p>}
               </section>
             )}
@@ -1448,9 +1472,7 @@ export default function App() {
               <div className="capturePendingView" aria-busy="true">
                 <div className="captureLoadingStatus" role="status">
                   <span className="captureSpinner" aria-hidden="true" />
-                  <div>
-                    <h2>Preparing your photo</h2>
-                  </div>
+                  <span>Checking photo…</span>
                 </div>
                 <div className="captureLoadingTrack" aria-hidden="true"><span /></div>
                 {capturePreview ? (
@@ -1472,13 +1494,13 @@ export default function App() {
                   </p>
                 ))}
                 <div className="stationCaptureActions">
-                  <button className="primary" onClick={recapture} disabled={busy || !cameraReady || !live.scale?.connected}>
-                    {busy ? "Please wait…" : scaleButtonCapture ? "Press scale button to recapture" : "Recapture image"}
-                  </button>
-                  {canFinish && <button className="secondary" disabled={busy} onClick={finishSession}>Finish Jewellery</button>}
+                  <IconButton name="reconnect" label={recaptureLabel} className="secondaryTool needsAttention"
+                    onClick={recapture} disabled={busy || !cameraReady || !live.scale?.connected} />
+                  {scaleButtonCapture && <span className="actionHint">Use the scale button to recapture</span>}
+                  {canFinish && <button className="secondary" disabled={busy} title="Finish jewellery capture and prepare the report" onClick={finishSession}>Finish Jewellery</button>}
                 </div>
                 <ResultImage src={media.evidence} alt="Capture requiring recapture" label="Captured evidence" />
-                {media.video && <a href={media.video} target="_blank" rel="noreferrer">Watch capture video</a>}
+                {media.video && <IconLink name="play" label="Watch capture video" className="secondaryTool" href={media.video} target="_blank" rel="noreferrer" />}
               </div>
             )}
 
@@ -1486,7 +1508,11 @@ export default function App() {
               <div className="confirmationView">
                 <h2>{groupReview ? "Review group photo" : `Review jewel J${nextJewel}`}</h2>
                 <p className="reviewWeight">Captured weight <strong>{active?.weight_g != null ? `${active.weight_g.toFixed(weightPrecision)} g` : "Unavailable"}</strong></p>
-                {recordingSession?.capture_id === active?.id && <p role="status">{recordingSession.recording_error || (recordingSession.recording ? "Video recording in progress" : "Video evidence is ready for confirmation")}</p>}
+                {recordingSession?.capture_id === active?.id && <p className="captureMeta" role="status">
+                  <StatusLabel tone={recordingSession.recording_error || recordingSession.recording ? "danger" : "success"}>
+                    {recordingSession.recording_error || (recordingSession.recording ? "Recording video" : "Video ready")}
+                  </StatusLabel>
+                </p>}
                 <div className="confirmationContent">
                   <ResultImage src={media.evidence} alt="Captured jewellery" label="Captured evidence" />
                   <div className="confirmationPanel">
@@ -1532,22 +1558,19 @@ export default function App() {
                       </div>
                     )}
                     <div className="confirmationActions">
-                      <button
-                        className="secondary"
-                        onClick={recapture}
-                        disabled={busy || !cameraReady || !live.scale?.connected}
-                      >
-                        {busy ? "Please wait..." : scaleButtonCapture ? "Press scale button to recapture" : "Recapture image"}
-                      </button>
+                      <IconButton name="reconnect" label={recaptureLabel} className={`secondaryTool ${needsRecapture ? "needsAttention" : ""}`}
+                        onClick={recapture} disabled={busy || !cameraReady || !live.scale?.connected} />
+                      <IconButton name="trash" label="Discard current capture" className="secondaryTool" disabled={busy}
+                        onClick={() => active && removeCapture(active.id)} />
                       {!groupReview && active?.status === "captured" ? (
-                        <button className="primary" onClick={retryReview} disabled={busy}>Retry photo check</button>
+                        <button className="primary" title="Run the photo check again on this capture" onClick={retryReview} disabled={busy}>Retry photo check</button>
                       ) : (
-                        <button className="primary" onClick={confirmItems} disabled={busy || !canConfirmItems}>
-                          {groupReview ? "Save group photo" : "Confirm and continue"}
+                        <button className="primary confirmAction" title={groupReview ? "Save the group photo" : "Confirm this jewel and continue"} onClick={confirmItems} disabled={busy || !canConfirmItems}>
+                          <Icon name="check" />{groupReview ? "Save group photo" : "Confirm and continue"}
                         </button>
                       )}
                     </div>
-                    <button className="textButton discardCapture" disabled={busy} onClick={() => active && removeCapture(active.id)}>Discard current capture</button>
+                    {scaleButtonCapture && <p className="captureMeta">Use the scale button to recapture.</p>}
                   </div>
                 </div>
               </div>
@@ -1556,7 +1579,9 @@ export default function App() {
             {captureTab === "jewellery" && session && !session.jewellery_completed_at && (
               <div className="jewelleryHistory">
                 {hasBackgroundJobs && (
-                  <p role="status">{session.processing_count} {session.processing_count === 1 ? "capture" : "captures"} processing</p>
+                  <p className="captureMeta" role="status"><StatusLabel tone="working">
+                    {`${session.processing_count} ${session.processing_count === 1 ? "capture" : "captures"} processing`}
+                  </StatusLabel></p>
                 )}
                 <SessionProgress session={session} disabled={busy || reviewing || finishRequested} onRemove={removeCapture} />
               </div>
@@ -1566,8 +1591,8 @@ export default function App() {
               <>
                 {standalone && (
                   <div className="tareModeButtons tareModePicker" role="group" aria-label="Tare capture mode">
-                    <button className={tareMode === "pledge" ? "selected" : ""} disabled={busy} onClick={() => selectTareMode("pledge")}>Pledge tare</button>
-                    <button className={tareMode === "release" ? "selected" : ""} disabled={busy} onClick={() => selectTareMode("release")}>Release tare</button>
+                    <button className={tareMode === "pledge" ? "selected" : ""} disabled={busy} title="Capture a pledge packet tare" onClick={() => selectTareMode("pledge")}>Pledge tare</button>
+                    <button className={tareMode === "release" ? "selected" : ""} disabled={busy} title="Capture a release packet tare" onClick={() => selectTareMode("release")}>Release tare</button>
                   </div>
                 )}
                 {!tareSession ? (
@@ -1583,12 +1608,13 @@ export default function App() {
                       identity={losLoanId ? `Loan ${losLoanId}` : `Session ${tareSession.session_id}`}
                       assignment={assignedTare ? losAssignment : undefined}
                       status={tareStatus}
-                      statusTone={busy ? undefined : tareAccepted ? "success" : tareCapture ? "warning" : undefined}
+                      statusTone={busy ? "working" : tareAccepted ? "success" : tareCapture ? "danger"
+                        : cameraReady && live.scale?.connected ? "success" : "warning"}
                       action={standalone && (
-                        <button className="secondary sessionBackButton" disabled={busy} onClick={() => {
+                        <IconButton name="back" label="Back to tare sessions" className="secondaryTool" disabled={busy} onClick={() => {
                           void stopRecordingSession();
                           setTareSession(null); setTareCapture(null); setError(""); setMessage("");
-                        }}>Change session</button>
+                        }} />
                       )}
                     />
                     <section ref={tareCaptureCardRef} className="stationCaptureCard tareCaptureCard">
@@ -1608,25 +1634,37 @@ export default function App() {
                         </div>
                       </div>
                       {live.capture_session?.scope === tareSession.id && live.capture_session?.operation === tareMode &&
-                        live.capture_session?.recording && <p role="status">Recording tare video.</p>}
+                        live.capture_session?.recording && <p className="captureMeta" role="status"><StatusLabel tone="danger">Recording tare video</StatusLabel></p>}
                       {tareCapture && !tareAccepted && tareCapture.packet_verification && (
                         <p className="itemWarning tareScanWarning" role="alert">{tareCapture.packet_verification}</p>
                       )}
                       {!tareAccepted && (
                         <div className="stationCaptureActions">
-                          <button className="primary" onClick={() => captureTare()} disabled={scaleButtonCapture || busy || !cameraReady || !live.scale?.connected}>
-                            {busy ? "Checking packet…" : scaleButtonCapture ? "Press the scale button" : tareCapture ? "Retake photo" : `Capture ${tareMode} tare`}
-                          </button>
+                          {tareCapture ? <>
+                            <IconButton name="reconnect" label={scaleButtonCapture ? "Press the scale button to retake the packet photo" : "Retake packet photo"}
+                              className="secondaryTool needsAttention" onClick={() => captureTare()}
+                              disabled={scaleButtonCapture || busy || !cameraReady || !live.scale?.connected} />
+                            <span className="actionHint">{busy ? "Checking packet…" : scaleButtonCapture ? "Use the scale button to retake" : "Retake packet photo"}</span>
+                          </> : scaleButtonCapture || busy ? (
+                            <span className="actionHint"><StatusLabel tone={busy ? "working" : "neutral"}>
+                              {busy ? "Checking packet…" : "Use the scale button to capture tare"}
+                            </StatusLabel></span>
+                          ) : (
+                            <button className="primary" onClick={() => captureTare()} disabled={!cameraReady || !live.scale?.connected}
+                              title="Capture tare weight and scan the packet"><Icon name="capture" />{`Capture ${tareMode} tare`}</button>
+                          )}
                         </div>
                       )}
                       {assignedTare && tareAccepted && (
                         <div className="stationCaptureActions">
-                          <button type="button" className="primary" disabled={busy} onClick={confirmTareUpload}>{busy ? "Confirming upload…" : "Confirm upload"}</button>
-                          <button type="button" className="secondary" disabled={busy} onClick={() => {
+                          <IconButton name="reconnect" label="Retake packet photo" className="secondaryTool" disabled={busy} onClick={() => {
                             setTareCapture(null);
                             setError("");
                             setMessage("Capture the packet again with its label visible.");
-                          }}>Retake photo</button>
+                          }} />
+                          <button type="button" className="primary confirmAction" title="Confirm tare evidence and upload it to LOS" disabled={busy} onClick={confirmTareUpload}>
+                            <Icon name="check" />{busy ? "Confirming upload…" : "Confirm upload"}
+                          </button>
                         </div>
                       )}
                     </section>
@@ -1645,9 +1683,9 @@ export default function App() {
                           {tareAccepted && <span>{tareCapture.packet_verification}</span>}
                           {(tareCapture.media?.result_image || tareAccepted) && (
                             <details className="tareExports">
-                              <summary>Capture files</summary>
+                              <summary title="Show the available capture files">Capture files</summary>
                               {tareCapture.media?.result_image && (
-                                <a className="secondary linkButton" href={`${tareCapture.media.result_image}?download=true`}>Download image</a>
+                                <IconLink name="download" label="Download capture image" className="secondaryTool" href={`${tareCapture.media.result_image}?download=true`} />
                               )}
                               {tareAccepted && <PdfActions url={`/api/sessions/${tareSession.id}/report.pdf`} />}
                             </details>
@@ -1671,7 +1709,7 @@ export default function App() {
           {error && <div className="errorBar" role="alert">{error}</div>}
         </aside>
       </main>
-      <footer>Live date &amp; time: {liveDate} · {liveTime} · One operator station</footer>
+      <footer aria-label="Station clock">{liveDate} · {liveTime}</footer>
     </div>
   );
 }

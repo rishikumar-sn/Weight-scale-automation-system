@@ -24,26 +24,28 @@ button, select { font: inherit; }
 button, a { -webkit-tap-highlight-color: transparent; }
 
 .appShell { height: 100vh; overflow: hidden; display: flex; flex-direction: column; background: radial-gradient(circle at 10% 0%, #fffaf0 0, transparent 28%), #f4f1eb; }
-.topbar { height: 92px; display: flex; align-items: center; justify-content: space-between; padding: 12px clamp(20px, 4vw, 64px); background: rgba(255, 254, 250, 0.94); border-bottom: 1px solid var(--line); }
+.topbar { height: 68px; display: flex; align-items: center; justify-content: space-between; padding: 12px clamp(20px, 4vw, 64px); background: rgba(255, 254, 250, 0.94); border-bottom: 1px solid var(--line); }
 .topbar, footer { flex: none; }
 .brandBlock { display: flex; align-items: center; gap: 18px; }
 .companyLogo { width: 74px; height: 58px; object-fit: contain; }
-.topbarActions { display: flex; align-items: center; gap: 18px; }
-.shutdownButton { padding: 9px 13px; border: 1px solid #dfb4b7; border-radius: 9px; background: #fff7f7; color: #9d3038; font-size: 12px; font-weight: 700; cursor: pointer; }
-.shutdownButton:hover { background: #fdebed; }
-.shutdownButton:disabled { opacity: .45; cursor: not-allowed; }
+.topbarActions { display: flex; align-items: center; gap: 8px; flex: none; }
 .brandDivider { width: 1px; height: 46px; background: var(--line); }
 h1, h2 { margin: 0; }
-h1 { font-family: Georgia, "Times New Roman", serif; font-size: 25px; }
-.brandBlock p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+h1 { font-size: 21px; letter-spacing: -.025em; }
 
 .workspace { width: 100%; min-height: 0; flex: 1; display: grid; grid-template-columns: clamp(300px, calc((100dvh - 270px) * .5625), 390px) minmax(0, 1fr); gap: clamp(14px, 1.5vw, 24px); padding: clamp(14px, 2.2vh, 24px) clamp(18px, 4vw, 64px); max-width: 1800px; margin: 0 auto; overflow-y: auto; overscroll-behavior: contain; }
 .cameraCard, .controlCard { min-width: 0; background: var(--paper); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); overflow: hidden; }
 .cameraHeader { height: 52px; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; border-bottom: 1px solid var(--line); font-weight: 600; }
-.cameraHeader span, .deviceStrip span { display: inline-flex; align-items: center; gap: 8px; }
 .cameraHeaderActions { display: flex; align-items: center; gap: 12px; }
-.statusDot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 4px rgba(186, 62, 71, 0.11); }
-.statusDot.ok { background: var(--green); box-shadow: 0 0 0 4px rgba(22, 132, 95, 0.11); }
+/* Status text stays readable alongside the light in high contrast and reduced motion. */
+.statusLabel { display: inline-flex; align-items: baseline; gap: 6px; color: inherit; font-size: inherit; }
+.indicatorLight { width: 6px; height: 6px; flex: none; border-radius: 50%; background: #758195; align-self: baseline; margin-bottom: 1px; }
+.statusLabel[data-tone="success"] .indicatorLight { background: #28a675; }
+.statusLabel[data-tone="warning"] .indicatorLight { background: #cc8b24; }
+.statusLabel[data-tone="danger"] .indicatorLight { background: #d64e5f; }
+.statusLabel[data-tone="working"] .indicatorLight { background: #478dc3; animation: statusPulse 1.6s ease-in-out infinite alternate; }
+@keyframes statusPulse { to { opacity: .42; } }
+.srOnly { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .textButton { border: 0; background: transparent; color: var(--gold-dark); font-weight: 700; white-space: nowrap; cursor: pointer; }
 .textButton:disabled { opacity: .45; cursor: not-allowed; }
 .cameraCard { min-height: 0; height: 100%; align-self: stretch; display: flex; flex-direction: column; }
@@ -55,10 +57,7 @@ h1 { font-family: Georgia, "Times New Roman", serif; font-size: 25px; }
 .liveWeightOverlay span { display: block; margin-bottom: 2px; color: #efc776; font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: .12em; }
 .liveWeightOverlay strong { display: block; font-size: clamp(25px, 2vw, 32px); line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .liveWeightOverlay small { margin-left: 5px; color: #f3f5f7; font-size: .55em; font-weight: 750; }
-.cameraUnavailable { position: absolute; inset: 0; z-index: 3; display: grid; place-content: center; justify-items: center; gap: 8px; padding: 24px; background: rgba(9, 14, 23, .9); color: white; text-align: center; }
-.cameraUnavailable strong { font-size: 18px; }
-.cameraUnavailable span { color: #c7ced9; font-size: 12px; }
-.cameraUnavailable .secondary { width: auto; margin-top: 8px; padding: 9px 16px; }
+.cameraUnavailable { position: absolute; top: 12px; left: 12px; right: 12px; color: #d7dfea; font-size: 12px; pointer-events: none; }
 .roiTools { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px 12px; padding: 12px 14px 14px; border-top: 1px solid var(--line); }
 .roiTools p { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
 .roiTools > div:first-child { grid-column: 1 / -1; min-width: 0; }
@@ -67,9 +66,9 @@ h1 { font-family: Georgia, "Times New Roman", serif; font-size: 25px; }
 .segmentedButtons button.selected { background: var(--gold-soft); color: var(--gold-dark); font-weight: 700; }
 
 .controlCard { min-height: 0; display: flex; flex-direction: column; }
-.deviceStrip { display: flex; justify-content: space-between; gap: 12px; padding: 15px 18px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12px; }
-.captureTabs { display: grid; grid-template-columns: repeat(2, minmax(0, 160px)); padding: 8px clamp(12px, 2.5vw, 34px); gap: 8px; border-bottom: 1px solid var(--line); background: #f8f5ef; }
-.captureTabs button { min-height: 42px; border: 1px solid var(--action-line); border-radius: 8px; padding: 8px; background: white; color: var(--action); font-size: 13px; font-weight: 700; cursor: pointer; }
+.deviceStrip { display: flex; gap: 7px 18px; padding: 9px 16px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+.captureTabs { display: grid; grid-template-columns: repeat(2, minmax(0, 148px)); padding: 6px clamp(12px, 2.5vw, 34px); gap: 8px; border-bottom: 1px solid var(--line); background: #f8f5ef; }
+.captureTabs button { min-height: 34px; border: 1px solid var(--action-line); border-radius: 8px; padding: 8px; background: white; color: var(--action); font-size: 13px; font-weight: 700; cursor: pointer; }
 .captureTabs button:hover:not(:disabled) { background: var(--action-hover); }
 .captureTabs button.selected, .captureTabs button.selected:hover { border-color: var(--action); background: var(--action); color: white; }
 .captureTabs button:disabled { opacity: .4; cursor: not-allowed; }
@@ -175,7 +174,7 @@ select { width: 100%; height: 46px; padding: 0 12px; border: 1px solid var(--lin
 .itemWarning { padding: 9px 11px; border-radius: 8px; background: #fff0f1; color: #922e36; font-size: 12px; overflow-wrap: anywhere; }
 .resultActions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
 .linkButton { display: grid; place-items: center; text-decoration: none; }
-.messageBar, .errorBar { padding: 12px 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+.messageBar, .errorBar { padding: 6px 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
 .errorBar { color: #922e36; background: #fff0f1; }
 footer { padding: 0 64px 18px; text-align: right; color: var(--muted); font-size: 11px; }
 
@@ -199,26 +198,20 @@ footer { padding: 0 64px 18px; text-align: right; color: var(--muted); font-size
 }
 
 @media (max-height: 800px) and (min-width: 1051px) {
-  .topbar { height: 78px; }
+  .topbar { height: 62px; }
   .companyLogo { height: 48px; }
   .workspace { grid-template-columns: clamp(280px, calc((100dvh - 235px) * .5625), 350px) minmax(0, 1fr); padding-block: 14px; }
   .stepBody { padding-block: 18px; }
   footer { padding-bottom: 8px; }
 }
 
-@media (max-height: 620px) and (min-width: 1051px) {
-  .appShell { height: auto; min-height: 100vh; overflow: visible; }
-  .workspace { min-height: 520px; overflow: visible; }
-  .cameraCard { min-height: 500px; }
-  .controlCard { min-height: 500px; }
-}
 
 @media (max-width: 640px) {
-  .topbar { height: 74px; padding: 8px 14px; }
+  .topbar { height: 56px; padding: 6px 12px; gap: 8px; }
   .brandBlock { gap: 9px; min-width: 0; }
   .companyLogo { width: 54px; height: 44px; }
-  .brandDivider, .brandBlock p { display: none; }
-  h1 { font-size: 17px; white-space: nowrap; }
+  .brandDivider { display: none; }
+  h1 { font-size: 17px; }
   .workspace { padding: 12px; gap: 12px; }
   .cameraArea { min-height: 0; }
   .cameraHeader { padding-inline: 13px; }
@@ -252,27 +245,52 @@ footer { padding: 0 64px 18px; text-align: right; color: var(--muted); font-size
 .workflowPanel[hidden] { display: none; }
 .cameraHeader { min-height: 58px; height: 58px; flex: none; padding: 0 12px; gap: 8px; font-size: 12px; }
 .cameraTelemetry { display: flex; align-items: center; gap: 9px; min-width: 0; white-space: nowrap; }
-.cameraTelemetry > span:not(.statusDot) { font-size: 10px; letter-spacing: .08em; font-weight: 750; }
-.cameraTelemetry .statusDot { flex: none; width: 7px; height: 7px; }
+.cameraTelemetry > span { font-size: 11px; font-weight: 700; }
 .cameraTelemetry .fpsLabel { padding-left: 10px; border-left: 1px solid var(--line); color: var(--muted); letter-spacing: 0; }
 .fpsLabel strong { color: var(--ink); font-size: 13px; font-variant-numeric: tabular-nums; }
 .cameraHeaderActions { gap: 4px; flex: none; }
 .iconButton { width: 36px; height: 36px; flex: none; display: inline-grid; place-items: center; padding: 0; border: 1px solid transparent; border-radius: 10px; background: transparent; color: var(--muted); cursor: pointer; }
 .iconButton:hover { background: #f5f0e6; color: var(--gold-dark); }
 .iconButton.selected { color: var(--gold-dark); background: var(--gold-soft); border-color: #e6d1ae; }
-.iconButton:disabled { opacity: .45; cursor: wait; }
-button:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid #3e80c4; outline-offset: 3px; }
+.iconButton:disabled { opacity: .45; cursor: not-allowed; }
+.iconButton svg { width: 18px; height: 18px; }
+.iconButton.topbarTool, .iconButton.secondaryTool { border-color: var(--line); background: #fff; color: var(--action); }
+.iconButton.topbarTool:hover:not(:disabled), .iconButton.secondaryTool:hover:not(:disabled) {
+  background: var(--action-hover);
+  border-color: #b4c4d2;
+}
+.iconButton.topbarTool[aria-expanded="true"], .iconButton.secondaryTool[aria-current] {
+  color: var(--gold-dark);
+  border-color: #ddc9a8;
+  background: var(--gold-soft);
+}
+.iconButton.shutdownTool { color: #9d3038; }
+.iconButton.shutdownTool:hover:not(:disabled) { background: #fff0f1; border-color: #dfb4b7; }
+button:focus-visible, select:focus-visible, a:focus-visible, .settingsContent:focus-visible, summary:focus-visible {
+  outline: 2px solid #3e80c4;
+  outline-offset: 2px;
+}
+.settingsContent:focus-visible { outline-offset: -3px; }
 .isSpinning svg { animation: reconnectSpin 1s linear infinite; }
 @keyframes reconnectSpin { to { transform: rotate(360deg); } }
 .settingsPanel { display: flex; flex-direction: column; min-height: 0; flex: 1; overflow: hidden; }
-.settingsHeading { display: flex; align-items: center; justify-content: space-between; padding: 22px 26px; border-bottom: 1px solid var(--line); flex: none; }
-.settingsHeading .eyebrow { font-size: 10px; margin-bottom: 4px; }
-.settingsHeading h2 { font-size: 25px; letter-spacing: -.04em; }
-.settingsLayout { display: grid; grid-template-columns: 170px minmax(0, 1fr); min-height: 0; flex: 1; }
-.settingsNav { padding: 18px 12px; border-right: 1px solid var(--line); background: #fbf9f5; display: flex; flex-direction: column; gap: 6px; }
-.settingsNav button { text-align: left; padding: 12px; border: 1px solid transparent; border-radius: 10px; background: transparent; color: var(--muted); font: inherit; font-size: 12px; font-weight: 650; cursor: pointer; }
-.settingsNav button[aria-current] { background: white; color: var(--gold-dark); border-color: #e6d8c1; box-shadow: 0 2px 8px #34270d08; }
-.settingsContent { padding: clamp(18px, 2.5vw, 34px); min-width: 0; overflow-y: auto; overflow-wrap: anywhere; }
+.settingsHeading { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; border-bottom: 1px solid var(--line); flex: none; }
+.settingsHeading h2 { font-size: 20px; letter-spacing: -.025em; }
+.settingsLayout { display: grid; grid-template: minmax(0, 1fr) / 160px minmax(0, 1fr); min-height: 0; flex: 1; }
+.settingsNav { padding: 10px; border-right: 1px solid var(--line); background: #fbf9f5; display: flex; flex-direction: column; gap: 4px; }
+.settingsNav button { flex: none; min-height: 34px; text-align: left; padding: 6px 8px; border: 1px solid transparent; border-radius: 10px; background: transparent; color: var(--muted); font: inherit; font-size: 12px; font-weight: 650; cursor: pointer; }
+.settingsNav button:hover, .settingsNav button[aria-current] { background: white; color: var(--gold-dark); border-color: #e6d8c1; box-shadow: 0 2px 8px #34270d08; }
+.settingsContent { padding: 16px clamp(16px, 2vw, 28px) 22px; min-width: 0; overflow-wrap: anywhere; }
+@media (min-width: 761px) {
+  .workspace { grid-template-rows: minmax(0, 1fr); }
+  .settingsNav, .settingsContent {
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    scrollbar-color: #a6adb7 transparent;
+  }
+}
 .settingsContent h3 { margin: 0 0 8px; font-size: 21px; }
 .settingsContent p { color: var(--muted); font-size: 13px; line-height: 1.65; margin: 8px 0 20px; }
 .settingsContent label { display: block; margin-bottom: 8px; font-size: 12px; font-weight: 700; }
@@ -289,19 +307,18 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid
 .settingsContent .drawingHint, .settingsContent .settingsNotice { padding: 12px 14px; border-radius: 10px; background: var(--gold-soft); color: var(--gold-dark); }
 .deviceStrip { flex-wrap: wrap; flex: none; }
 .deviceStrip span { min-width: 0; overflow-wrap: anywhere; }
-.deviceStrip .statusDot { flex: none; }
 .messageBar, .errorBar { flex: none; overflow-wrap: anywhere; }
+.messageBar:empty { display: none; }
 .confirmationContent { grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); }
 .confirmationActions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (min-width: 761px) and (max-width: 1050px) {
   .appShell { height: 100dvh; overflow: hidden; }
   .workspace { grid-template-columns: minmax(240px, 32%) minmax(0, 1fr); min-height: 0; overflow: auto; padding-inline: 18px; }
-  .cameraCard { max-width: none; height: 100%; min-height: 300px; }
+  .cameraCard { max-width: none; height: 100%; min-height: 0; }
   .cameraArea { height: auto; flex: 1; }
   .controlCard { min-height: 0; }
   .settingsLayout { grid-template-columns: 130px minmax(0, 1fr); }
   .settingsNav { padding: 12px 8px; }
-  .settingsNav button { padding: 10px 8px; }
   .confirmationContent { grid-template-columns: 1fr; }
   .resultsHeading, .resultsHeadingAside { flex-direction: column; align-items: stretch; }
   footer { padding: 0 18px 10px; }
@@ -312,25 +329,26 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid
   .cameraCard { max-width: none; height: auto; }
   .cameraArea { height: clamp(240px, 43dvh, 450px); }
   .settingsPanel { overflow: visible; }
-  .settingsLayout { grid-template-columns: 125px minmax(0, 1fr); }
-  .settingsNav { padding: 12px 8px; }
-  .settingsNav button { padding: 10px 8px; }
-  .settingsHeading { padding: 18px; }
-  .settingsContent { padding: 16px; overflow: visible; }
+  .settingsLayout { grid-template: auto auto / minmax(0, 1fr); flex: 0 0 auto; }
+  .settingsNav {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+    padding: 8px 12px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .settingsContent { padding: 16px; }
   .confirmationContent, .confirmationActions { grid-template-columns: 1fr; }
   .deviceStrip { flex-direction: row; font-size: 11px; }
   .topbarActions { gap: 6px; }
-  .shutdownButton { padding: 9px; font-size: 11px; }
   footer { padding: 12px; text-align: center; }
 }
 @media (max-width: 400px) {
-  .settingsLayout { grid-template-columns: 100px minmax(0, 1fr); }
-  .settingsNav { padding-inline: 5px; }
-  .settingsNav button { font-size: 11px; padding-inline: 6px; }
   .settingsContent { padding: 12px; }
   .settingsContent h3 { font-size: 18px; }
   .brandBlock h1 { font-size: 15px; }
-  .companyLogo { width: 44px; }
+  .companyLogo { width: 38px; }
+  .topbarActions .iconButton { width: 34px; height: 34px; }
   .primary, .secondary { padding-inline: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -343,16 +361,14 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid
 .rejectedReview .resultImage { max-height: 560px; }
 
 /* Give immediate visual feedback while capture preparation and classification run. */
-.capturePendingView { width: min(100%, 850px); margin: 0 auto; }
-.captureLoadingStatus { display: flex; align-items: flex-start; gap: 16px; }
-.captureLoadingStatus .eyebrow { margin-bottom: 6px; }
-.captureLoadingStatus p { color: var(--muted); font-size: 13px; line-height: 1.6; margin: 10px 0 0; }
-.captureSpinner { width: 32px; height: 32px; flex: none; margin-top: 6px; border: 3px solid var(--gold-soft); border-top-color: var(--gold); border-radius: 50%; animation: reconnectSpin 1s linear infinite; }
-.captureLoadingTrack { height: 4px; margin: 22px 0; border-radius: 99px; overflow: hidden; background: var(--gold-soft); }
+.capturePendingView { min-width: 0; }
+.captureLoadingStatus { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; font-weight: 650; }
+.captureSpinner { width: 14px; height: 14px; flex: none; border: 2px solid var(--gold-soft); border-top-color: var(--gold); border-radius: 50%; animation: reconnectSpin 1s linear infinite; }
+.captureLoadingTrack { height: 3px; margin: 9px 0; border-radius: 99px; overflow: hidden; background: var(--gold-soft); }
 .captureLoadingTrack span { display: block; width: 35%; height: 100%; border-radius: inherit; background: var(--gold); animation: captureLoadingSlide 1.8s ease-in-out infinite alternate; }
 .capturePendingView .resultFigure { width: min(100%, 640px); margin: 0 auto; }
 .capturePendingView .resultImage { max-height: min(55dvh, 560px); }
-.capturePreviewPlaceholder { min-height: 220px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 15px; background: #fbfaf7; color: var(--muted); }
+.capturePreviewPlaceholder { min-height: 100px; display: grid; place-items: center; font-size: 12px; border: 1px solid var(--line); border-radius: 15px; background: #fbfaf7; color: var(--muted); }
 @keyframes captureLoadingSlide { from { transform: translateX(0); } to { transform: translateX(185%); } }
 @media (prefers-reduced-motion: reduce) {
   .captureSpinner, .captureLoadingTrack span { animation: none; }
@@ -387,17 +403,6 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid
 .sessionProgress { font-size: 14px; margin: 10px 0 12px; }
 .sessionProgress summary { color: var(--gold-dark); cursor: pointer; font-weight: 700; }
 
-.headerLink {
-  padding: 9px 13px;
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  background: var(--paper);
-  color: var(--ink);
-  font-size: 12px;
-  font-weight: 700;
-  text-decoration: none;
-}
-.headerLink:hover { background: var(--gold-soft); }
 .openSessionForm .sessionCountField { flex: 0 1 170px; }
 .sessionRows .latestCapture, .sessionRows .latestCapture time { color: var(--ink); font-weight: 700; }
 .sessionResults h2 { font-size: clamp(25px, 2.2vw, 32px); }
@@ -424,9 +429,9 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid
 .captureWorkflow { padding: clamp(12px, 1.7vw, 24px); }
 .captureSummary {
   display: grid;
-  gap: 12px;
-  margin-bottom: 12px;
-  padding: 14px 16px;
+  gap: 7px;
+  margin-bottom: 10px;
+  padding: 10px 14px;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: #f9f7f2;
@@ -440,7 +445,7 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid
 }
 .stepBody .captureSummary h2, .captureWorkflow h2 {
   font-family: inherit;
-  font-size: clamp(18px, 2vw, 24px);
+  font-size: clamp(16px, 1.7vw, 21px);
   line-height: 1.2;
 }
 .captureIdentity { min-width: 0; overflow-wrap: anywhere; }
@@ -448,15 +453,7 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid
 .captureStatuses { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; }
 .captureStatuses > div { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 7px; }
 .captureStatuses dt { color: var(--muted); font-size: 12px; }
-.captureStatuses dd {
-  margin: 0;
-  padding: 3px 8px;
-  border-radius: 6px;
-  background: #e7edf2;
-  color: #29435d;
-  font-size: 12px;
-  font-weight: 700;
-}
+.captureStatuses dd { margin: 0; color: var(--muted); font-size: 12px; }
 .captureProgress { display: grid; gap: 6px; font-size: 12px; color: var(--muted); }
 .captureProgress strong { color: var(--ink); font-variant-numeric: tabular-nums; }
 .captureProgress progress {
@@ -472,7 +469,6 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid
 .captureProgress progress::-webkit-progress-bar { background: #e9e3d8; }
 .captureProgress progress::-webkit-progress-value { background: var(--green); }
 .captureProgress progress::-moz-progress-bar { background: var(--green); }
-.captureSummary .sessionBackButton { width: auto; }
 .stationCaptureCard {
   padding: 14px 16px;
   border: 1px solid var(--line);
@@ -483,21 +479,43 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid
 .stationCaptureWeight {
   display: grid;
   gap: 1px;
-  padding: 5px 10px;
-  border-radius: 8px;
-  background: var(--gold-soft);
-  color: #754a0f;
+  padding: 0;
+  color: var(--muted);
   font-size: 11px;
 }
-.stationCaptureWeight strong { color: var(--ink); font-size: 19px; font-variant-numeric: tabular-nums; }
-.stationCaptureActions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-.stationCaptureActions > button { flex: 1 1 160px; width: auto; }
-.stationCaptureActions > button, .captureWorkflow .confirmationActions > button {
-  min-height: 42px;
-  padding: 8px 12px;
-  border-radius: 8px;
-  font-size: 14px;
+.stationCaptureWeight strong { color: var(--ink); font-size: 17px; font-variant-numeric: tabular-nums; }
+.stationCaptureActions, .captureWorkflow .confirmationActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
+.stationCaptureActions { margin-top: 10px; }
+.stationCaptureActions > .primary, .stationCaptureActions > .secondary, .captureWorkflow .confirmationActions > .primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex: 1 1 135px;
+  width: auto;
+  min-height: 38px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.confirmAction svg, .stationCaptureActions > button svg { flex: none; }
+.captureWorkflow .confirmationActions > .confirmAction, .stationCaptureActions > .confirmAction { flex-grow: 3; }
+.captureWorkflow .needsAttention {
+  color: #9f2939;
+  border-color: #d97a83;
+  background: #fff0f1;
+  box-shadow: 0 0 0 3px rgb(208 65 85 / 20%);
+}
+.captureWorkflow .needsAttention:not(:disabled) { animation: recaptureGlow 1.6s ease-in-out infinite alternate; }
+.captureWorkflow .needsAttention:hover:not(:disabled) { color: #9f2939; border-color: #b63a4b; background: #ffe4e7; }
+@keyframes recaptureGlow { to { box-shadow: 0 0 0 4px rgb(208 65 85 / 27%), 0 0 14px rgb(208 65 85 / 32%); } }
+.captureMeta, .actionHint { color: var(--muted); font-size: 12px; line-height: 1.4; }
+.captureMeta { margin: 5px 0; }
 .stationCaptureCard .captureTip { margin-top: 7px; font-size: 12px; }
 .jewelleryHistory { margin-top: 10px; }
 .jewelleryHistory p { color: var(--muted); font-size: 13px; margin: 0 0 6px; }
@@ -509,17 +527,12 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid
   gap: 10px 14px;
   margin-top: 10px;
 }
-.captureWorkflow .confirmationActions { display: flex; flex-wrap: wrap; gap: 8px; }
-.captureWorkflow .confirmationActions > button { flex: 1 1 135px; width: auto; }
 .captureWorkflow .resultImage { max-height: min(30dvh, 320px); }
-.captureWorkflow .discardCapture { padding: 8px 0; font-size: 12px; }
 .captureWorkflow .captureLoadingTrack { margin-block: 12px; }
 @media (max-width: 760px) {
   .captureWorkflow .confirmationContent { grid-template-columns: 1fr; }
 }
 
-.captureStatuses dd[data-tone="success"] { background: #e5f3ec; color: #166047; }
-.captureStatuses dd[data-tone="warning"] { background: #fff0f1; color: #922e36; }
 .tareModePicker { margin: 0 0 12px; }
 .tareModePicker button { min-height: 42px; padding: 7px 10px; font-size: 13px; }
 .tareCaptureCard .tareScanWarning { margin-top: 8px; color: #922e36; }

@@ -162,10 +162,10 @@ export default function CallAudioSettings(props: Props) {
       <label>Microphone level <meter min="0" max="1" value={active ? props.level : level} /></label>
       <p role="status">{microphone}</p>
       <div className="callActions">
-        {!active && <button className="secondary" onClick={() => testing ? stop.current?.() : void testMicrophone()}>
+        {!active && <button title={testing ? "Stop the microphone test" : "Test the selected microphone"} className="secondary" onClick={() => testing ? stop.current?.() : void testMicrophone()}>
           {testing ? "Stop microphone test" : "Test microphone"}
         </button>}
-        <button className="secondary" onClick={() => void testSpeaker()}>Test speaker</button>
+        <button title="Play a test tone on the selected speaker" className="secondary" onClick={() => void testSpeaker()}>Test speaker</button>
       </div>
       {notice && <p role="alert">{notice}</p>}
     </section>
