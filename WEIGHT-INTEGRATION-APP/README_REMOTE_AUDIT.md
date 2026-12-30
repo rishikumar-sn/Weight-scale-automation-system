@@ -26,7 +26,7 @@ Audit material is stored in `data/remote-audit/outbox.sqlite3`. On Ubuntu the di
 
 ### API and recovery
 
-The [LOS v1 contract](https://github.com/rishikumar-sn/Weight-scale-LOS/blob/18460318c2b31da01f4426fd235a85b79da86ea8/docs/remote-audit-api.md) defines the wire format. The station reuses the existing backend-only enrollment credentials and `/api/v1/calls/events` socket. Events wake REST reconciliation. The loopback operator UI receives sanitized call status on `/ws/calls` and posts delivery and acknowledgement through the tab-owned local acknowledgment endpoint.
+The [LOS v1 contract](https://github.com/rishikumar-sn/Weight-scale-LOS/blob/18460318c2b31da01f4426fd235a85b79da86ea8/docs/remote-audit-api.md) defines the wire format. The station reuses the existing backend-only enrollment credentials and `/api/v1/calls/events` socket. Events wake REST reconciliation. The loopback operator UI receives sanitized call status on `/ws/calls`. The read-only Quick Chat inbox polls the tab-owned `GET /api/calls/{call_id}/messages` endpoint for the current call reservation.
 
 - The station sends `remote_audit_version: 1` in the capability heartbeat after LOS advertises audit support and the local journal is ready. Older LOS builds continue to support ordinary calling.
 - Telemetry includes the generation, UUID of the native sample, capture time, availability, decimal grams, precision, mode, and hardware stability when available. The station sends an invalidation when the scale loses valid data. The LOS cache enforces the freshness window.
@@ -60,7 +60,7 @@ An Ubuntu 22.04 smoke test started the bundled launcher, loaded the operator UI,
 - [ ] Repeat on Ubuntu and Windows with the installed camera, serial scale, microphone and speakers. Confirm normal outgoing and incoming calls, mute, audio device selection, full screen, and reconnect.
 - [ ] Use a known reference weight. Check stable and unstable states on compatible hardware, unpowered or disconnected scale, stale sample expiry, and recovery with a fresh reading. Check the native precision used by the configured weight tolerance.
 - [ ] Compare saved evidence dimensions with original camera dimensions. Confirm lighting, orientation, frame timestamps, and live-video continuity.
-- [ ] Send English, Tamil, and Hindi instructions. Verify one notification per message, delivery after render, acknowledgement after pressing the button, and history after a connection interruption.
+- [ ] Send English, Tamil, and Hindi instructions. Verify one notification per message, automatic display, and conversation history after a connection interruption.
 - [ ] Verify barcode-only, OCR-only, QR-only, mismatched identifiers, low quality and multiple packets using the branch's packet model and identifiers.
 - [ ] Interrupt the network during an upload, then reconnect during the call. Confirm that the action creates one LOS evidence item. End a call during inference and verify reservation cleanup and retention of any already-saved evidence.
 - [ ] Run jewellery capture, pledge tare, release tare and report generation after the call clears. Record CPU, memory, camera FPS, LiveKit FPS, audio continuity, scan latency, upload latency, and telemetry frequency on both target Mini PC classes.

@@ -127,9 +127,12 @@ class CallController:
             raise problem(409, "audit_reservation_unavailable", "Remote auditing is unavailable for this call.")
         return key
 
-    async def audit_message_state(self, tab, call_id, message_id, status):
+    async def audit_messages(self, tab, call_id):
         key = self.require_audit_owner(tab, call_id)
-        return await self.audit.message_state(key, message_id, status)
+        messages = await self.audit.messages(*key)
+        if self.require_audit_owner(tab, call_id) != key:
+            raise problem(409, "audit_reservation_unavailable", "Remote auditing is unavailable for this call.")
+        return messages
 
     async def audit_language(self, language):
         if not self.audit or not self.audit.ready:
@@ -429,12 +432,13 @@ class CallController:
                             event_type = event.get("type", "")
                             if event_type == "call.weight.updated":
                                 continue
-                            if event_type.startswith(("call.message.", "audit.")):
+                            if event_type.startswith("call.message."):
+                                continue
+                            if event_type.startswith("audit."):
                                 if self.audit and self.call and event.get("call_id") == self.call["call_id"]:
                                     if event_type == "audit.completed":
                                         self.audit.activity = "Audit completed"
-                                    if event_type in {"call.message.created", "audit.started",
-                                                      "audit.action.requested", "audit.completed"}:
+                                    if event_type in {"audit.started", "audit.action.requested", "audit.completed"}:
                                         self.audit.wake.set()
                                 continue
                             # Use events as invalidation. REST supplies the latest version, including cleanup.

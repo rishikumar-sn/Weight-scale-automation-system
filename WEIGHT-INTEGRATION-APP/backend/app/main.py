@@ -41,7 +41,7 @@ from .services.los_bridge import LOSBridge, inspection_checks, stage_result, sta
 from .services.packet_scan_service import ACCEPTED_TARE_SCAN_STATUSES
 from .storage.repository import CaptureRepository, TarePacketConflict
 from .video_call.controller import CallController
-from .video_call.remote_audit import RemoteAudit
+from .video_call.remote_audit_agent import RemoteAudit
 from .video_call.operation import OperationGuard
 from .video_call.routes import local_browser, routes as calling_routes
 

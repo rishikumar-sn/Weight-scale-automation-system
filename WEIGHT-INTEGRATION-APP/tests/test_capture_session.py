@@ -340,6 +340,44 @@ class SessionTests(TestCase):
         finally:
             clip.release()
 
+    def test_loan_video_skips_idle_frames_before_capture_and_during_review(self):
+        empty = np.full((120, 160, 3), 220, dtype=np.uint8)
+        occupied = empty.copy()
+        occupied[40:80, 60:100] = 30
+        camera_info = dict(rotation=0, resolution=[160, 120], captured_at="2026-12-16T12:00:00+05:30")
+        camera = SimpleNamespace(snapshot_frame=lambda: (empty, camera_info),
+                                 live_detection=LiveDetection(), recording=CaptureRecording())
+        reading = dict(unit="g", connected=True, model="embsys_wm", weight_g=0, reading_id=1)
+        service = CaptureService(camera, SimpleNamespace(snapshot=lambda: reading),
+                                 SimpleNamespace(get=lambda: {}), self.repository, self.compression)
+        self.addCleanup(service.session.cancel)
+        armed = service.arm_for_loan(42)
+        session = service.session.claim(armed["id"], camera_info, reading)
+        stamp = monotonic()
+        self.assertTrue(camera.live_detection.trigger_recording(empty, stamp, "hand"))
+        camera.recording.append(empty, stamp + 4)
+        self.assertFalse(camera.recording.status()[0])
+        camera.recording.append(occupied, stamp + 20)
+        self.assertTrue(camera.recording.status()[0])
+        camera.recording.append(occupied, stamp + 24)
+        self.assertFalse(camera.recording.status()[0])
+
+        with patch("backend.app.services.capture_session.monotonic", return_value=stamp + 25):
+            service.session.ensure_recording(session, occupied, reading)
+        service.session.pause_for_review(session, camera_info, reading)
+        camera.recording.append(empty, stamp + 26)
+        self.assertFalse(camera.recording.status()[0])
+        self.assertTrue(camera.live_detection.trigger_review_recording(empty, stamp + 27, "hand"))
+        camera.recording.append(empty, stamp + 31)
+        camera.recording.append(empty, stamp + 60)
+        self.assertFalse(camera.recording.status()[0])
+        service.session.finish_recording(session)
+        clip = cv2.VideoCapture(str(session["raw_video"]))
+        try:
+            self.assertEqual(int(clip.get(cv2.CAP_PROP_FRAME_COUNT)), 4)
+        finally:
+            clip.release()
+
     def test_automatic_weight_trigger_uses_increase_and_new_aczet_reading(self):
         settings = SettingsStore(self.enter_temp_directory() / "settings.json")
         settings.select_scale("accet_cg1003l")

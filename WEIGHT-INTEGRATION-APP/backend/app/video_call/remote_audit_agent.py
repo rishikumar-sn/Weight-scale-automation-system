@@ -104,7 +104,6 @@ class RemoteAudit:
         self.capturing = False
         self.tasks = []
         self.view_key = None
-        self.messages = []
         self.activity = ""
         self.network_error = False
         self.weight = {"connected": False}
@@ -148,7 +147,7 @@ class RemoteAudit:
     def public(self, key):
         same = key is not None and self.view_key == key
         return {"language": self.language, "weight": self.weight if same else {"connected": False},
-                "messages": self.messages if same else [], "activity": self.activity if same else "",
+                "activity": self.activity if same else "",
                 "network_error": self.network_error if same else False}
 
     async def set_language(self, language):
@@ -156,12 +155,12 @@ class RemoteAudit:
         self.language = language
         return {"language": language}
 
-    async def message_state(self, key, message_id, status):
+    async def messages(self, call_id, generation):
+        key = (call_id, generation)
         self.require_lease(key)
-        result = await asyncio.to_thread(self.connection.call_request, "POST", f"/{key[0]}/messages/{message_id}/ack",
-                                         {"reservation_generation": key[1], "status": status})
-        self.wake.set()
-        return {"status": result["status"]}
+        rows = await asyncio.to_thread(self.connection.call_request, "GET", f"/{call_id}/messages")
+        self.require_lease(key)
+        return [self.message_view(row) for row in rows if row.get("call_id") == call_id]
 
     async def publish_loop(self):
         while not self.stopping:
@@ -169,7 +168,6 @@ class RemoteAudit:
             key = self.context()
             if key != self.view_key:
                 self.view_key = key
-                self.messages = []
                 self.activity = ""
                 self.network_error = False
                 self.weight = {"connected": False}
@@ -241,9 +239,6 @@ class RemoteAudit:
         self.require_lease(key)
         call_id, generation = key
         query = urlencode({"reservation_generation": generation})
-        messages = self.connection.call_request("GET", f"/{call_id}/messages")
-        self.require_lease(key)
-        self.messages = [self.message_view(row) for row in messages if row.get("call_id") == call_id]
         actions = self.connection.call_request("GET", f"/{call_id}/pending-actions?{query}")
         retry = self.outbox.retry_ready(key, utc().timestamp())
         if retry:

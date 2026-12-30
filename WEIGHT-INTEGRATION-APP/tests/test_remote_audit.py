@@ -21,7 +21,7 @@ from fastapi.testclient import TestClient
 
 from backend.app.services.los_station import LOSResponseError, StationConnection
 from backend.app.video_call.controller import CallController
-from backend.app.video_call.remote_audit import LeaseUnavailable, RemoteAudit, normalize_reading, recognize, utc
+from backend.app.video_call.remote_audit_agent import LeaseUnavailable, RemoteAudit, normalize_reading, recognize, utc
 from backend.app.video_call.routes import routes
 
 
@@ -137,7 +137,7 @@ class RemoteAuditTest(unittest.TestCase):
         restarted = self.worker()
         with restarted.outbox.database() as db:
             db.execute("UPDATE commands SET retry_at=0")
-        self.connection.call_request.side_effect = [[], []]
+        self.connection.call_request.return_value = []
         restarted.process(self.key)
         first, second = self.connection.call_result.call_args_list
         self.assertEqual(first.args, second.args)
@@ -200,7 +200,7 @@ class RemoteAuditTest(unittest.TestCase):
         self.assertEqual((mixed["barcode"], mixed["printed_packet_number"], mixed["packet_count"],
                           mixed["image_quality"]), ("000061", "000062", 2, "BLURRED"))
 
-    def test_owner_only_receives_messages_and_posts_explicit_states(self):
+    def test_owner_only_lists_guidance_for_active_reservation(self):
         self.audit.config({"remote_audit_enabled": True, "weight_hz": 5})
         self.audit.ready = True
         guard = SimpleNamespace(recovered=False, call_key=self.key)
@@ -212,22 +212,29 @@ class RemoteAuditTest(unittest.TestCase):
         controller.owner = str(uuid4())
         self.audit.view_key = self.key
         message = str(uuid4())
-        self.audit.messages = [{"id": message, "status": "SENT", "content": "Show the barcode."}]
-        self.connection.call_request.side_effect = [{"status": "DELIVERED"}, {"status": "ACKNOWLEDGED"}]
+        self.connection.call_request.return_value = [
+            {"id": message, "call_id": self.key[0], "status": "SENT", "content": "Show the barcode."},
+            {"id": str(uuid4()), "call_id": str(uuid4()), "content": "Other call."},
+        ]
         app = FastAPI()
         app.include_router(routes(controller))
         client = TestClient(app, base_url="http://localhost", client=("127.0.0.1", 5000))
         other = {"X-Call-Tab": str(uuid4())}
         owner = {"X-Call-Tab": controller.owner}
         self.assertNotIn("audit", client.get("/api/calls/status", headers=other).json())
-        self.assertEqual(client.get("/api/calls/status", headers=owner).json()["audit"]["messages"][0]["id"], message)
-        url = f"/api/calls/{self.key[0]}/messages/{message}/ack"
-        self.assertEqual(client.post(url, headers=other, json={"status": "DELIVERED"}).status_code, 409)
-        for status in ("DELIVERED", "ACKNOWLEDGED"):
-            self.assertEqual(client.post(url, headers=owner, json={"status": status}).json()["status"], status)
-        self.assertEqual(self.connection.call_request.call_count, 2)
-        controller.terminating = True
-        self.assertEqual(client.post(url, headers=owner, json={"status": "ACKNOWLEDGED"}).status_code, 409)
+        self.assertNotIn("messages", client.get("/api/calls/status", headers=owner).json()["audit"])
+
+        path = f"/api/calls/{self.key[0]}/messages"
+        self.assertEqual(client.get(path, headers=other).status_code, 409)
+        response = client.get(path, headers=owner)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.headers["Cache-Control"], "no-store")
+        self.assertEqual([row["id"] for row in response.json()], [message])
+        self.assertEqual(response.json()[0]["status"], "SENT")
+        self.assertEqual(client.post(f"{path}/{message}/ack", headers=owner, json={"status": "DELIVERED"}).status_code, 404)
+        guard.call_key = (self.key[0], str(uuid4()))
+        self.assertEqual(client.get(path, headers=owner).status_code, 409)
+        self.connection.call_request.assert_called_once_with("GET", f"/{self.key[0]}/messages")
 
     def test_capability_negotiation_and_legacy_los_fallback(self):
         self.audit.ready = True

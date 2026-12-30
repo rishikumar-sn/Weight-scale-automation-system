@@ -1,19 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef } from "react";
 import { tone } from "./CallAudioSettings";
 import { outputTo } from "./callAudio";
+import { CallControl, CallGlyph } from "./CallControls";
+import { mountAuditInbox } from "./remote-audit-inbox.js";
+import type { AuditInboxMessage } from "./remote-audit-inbox.js";
 import templates from "./auditInstructions.json";
 
 export type AuditLanguage = "en" | "ta" | "hi";
-type MessageState = "DELIVERED" | "ACKNOWLEDGED";
-type AuditMessage = {
-  id: string;
-  sender_name?: string;
-  template_id?: string;
-  language: AuditLanguage;
-  content: string;
-  status: "SENT" | MessageState;
-};
-
 export type AuditView = {
   language: AuditLanguage;
   weight: {
@@ -22,7 +15,6 @@ export type AuditView = {
     stable?: boolean | null;
     status?: string;
   };
-  messages: AuditMessage[];
   activity: string;
   network_error: boolean;
 };
@@ -42,108 +34,78 @@ export function InstructionLanguage({ language, save }: {
   </label>;
 }
 
-function instruction(message: AuditMessage, language: AuditLanguage) {
+function instruction(message: AuditInboxMessage, language: AuditLanguage) {
   const template = message.template_id && templates.find(entry => entry[message.language] === message.content);
-  return template ? { text: template[language], language } : { text: message.content, language: message.language };
+  return template ? { ...message, content: template[language], language } : message;
 }
 
-export default function CallAudit({ callId, view, active, request, output, speakerMuted }: {
+export default function CallAudit({ callId, view, visible, close, onUnread, request, output, speakerMuted }: {
   callId: string;
   view: AuditView;
-  active: boolean;
+  visible: boolean;
+  close: () => void;
+  onUnread: (unread: boolean) => void;
   request: AuditRequest;
   output: string;
   speakerMuted: boolean;
 }) {
-  const played = useRef(new Set<string>());
-  const delivering = useRef(new Set<string>());
-  const delivered = useRef(new Set<string>());
+  const seen = useRef(new Set<string>());
   const audio = useRef<ReturnType<typeof tone> | null>(null);
-  const [acknowledging, setAcknowledging] = useState(false);
-  const [error, setError] = useState("");
-  const pending = view.messages.filter(message => message.status !== "ACKNOWLEDGED");
-  useEffect(() => () => {
-    audio.current?.element.pause();
-    audio.current?.dispose();
-  }, []);
+  const conversation = useRef<HTMLDivElement>(null);
+
+  const prepareMessages = useEffectEvent((messages: AuditInboxMessage[]) => {
+    const incoming = messages.some(message => !seen.current.has(message.id));
+    for (const message of messages) seen.current.add(message.id);
+    if (incoming) {
+      if (!visible) onUnread(true);
+      if (!speakerMuted) {
+        audio.current?.element.pause();
+        audio.current?.dispose();
+        const notice = tone();
+        notice.element.volume = 0.35;
+        audio.current = notice;
+        void outputTo(notice.element, output).catch(() => {}).then(() => {
+          if (audio.current === notice) return notice.element.play();
+        }).catch(() => {});
+      }
+    }
+    return messages.map(message => instruction(message, view.language));
+  });
 
   useEffect(() => {
-    if (!active) return;
-    // Wait for paint so delivery refers to instructions visible in the operator UI.
-    let frame = requestAnimationFrame(() => {
-      frame = requestAnimationFrame(() => {
-        for (const message of view.messages) {
-          if (message.status !== "SENT") continue;
-          if (!played.current.has(message.id)) {
-            played.current.add(message.id);
-            if (!speakerMuted) {
-              audio.current?.element.pause();
-              audio.current?.dispose();
-              const notice = tone();
-              notice.element.volume = 0.35;
-              audio.current = notice;
-              void outputTo(notice.element, output).catch(() => {}).then(() => {
-                if (audio.current === notice) return notice.element.play();
-              }).catch(() => {});
-            }
-          }
-          if (delivering.current.has(message.id) || delivered.current.has(message.id)) continue;
-          delivering.current.add(message.id);
-          void request(`/${callId}/messages/${message.id}/ack`, { status: "DELIVERED" })
-            .then(() => delivered.current.add(message.id))
-            .catch(() => {})
-            .finally(() => delivering.current.delete(message.id));
-        }
-      });
+    if (!conversation.current) return;
+    let disposed = false;
+    const unmount = mountAuditInbox(conversation.current, {
+      async list() {
+        const messages = await request<AuditInboxMessage[]>(`/${callId}/messages`);
+        return disposed ? [] : prepareMessages(messages);
+      },
     });
-    return () => cancelAnimationFrame(frame);
-  }, [active, callId, output, request, speakerMuted, view.messages]);
+    return () => {
+      disposed = true;
+      unmount();
+      audio.current?.element.pause();
+      audio.current?.dispose();
+      audio.current = null;
+    };
+  }, [callId, request]);
 
-  async function acknowledge(message: AuditMessage) {
-    setAcknowledging(true);
-    setError("");
-    const path = `/${callId}/messages/${message.id}/ack`;
-    try {
-      if (message.status === "SENT" && !delivered.current.has(message.id)) {
-        await request(path, { status: "DELIVERED" });
-        delivered.current.add(message.id);
-      }
-      await request(path, { status: "ACKNOWLEDGED" });
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not acknowledge the instruction.");
-    } finally {
-      setAcknowledging(false);
+  useEffect(() => {
+    const list = conversation.current;
+    if (visible && list) {
+      list.scrollTop = list.scrollHeight;
+      onUnread(false);
     }
-  }
+  }, [visible, onUnread]);
 
-  const weight = view.weight;
-  return <section className="callAudit" aria-label="Remote audit">
-    <div className="auditWeight">
-      <strong>Scale weight</strong>
-      <output>{weight.connected ? `${weight.weight_g} g` : "—"}</output>
-      <span>{weight.connected ? weight.stable === true ? "Stable" : weight.stable === false
-        ? "Unstable" : "Stability unavailable" : weight.status || "No current reading"}</span>
-    </div>
-    <p className="auditActivity" role="status">{view.network_error ? "Waiting for LOS reconnection"
-      : view.activity || "Waiting for the auditor"}</p>
-    <div className="auditInstructions" aria-live="polite">{pending.map(message => {
-      const item = instruction(message, view.language);
-      return <div className="auditInstruction" key={message.id}>
-        <span>Instruction from {message.sender_name || "the auditor"}</span>
-        <strong lang={item.language}>{item.text}</strong>
-        <button className="primary" disabled={!active || acknowledging} onClick={() => void acknowledge(message)}>
-          {acknowledging ? "Acknowledging…" : "Acknowledge"}
-        </button>
-      </div>;
-    })}</div>
-    {error && <p className="callError" role="alert">{error}</p>}
-    {view.messages.length > 0 && <details className="auditHistory">
-      <summary>Instruction history</summary>
-      <ul>{view.messages.map(message => {
-        const item = instruction(message, view.language);
-        return <li key={message.id}><span lang={item.language}>{item.text}</span>
-          {message.status === "ACKNOWLEDGED" && <small>Acknowledged</small>}</li>;
-      })}</ul>
-    </details>}
-  </section>;
+  return <aside id="call-quick-chat" className="callAudit" aria-labelledby="call-chat-title" hidden={!visible}>
+    <header className="callChatHeader">
+      <div>
+        <h3 id="call-chat-title"><CallGlyph name="chat" /> Quick chat</h3>
+        <p>Guidance from your auditor</p>
+      </div>
+      <CallControl name="close" label="Close quick chat" className="callChatClose" onClick={close} />
+    </header>
+    <div className="auditInstructions" role="log" aria-label="Auditor guidance" tabIndex={0} ref={conversation} />
+  </aside>;
 }

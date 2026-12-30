@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ConnectionState } from "livekit-client";
 import CallAudioSettings, { tone } from "./CallAudioSettings";
+import { CallControl, CallGlyph } from "./CallControls";
 import CallAudit, { InstructionLanguage } from "./CallAudit";
 import type { AuditLanguage, AuditView } from "./CallAudit";
 import { audioError, CallAudio, openMicrophone, outputTo } from "./callAudio";
@@ -71,9 +72,7 @@ class RequestError extends Error {
 }
 
 export function CallIcon() {
-  return <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
-    <rect x="2.5" y="5.5" width="13" height="13" rx="2.5" /><path d="m15.5 10 5.4-3v10l-5.4-3" strokeLinejoin="round" />
-  </svg>;
+  return <CallGlyph name="video" />;
 }
 
 function readSelection(): AudioSelection {
@@ -113,6 +112,8 @@ export default function LiveCalling({ open, navigate, onIncoming }: Props) {
   const [working, setWorking] = useState(false);
   const pending = useRef(false);
   const [soundBlocked, setSoundBlocked] = useState(false);
+  const [showChat, setShowChat] = useState(true);
+  const [newGuidance, setNewGuidance] = useState(false);
   const [showAudio, setShowAudio] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [dismissed, setDismissed] = useState<string | null>(null);
@@ -120,6 +121,7 @@ export default function LiveCalling({ open, navigate, onIncoming }: Props) {
   const retired = useRef<string | null>(null);
   const callPanel = useRef<HTMLElement>(null);
   const ringingTone = useRef<ReturnType<typeof tone> | null>(null);
+  const controls = useRef<HTMLDivElement>(null);
   const ringPanel = useRef<HTMLElement>(null);
   const hangupRef = useRef(false);
   const call = station?.call;
@@ -130,6 +132,14 @@ export default function LiveCalling({ open, navigate, onIncoming }: Props) {
   const active = Boolean(call && inMedia && station?.owner);
   const available = Boolean(station?.enabled && station.online && station.camera_ready && station.callable
     && station.operation_state === "AVAILABLE" && !call);
+
+  useEffect(() => {
+    if (!active) return;
+    setShowChat(true);
+    setNewGuidance(false);
+    setShowAudio(false);
+    callPanel.current?.focus();
+  }, [active, call?.call_id]);
 
   const request = useCallback(async function <T>(path: string, body?: object, keepalive = false): Promise<T> {
     const response = await fetch(`/api/calls${path}`, {
@@ -421,6 +431,12 @@ export default function LiveCalling({ open, navigate, onIncoming }: Props) {
   const activeStatus = hangupRef.current || call?.local_stopping ? "Stopping media" : reconnecting
     ? "Reconnecting" : call ? labels[call.status] : "";
 
+  const participant = call?.accepted_user_name || (call?.outgoing ? targetLabel(call.target_type) : call?.caller_name) || "Administrator";
+  const quality = mediaState && mediaState.quality !== "unknown" ? mediaState.quality : "measuring";
+  const audit = station?.audit;
+  const weight = audit?.weight;
+  const cameraLabel = station?.camera_sharing ? "Camera sharing" : "Local camera preview";
+
   return <>
     {open && <main className="callingHome">
       <div className="callPageHeader">
@@ -508,49 +524,89 @@ export default function LiveCalling({ open, navigate, onIncoming }: Props) {
         {error && <p className="callError" role="alert">{error}</p>}
         {soundBlocked && <button className="secondary" onClick={() => void playRinging()}>Enable call sounds</button>}
         <div className="callActions">
-          {incoming
-            ? <><button className="secondary callAccept" disabled={working || !station?.online} onClick={() => callAction("accept")}>Accept</button>
-              <button className="secondary callEnd" disabled={working} onClick={() => callAction("reject")}>Decline</button></>
-            : <button className="secondary callEnd" disabled={working || !call.can_cancel} onClick={() => callAction("cancel")}>Cancel call</button>}
+          <CallControl name="end" label={incoming ? "Decline call" : "Cancel call"} className="callHangup"
+            disabled={working || (!incoming && !call.can_cancel)}
+            onClick={() => callAction(incoming ? "reject" : "cancel")} />
+          {incoming && <CallControl name="video" label="Accept video call" className="callAnswer"
+            disabled={working || !station?.online} onClick={() => callAction("accept")} />}
         </div>
       </section>
     </div>}
-    {active && call && <section ref={callPanel} className="activeCall" aria-label="Active video call">
+    {active && call && <section ref={callPanel} className="activeCall" tabIndex={-1} aria-label="Active video call">
       <header className="activeCallHeader">
-        <div><h2>{call.accepted_user_name || (call.outgoing ? targetLabel(call.target_type) : call.caller_name)}</h2><p>{stationLabel}</p></div>
-        <div><strong role="status">{activeStatus}</strong><span>{elapsed(call.connected_at, call.ended_at || call.server_time)}</span></div>
-        <div><strong>Network</strong><span>{mediaState && mediaState.quality !== "unknown" ? mediaState.quality : "Measuring"}</span></div>
+        <div className="callIdentity">
+          <h2>{participant}</h2>
+          {stationLabel && <p>{stationLabel}</p>}
+        </div>
+        <div className="callHeaderStatus">
+          <span className="callSignal" data-quality={quality}><CallGlyph name="signal" />
+            <span className="callSrOnly">Network quality: </span>{quality}
+          </span>
+          <span className="callConnection" data-connected={call.status === "ACTIVE" && !reconnecting && !call.local_stopping}>
+            <strong role="status">{activeStatus}</strong>
+            {call.connected_at && <time aria-label="Call duration">{elapsed(call.connected_at, call.ended_at || call.server_time)}</time>}
+          </span>
+        </div>
       </header>
       <div className="activeCallContent">
         <div className="callPreview">
-          <img src="/api/video" alt="Local testbed camera preview" />
-          <strong className={station?.camera_sharing ? "sharingCamera" : "previewLabel"}>{station?.camera_sharing ? "Live camera is being shared" : "Local camera preview"}</strong>
+          <img src="/api/video" alt="Station camera preview" />
+          <span className="previewLabel" data-sharing={station?.camera_sharing}>
+            <CallGlyph name="video" /> {cameraLabel}
+          </span>
+          {weight && <div className="auditWeight">
+            <CallGlyph name="scale" />
+            <div>
+              <output aria-label="Scale weight">{weight.connected ? `${weight.weight_g} g` : "—"}</output>
+              <span>{weight.connected ? weight.stable === true ? "Stable" : weight.stable === false
+                ? "Unstable" : "Stability unavailable" : weight.status || "No scale reading"}</span>
+            </div>
+          </div>}
+          {audit && (audit.network_error || audit.activity) && <div className="auditActivity" role="status">
+            {audit.network_error ? "Waiting for LOS reconnection" : audit.activity}
+          </div>}
+          <div className="callParticipant" data-speaking={mediaState?.remoteSpeaking || false}>
+            <span className="callAvatar" aria-hidden="true">{participant.slice(0, 1).toUpperCase()}</span>
+            <div><strong>{participant}</strong>
+              <span>{mediaState?.remoteSpeaking ? "Speaking" : "Audio"}</span>
+            </div>
+          </div>
           {reconnecting && <div className="callReconnect" role="status">Reconnecting…</div>}
         </div>
-        <aside className="activeCallSidebar">
-          <div className="callAvatar" aria-hidden="true">{(call.accepted_user_name || call.caller_name || "A").slice(0, 1).toUpperCase()}</div>
-          <strong>{call.accepted_user_name || (call.outgoing ? targetLabel(call.target_type) : "Administrator")}</strong>
-          <span aria-live="polite">{mediaState?.remoteSpeaking ? "Administrator speaking" : "Administrator audio"}</span>
-          {station?.audit && <CallAudit key={call.call_id} callId={call.call_id} view={station.audit}
-            active={call.status === "ACTIVE" && !call.local_stopping && !station.audit.network_error}
-            request={request} output={selection.speaker} speakerMuted={Boolean(mediaState?.speakerMuted)} />}
-          <label>Microphone level <meter min="0" max="1" value={mediaState?.level ?? 0} /></label>
-          {mediaState?.playbackBlocked && <button className="secondary" onClick={() => audio.current?.unlock()}>Enable audio</button>}
-          {showAudio && settings}
-          {!!error && <p className="callError" role="alert">{error}</p>}
-        </aside>
+        {audit && <CallAudit key={call.call_id} callId={call.call_id} view={audit} visible={showChat}
+          close={() => {
+            setShowChat(false);
+            controls.current?.querySelector<HTMLButtonElement>('[aria-controls="call-quick-chat"]')?.focus();
+          }}
+          onUnread={setNewGuidance}
+          request={request} output={selection.speaker} speakerMuted={Boolean(mediaState?.speakerMuted)} />}
+        {showAudio && <div className="callAudioPopover" id="in-call-audio-settings">{settings}</div>}
       </div>
-      <div className="callActions activeCallControls">
-        <button className="secondary" disabled={!mediaState || mediaState.connection !== ConnectionState.Connected}
-          onClick={() => void audio.current?.toggleMicrophone()}>{mediaState?.microphoneMuted ? "Unmute microphone" : "Mute microphone"}</button>
-        <button className="secondary" disabled={!mediaState} onClick={() => audio.current?.toggleSpeaker()}>{mediaState?.speakerMuted ? "Unmute speaker" : "Mute speaker"}</button>
-        <button className="secondary" aria-expanded={showAudio} onClick={() => setShowAudio(value => !value)}>Audio settings</button>
-        {document.fullscreenEnabled && <button className="secondary" onClick={() => {
-          const change = fullscreen ? document.exitFullscreen() : callPanel.current?.requestFullscreen();
-          void change?.catch(error => setError(audioError(error)));
-        }}>{fullscreen ? "Exit full screen" : "Full screen"}</button>}
-        <button className="secondary callEnd" disabled={!call.can_end || working} onClick={() => callAction("end")}>End call</button>
-      </div>
+      <footer className="activeCallFooter">
+        {!!error && <p className="callError" role="alert">{error}</p>}
+        {mediaState?.playbackBlocked && <button className="secondary" onClick={() => audio.current?.unlock()}>Enable audio</button>}
+        <div className="activeCallControls" ref={controls} role="group" aria-label="Call controls">
+          <CallControl name={mediaState?.microphoneMuted ? "micOff" : "mic"} aria-pressed={Boolean(mediaState?.microphoneMuted)}
+            label={mediaState?.microphoneMuted ? "Unmute microphone" : "Mute microphone"}
+            disabled={!mediaState || mediaState.connection !== ConnectionState.Connected}
+            onClick={() => void audio.current?.toggleMicrophone()} />
+          <CallControl name={mediaState?.speakerMuted ? "speakerOff" : "speaker"} aria-pressed={Boolean(mediaState?.speakerMuted)}
+            label={mediaState?.speakerMuted ? "Unmute speaker" : "Mute speaker"}
+            disabled={!mediaState} onClick={() => audio.current?.toggleSpeaker()} />
+          {!!audit && <CallControl name="chat" label={showChat ? "Hide quick chat" : newGuidance ? "Open quick chat (new guidance)" : "Open quick chat"}
+            aria-controls="call-quick-chat" aria-expanded={showChat} badge={!showChat && newGuidance} onClick={() => setShowChat(value => !value)} />}
+          <CallControl name="settings" label={showAudio ? "Hide audio settings" : "Audio settings"}
+            aria-controls={showAudio ? "in-call-audio-settings" : undefined} aria-expanded={showAudio}
+            onClick={() => setShowAudio(value => !value)} />
+          {document.fullscreenEnabled && <CallControl name={fullscreen ? "minimize" : "fullscreen"}
+            label={fullscreen ? "Exit full screen" : "Full screen"} onClick={() => {
+              const change = fullscreen ? document.exitFullscreen() : callPanel.current?.requestFullscreen();
+              void change?.catch(error => setError(audioError(error)));
+            }} />}
+          <CallControl name="end" label="End call" className="callHangup" disabled={!call.can_end || working}
+            onClick={() => callAction("end")} />
+        </div>
+      </footer>
     </section>}
   </>;
 }

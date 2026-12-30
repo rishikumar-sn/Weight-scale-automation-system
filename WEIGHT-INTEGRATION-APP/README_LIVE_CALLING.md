@@ -7,13 +7,13 @@ Calling is part of the station application and uses its existing enrollment. The
 1. Deploy the LOS release with the [live calling API](https://github.com/rishikumar-sn/Weight-scale-LOS/blob/main/docs/live-calling-api.md) and enable calling and the central LiveKit service using the [LOS deployment guide](https://github.com/rishikumar-sn/Weight-scale-LOS/blob/main/docs/live-calling-deployment.md). The contract was verified against LOS commit `732672b`.
 2. Confirm the existing enrollment has the correct machine and branch. For calling, pair with a trusted HTTPS LOS URL or configure an HTTPS fallback on the current enrollment. Station calling uses the encrypted URL even when ordinary check-in works over a direct LAN HTTP link.
 3. In the station's `WEIGHT-INTEGRATION-APP` directory, install the optional dependencies into the environment that runs the station. The supplied offline installer is sufficient for ordinary capture. Install these additional wheels from an approved package source or wheelhouse before enabling calls.
-4. Start the station with the flag enabled. In the browser running on the physical station, open `http://127.0.0.1:5000` and select **Live Video Calling**. In **Audio settings**, select and test microphone and speaker devices.
+4. Start the station. In the browser running on the physical station, open `http://127.0.0.1:5000` and select **Live Video Calling**. In **Audio settings**, select and test microphone and speaker devices.
 
 Ubuntu
 
 ```bash
 .venv/bin/python -m pip install -r requirements-live-calling.txt
-LIVE_CALLS_ENABLED=true ./app.sh start
+./app.sh start
 ```
 
 Windows PowerShell, using the station virtual environment
@@ -24,13 +24,13 @@ $env:LIVE_CALLS_ENABLED = "true"
 .\.venv\Scripts\python.exe run.py
 ```
 
-For a source checkout, rebuild the bundled frontend with `npm ci --prefix frontend` and `npm run build --prefix frontend` after frontend changes. Put the flag in the environment of the actual launcher or service used by the station. Set it to `false` or remove it and restart to disable calling. A persisted call reservation still reconciles after a restart.
+For a source checkout, rebuild the bundled frontend with `npm ci --prefix frontend` and `npm run build --prefix frontend` after frontend changes. The Linux `app.sh` launcher enables calling by default. For other launchers or services, set the flag in the environment of the process that runs the station. Set it to `false` and restart to disable calling. A persisted call reservation still reconciles after a restart.
 
 The browser must run on the physical station because audio devices belong to the computer running the browser. The paired application binds to loopback. Live calling requires same-origin loopback access. A browser running on another computer cannot use the Mini PC's devices through the station web server.
 
 | Station environment setting | Default | Behavior |
 |---|---|---|
-| `LIVE_CALLS_ENABLED` | Off | Requires calling to be enabled in LOS as well |
+| `LIVE_CALLS_ENABLED` | On with `app.sh`, off with direct Python startup | Requires calling to be enabled in LOS as well |
 | `CALL_VIDEO_WIDTH` | 1280 | Output canvas width in pixels, adjusted to an even value |
 | `CALL_VIDEO_HEIGHT` | 720 | Output canvas height in pixels, adjusted to an even value |
 | `CALL_VIDEO_FPS` | 20 | Maximum capture rate of the LiveKit publisher |

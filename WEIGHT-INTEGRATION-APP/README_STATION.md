@@ -120,10 +120,11 @@ changed submission for a completed job as a conflict.
 The station automatically arms recording for jewellery, pledge and release
 assignments. Pressing Capture pauses recording while the still image is being
 processed and reviewed. A hand detection or weight change greater than 0.010 g
-in either direction from the captured weight resumes that clip. Confirmation
-finalizes the clip. The station combines saved clips for the loan in capture
-order, including retained attempts and tare recordings. Idle time omitted by
-the recorder stays out of the merged video.
+in either direction from the captured weight resumes that clip. Once recording,
+the station stops adding frames after three seconds without visible activity
+and picks up when movement returns. Confirmation finalizes the clip. The
+station combines saved clips for the loan in capture order, including retained
+attempts and tare recordings.
 
 The existing `POST /api/v1/station/jobs/{job_id}/result` still receives the
 ordinary photos, weights and PDF immediately. The report retains the earlier

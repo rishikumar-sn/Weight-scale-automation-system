@@ -26,7 +26,7 @@ sys.path.insert(0, str(Path(os.environ["LOS_CHECKOUT"]).resolve() / "scripts"))
 from verify_remote_audits import PREFIX, RemoteAuditTest
 from verify_live_calls import app
 from backend.app.services.los_station import StationConnection
-from backend.app.video_call.remote_audit import RemoteAudit, utc
+from backend.app.video_call.remote_audit_agent import RemoteAudit, utc
 
 
 class StationLOSTest(RemoteAuditTest):
@@ -81,10 +81,8 @@ class StationLOSTest(RemoteAuditTest):
             message = self.check(self.staff.post(self.base + "/messages", json={
                 "request_id": str(uuid4()), "language": "en", "content": "Show the packet number.",
             }), 201)
-            audit.process(key)
-            self.assertEqual(audit.messages[-1]["id"], message["id"])
-            for status in ("DELIVERED", "ACKNOWLEDGED"):
-                self.assertEqual(asyncio.run(audit.message_state(key, message["id"], status)), {"status": status})
+            messages = asyncio.run(audit.messages(*key))
+            self.assertEqual((messages[-1]["id"], messages[-1]["status"]), (message["id"], "SENT"))
 
             scan = self.execute("SCAN_PACKET")
             los = Mock(wraps=connection)

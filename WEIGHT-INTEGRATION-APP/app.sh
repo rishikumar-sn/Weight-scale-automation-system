@@ -136,6 +136,7 @@ mkdir -p data
 exec 9>data/backend.lock
 flock -n 9 || { echo 'Backend already running for this checkout.' >&2; exit 1; }
 export PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONUTF8=1
+export LIVE_CALLS_ENABLED="${LIVE_CALLS_ENABLED-true}"
 .venv/bin/python - <<'PY'
 from pathlib import Path
 required = [

@@ -149,7 +149,7 @@ class CaptureSession:
                     session["recording_trigger"] = source
                     if automatic and self.compression:
                         session["resources"].enter_context(self.compression.activity())
-                    self.camera.recording.start(path, frame, stamp)
+                    self.camera.recording.start(path, frame, stamp, omit_idle=scope is not None)
                     return True
 
                 session["resources"] = resources.pop_all()
@@ -247,7 +247,9 @@ class CaptureSession:
                 if not triggered:
                     if self.camera.recording.is_open():
                         self.camera.recording.resume(frame, stamp)
-                    elif self.camera.recording.start(session["video_path"], frame, stamp):
+                    elif self.camera.recording.start(
+                        session["video_path"], frame, stamp, omit_idle=session.get("scope") is not None,
+                    ):
                         session["recording_trigger"] = "capture"
                 jewellery = session.get("operation", "capture_jewellery") == "capture_jewellery"
                 platform_mask = self.essae_video_platform_mask if jewellery and reading["model"] == "essae_jx500" else None
